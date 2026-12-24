@@ -167,7 +167,7 @@ a{color:var(--blue)}
 </style>
 </head>
 <body>
-<div class="top"><b>休日の冒険図鑑</b><span class="row" style="gap:4px"><span class="sync" id="sync"></span><button class="ib" data-a="settings" aria-label="設定"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></span></div>
+<div class="top"><b>休日の冒険図鑑</b><span class="row" style="gap:4px"><span class="sync" id="sync"></span><button class="chip" id="whochip" data-a="who" style="min-height:36px;padding:0 12px;font-size:13px" hidden></button><button class="ib" data-a="settings" aria-label="設定"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></span></div>
 <main id="v"><p class="wrap">読み込み中…</p></main>
 <nav><div class="in">
 <button data-go="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>マップ</button>
@@ -247,15 +247,18 @@ const SECRETS=[
 const LV=[0,100,250,450,700,1000,1400,1900,2500,3200,4000];
 const TITLES=["","かけだし冒険者","週末の旅人","近所の探検家","霧払い","海と山の案内人","季節の狩人","地図職人","雪と焚き火の達人","伝説のふたり","伝説のふたり・極","伝説のふたり・極"];
 const LVPERK={3:"パックが4枚入りになる",5:"引き直しが週2回になる",7:"黄金パックが毎週1回ひける"};
-const SHOP0=[["好きな夕飯をリクエストできる券",30],["マッサージ15分券",40],["家事をひとつ代わってもらう券",60],["次のデート先をひとりで決める券",80],["ちょっといいスイーツを買う",100],["ちょっといい焼肉に行く",300],["新しいギアをひとつ買う",500]];
+const SHOP0=[["ちょっといいスイーツを買う",100],["映画館で映画を観る",150],["ちょっといい焼肉に行く",300],["新しいギアをひとつ買う",500],["温泉旅館に泊まる",1200]];
+const OFFER0=[["マッサージ15分",40],["好きな夕飯を作る",50],["朝ごはんを作る",60],["家事をひとつ代わる",60],["好きな映画に付き合う",30],["次のデート先を決めていい",80]];
 const TAGS=["時間を忘れた","心地よく疲れた","めっちゃ笑った","のんびりした","新しい発見","また行きたい"];
 const HOME={lat:35.4585,lon:139.5905};
 const PORTAL={lon:139.25,lat:35.715};
 
 /* ================= 保存 ================= */
 const KEY="kyujitsu-adv-v2";
-let S={visits:{},marks:{},buys:{},plan:null,pack:null,prefs:{a:"わたし",b:"パートナー",onboarded:false}};
+let S={visits:{},marks:{},buys:{},offers:{},plan:null,pack:null,prefs:{a:"わたし",b:"パートナー",onboarded:false}};
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j,prefs:{...S.prefs,...(j.prefs||{})}}}catch(e){}
+let ME=null;try{ME=localStorage.getItem("kyujitsu-me")}catch(e){}
+const other=w=>w==="A"?"B":"A";const nm=w=>w==="A"?S.prefs.a:S.prefs.b;
 let db=null,assets=null,q=Promise.resolve(),loaded=false;
 const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末に保存できませんでした")}};
 const queue=fn=>{q=q.then(fn).catch(()=>toast("保存できませんでした。通信を確認してください"));return q};
@@ -267,11 +270,11 @@ async function connect(){
   let d=null;try{d=await use("db")}catch(e){}
   if(!d){loaded=true;render();maybeOnboard();return}
   db=d;try{assets=await use("assets")}catch(e){assets=null}
-  S={visits:{},marks:{},buys:{},plan:null,pack:null,prefs:{...S.prefs,onboarded:true}};setSync("同期中…");render();
+  S={visits:{},marks:{},buys:{},offers:{},plan:null,pack:null,prefs:{...S.prefs,onboarded:true}};setSync("同期中…");render();
   const timer=setTimeout(()=>setSync("つながるまで待っています"),10000);
-  const seen=new Set();const ok=(name,s)=>{if(!s.metadata.fromCache){seen.add(name);if(seen.size>=4&&!loaded){clearTimeout(timer);setSync("ふたりで共有中");loaded=true;maybeOnboard()}}};
+  const seen=new Set();const ok=(name,s)=>{if(!s.metadata.fromCache){seen.add(name);if(seen.size>=5&&!loaded){clearTimeout(timer);setSync("ふたりで共有中");loaded=true;maybeOnboard()}}};
   const bad=()=>{clearTimeout(timer);setSync("同期できませんでした")};
-  for(const col of["visits","marks","buys"])db.collection("v2"+col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;ok(col,s);render()},bad);
+  for(const col of["visits","marks","buys","offers"])db.collection("v2"+col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;ok(col,s);render()},bad);
   db.doc("v2meta/plan").onSnapshot(s=>{S.plan=s.exists?{...s.data()}:null;render()},bad);
   db.doc("v2meta/pack").onSnapshot(s=>{S.pack=s.exists?{...s.data()}:null;render()},bad);
   db.doc("v2meta/prefs").onSnapshot(s=>{S.prefs=s.exists?{...S.prefs,...s.data()}:{...S.prefs,onboarded:false};ok("prefs",s);render()},bad);
@@ -336,7 +339,17 @@ function progress(){
   p.secrets=new Set(SECRETS.filter(x=>x[3](p)).map(x=>x[0]));
   xp+=p.secrets.size*50;p.xp=xp;
   let lv=1;while(lv<LV.length-1&&xp>=LV[lv])lv++;p.lv=lv;p.cur=xp-LV[lv-1];p.need=(LV[lv]||LV[lv-1]+1000)-LV[lv-1];
-  const spent=Object.values(S.buys).reduce((a,b)=>a+(b.price||0),0);p.coinsTotal=coins;p.coins=coins-spent;
+  const spent=Object.values(S.buys).filter(b=>!b.wallet||b.wallet==="pair").reduce((a,b)=>a+(b.price||0),0);p.coinsTotal=coins;p.coins=coins-spent;
+  const pc={A:0,B:0};
+  for(const v of V){const s=spot(v.spot);if(v.past)continue;
+    if(!s.art){if(v.by)pc[v.by]+=5;continue}
+    pc.A+=5*s.lv;pc.B+=5*s.lv;
+    if(v.by&&((v.photos||[]).length||v.note))pc[v.by]+=10;
+    for(const k of["A","B"])pc[k]+=5*((v.prepBy||{})[k]||0);
+    if(v.follow)pc[v.follow]+=15;}
+  p.pcTotal={...pc};
+  for(const b of Object.values(S.buys))if(b.wallet==="A"||b.wallet==="B")pc[b.wallet]-=b.price||0;
+  p.pc=pc;
   p.goldLeft=Math.max(0,(lv-1)-((S.prefs.goldUsed)||0));
   return p;
 }
@@ -538,10 +551,23 @@ function vVault(){
 <div class="lvcard"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><span style="opacity:.85;font-weight:700">ふたりの冒険ランク</span><div class="row" style="gap:12px;align-items:baseline"><span class="lv">Lv${pr.lv}</span><span class="ttl">${TITLES[pr.lv]}</span></div></div><span class="coin" style="font-size:22px">${pr.coins}</span></div>
 <div class="bar"><i style="width:${Math.min(100,pr.cur/pr.need*100)}%"></i></div><p style="margin:6px 0 0;font-size:13px;opacity:.9">次のレベルまで ${Math.max(0,pr.need-pr.cur)} EXP${Object.keys(LVPERK).filter(l=>l>pr.lv).slice(0,1).map(l=>`・Lv${l}で「${LVPERK[l]}」`).join("")}</p></div>
 ${pr.goldLeft>0?`<button class="cta" style="background:linear-gradient(90deg,#ffcf4a,#e8a800);color:#3a2a00;box-shadow:0 4px 0 #b07c00" data-a="gold">レベルアップ報酬：黄金パックを開ける（残り${pr.goldLeft}）</button>`:""}
-<h2>ごほうびショップ</h2><p class="lead" style="margin-top:-6px">冒険で貯めたコインを、現実のごほうびと交換。</p>
+<h2>財布</h2>
+<div class="stats" style="margin-top:0"><div class="stat" style="grid-column:span 1"><b class="coin">${pr.coins}</b><span>ふたりの財布</span></div>${["A","B"].map(w=>`<div class="stat"${ME===w?' style="box-shadow:inset 0 0 0 2px var(--blue)"':""}><b class="coin">${pr.pc[w]}</b><span>${esc(nm(w))}の財布${ME===w?"（自分）":""}</span></div>`).join("")}</div>
+<p class="lead" style="font-size:13px">自分の財布：冒険のたびに二人とも冒険度×5。準備1つにつき+5、写真かひとことを残すと+10、相手の推しに乗ると+15。</p>
+${!ME?`<button class="cta" data-a="who">この端末を使う人を選ぶ</button>`:""}
+<h2>ふたりのごほうび</h2><p class="lead" style="margin-top:-6px">ふたりの財布で交換する、一緒に楽しむごほうび。</p>
 <div class="shop" style="margin-top:10px">${SHOP().map(([t,c],i)=>`<div class="item"><span style="flex:1"><b>${esc(t)}</b><span class="coin" style="font-size:15px">${c}</span></span><button class="chip" data-a="buy" data-id="${i}" ${pr.coins<c?"disabled style=\"opacity:.45;flex:none\"":"style=\"flex:none\""}>交換する</button></div>`).join("")}</div>
-<button class="cta sec" data-a="shopedit">ごほうびを追加する</button>
-${own.length?`<h2>持っているチケット</h2><div class="shop">${own.map(b=>`<div class="item" style="background:color-mix(in srgb,var(--sun) 22%,var(--bg))"><span style="flex:1"><b>${esc(b.title)}</b><small>${esc(b.at||"")}に交換</small></span><button class="chip" data-a="useticket" data-id="${esc(b.id)}" style="flex:none">使った</button></div>`).join("")}</div>`:""}
+<button class="cta sec" data-a="shopedit">ふたりのごほうびを追加する</button>
+${ME?(()=>{const mine=Object.values(S.offers).filter(o=>o.by===ME),theirs=Object.values(S.offers).filter(o=>o.by===other(ME));
+return`<h2>${esc(nm(other(ME)))}からのごほうび</h2><p class="lead" style="margin-top:-6px">${esc(nm(other(ME)))}が出品した「してあげてもいいこと」。自分の財布で交換。</p>
+<div class="shop" style="margin-top:10px">${theirs.length?theirs.map(o=>`<div class="item"><span style="flex:1"><b>${esc(o.title)}</b><span class="coin" style="font-size:15px">${o.price}</span></span><button class="chip" data-a="offerbuy" data-id="${esc(o.id)}" ${pr.pc[ME]<o.price?"disabled style=\"opacity:.45;flex:none\"":"style=\"flex:none\""}>交換する</button></div>`).join(""):`<p class="lead">まだ出品がありません。${esc(nm(other(ME)))}のスマホ（または右上で切り替え）から出品してもらおう。</p>`}</div>
+<h2>自分が出品しているごほうび</h2><p class="lead" style="margin-top:-6px">${esc(nm(other(ME)))}にしてあげてもいいこと。</p>
+<div class="shop" style="margin-top:10px">${mine.map(o=>`<div class="item"><span style="flex:1"><b>${esc(o.title)}</b><span class="coin" style="font-size:15px">${o.price}</span></span><button class="chip" data-a="offerdel" data-id="${esc(o.id)}" style="flex:none">取り下げ</button></div>`).join("")}</div>
+${mine.length<3?`<p class="lead" style="font-size:13px;margin-top:10px">タップですぐ出品：</p><div class="chips">${OFFER0.filter(q=>!mine.some(o=>o.title===q[0])).map((q,i)=>`<button class="chip" data-a="offerquick" data-id="${OFFER0.indexOf(q)}">${esc(q[0])}・${q[1]}</button>`).join("")}</div>`:""}
+<button class="cta sec" data-a="offeredit">自分で考えて出品する</button>`})():""}
+${(()=>{const un=Object.values(S.buys).filter(b=>!b.used);const pair=un.filter(b=>!b.wallet||b.wallet==="pair"),get=ME?un.filter(b=>b.wallet===ME):[],give=ME?un.filter(b=>b.giver===ME):[];
+const row=(b,label)=>`<div class="item" style="background:color-mix(in srgb,var(--sun) 22%,var(--bg))"><span style="flex:1"><b>${esc(b.title)}</b><small>${label}・${esc(b.at||"")}に交換</small></span><button class="chip" data-a="useticket" data-id="${esc(b.id)}" style="flex:none">使った</button></div>`;
+return (pair.length||get.length||give.length)?`<h2>チケット</h2><div class="shop">${get.map(b=>row(b,esc(nm(b.giver))+"がしてくれる")).join("")}${give.map(b=>row(b,"自分があげる約束")).join("")}${pair.map(b=>row(b,"ふたりで")).join("")}</div>`:""})()}
 <h2>お宝コレクション <span style="font-size:15px;color:var(--sub)">${nItems}/${allItems}</span></h2>
 <div class="items">${map}</div>
 <h2>シークレット</h2><div class="items">${sec}</div>
@@ -556,6 +582,7 @@ function openResult(b,a,opt){
   const up=a.lv>b.lv;
   openSheet(`${X}<div class="res-h"><span class="tag c">${esc(opt.title||"冒険リザルト")}</span><h2 style="margin-top:10px">${esc(opt.head||"おかえり！")}</h2></div>
 <div class="gain"><span>+${a.xp-b.xp} EXP</span><span class="coin">+${a.coinsTotal-b.coinsTotal}</span></div>
+${(a.pcTotal.A-b.pcTotal.A)||(a.pcTotal.B-b.pcTotal.B)?`<p style="text-align:center;margin:6px 0 0;font-weight:700">自分の財布：${["A","B"].map(w=>`${esc(nm(w))} <span class="coin">+${a.pcTotal[w]-b.pcTotal[w]}</span>`).join("　")}</p>${opt.why&&opt.why.length?`<p class="lead" style="text-align:center;font-size:13px;margin:2px 0 0">${opt.why.map(esc).join("・")}</p>`:""}`:""}
 <div class="row" style="justify-content:space-between;margin-top:12px;font-weight:700"><span>Lv${a.lv} ${TITLES[a.lv]}</span><span class="lead" style="margin:0">${a.cur}/${a.need}</span></div>
 <div class="xpbar"><i id="xpfill" style="width:${up?0:Math.min(100,b.cur/b.need*100)}%"></i></div>
 ${up?`<div class="lvup"><b>レベルアップ！ Lv${a.lv}</b>称号「${TITLES[a.lv]}」・黄金パック×${a.lv-b.lv}${LVPERK[a.lv]?`<br>新しい力：${LVPERK[a.lv]}`:""}</div>`:""}
@@ -571,7 +598,8 @@ const Vm=document.getElementById("v");
 function render(){
   document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===view?"page":"false"));
   document.getElementById("packdot").hidden=!packReady();
-  {const pr=progress();document.getElementById("vaultdot").hidden=!(pr.goldLeft>0||SHOP().some(x=>x[1]<=pr.coins&&x[1]>=60));}
+  {const wc=document.getElementById("whochip");wc.hidden=!S.prefs.onboarded;wc.textContent=ME?nm(ME):"誰が使う？";}
+  {const pr=progress();document.getElementById("vaultdot").hidden=!(pr.goldLeft>0||SHOP().some(x=>x[1]<=pr.coins)||(ME&&Object.values(S.offers).some(o=>o.by===other(ME)&&o.price<=pr.pc[ME])));}
   sceneN=0;
   Vm.innerHTML=view==="pack"?vPack():view==="memo"?vMemo():view==="vault"?vVault():vMap();
   if(view==="map"){drawMap();bindMap()}
@@ -621,6 +649,8 @@ function openOnboard(){
 <div id="obmsg"></div>${groups}
 <button class="cta coral" data-a="obdone">この地図で冒険をはじめる</button>${S.prefs.onboarded?`<button class="cta sec" data-a="close">閉じる</button>`:`<button class="cta sec" data-a="obskip">まっさらから始める</button>`}`);
 }
+let whoCb=null,whoAfter=false;
+function openWho(cb){whoCb=cb||null;openSheet(`${S.prefs.onboarded?X:""}<h2 style="margin-top:8px">この端末は誰が使う？</h2><p class="lead">準備や記録をした人に、自分の財布のコインが入ります。1台を二人で使うときは、右上の名前をタップすると切り替えられます。</p><div class="likes" style="margin-top:16px"><button data-a="setme" data-w="A" aria-pressed="${ME==="A"}">${esc(S.prefs.a)}</button><button data-a="setme" data-w="B" aria-pressed="${ME==="B"}">${esc(S.prefs.b)}</button></div><p class="lead" style="font-size:13px">名前は設定から変えられます。</p>`)}
 function openSettings(){
   openSheet(`${X}<h2 style="margin-top:8px">設定</h2>
 <label class="f" for="pa">ひとり目の名前</label><input type="text" id="pa" maxlength="12" value="${esc(S.prefs.a)}">
@@ -658,7 +688,7 @@ document.addEventListener("click",async e=>{
   if(e.target.closest("#map")&&moved>6)return;
   const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
   const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,id=el.dataset.id;
-  if(a==="close")closeSheet();
+  if(a==="close"){closeSheet();if(whoAfter&&!ME){whoAfter=false;openWho()}}
   else if(a==="settings")openSettings();
   else if(a==="spot")openSpot(id);
   else if(a==="home")openHome();
@@ -666,10 +696,16 @@ document.addEventListener("click",async e=>{
   else if(a==="zin")zoom(1/1.4);else if(a==="zout")zoom(1.4);else if(a==="zhome")flyTo(HOME.lon,HOME.lat,520);
   else if(a==="openpack"){await putMeta("pack",makePack(0))}
   else if(a==="reroll"){await putMeta("pack",makePack((S.pack.reroll||0)+1));scrollTo(0,0)}
-  else if(a==="like"){const pk={...S.pack,A:[...S.pack.A],B:[...S.pack.B]};const w=el.dataset.w;pk[w]=pk[w].includes(id)?pk[w].filter(x=>x!==id):pk[w].concat(id);await putMeta("pack",pk)}
-  else if(a==="decide"||a==="plan"){const p={...planFor()};p[el.dataset.day]={spot:id,checks:{}};closeSheet();const s=spot(id);if(a==="decide")view="map";await putMeta("plan",p);toast((el.dataset.day==="sat"?"土曜":"日曜")+"は「"+s.t+"」に決まり！");if(a==="decide"){history.replaceState(null,"","#map");setTimeout(()=>flyTo(s.lon,s.lat,420),60)}}
+  else if(a==="like"){const pk={...S.pack,A:[...S.pack.A],B:[...S.pack.B]};const w=el.dataset.w;const adding=!pk[w].includes(id);pk[w]=adding?pk[w].concat(id):pk[w].filter(x=>x!==id);pk.first={...(pk.first||{})};if(adding&&!pk.first[id]&&!pk[other(w)].includes(id))pk.first[id]=w;if(!pk.A.includes(id)&&!pk.B.includes(id))delete pk.first[id];await putMeta("pack",pk);if(adding&&pk.first[id]===other(w))toast(nm(w)+"が相手の推しに乗った！ 行ったら＋15コイン")}
+  else if(a==="decide"||a==="plan"){const p={...planFor()};const pk=S.pack&&S.pack.key===WK.key?S.pack:null;const fw=a==="decide"&&pk&&pk.first&&pk.first[id]&&pk.A.includes(id)&&pk.B.includes(id)?other(pk.first[id]):null;p[el.dataset.day]={spot:id,checks:{},follow:fw};closeSheet();const s=spot(id);if(a==="decide")view="map";await putMeta("plan",p);toast((el.dataset.day==="sat"?"土曜":"日曜")+"は「"+s.t+"」に決まり！");if(a==="decide"){history.replaceState(null,"","#map");setTimeout(()=>flyTo(s.lon,s.lat,420),60)}}
   else if(a==="unplan"){const p={...planFor()};delete p[el.dataset.day];closeSheet();await putMeta("plan",p)}
-  else if(a==="record")openRecord(id,el.dataset.day);
+  else if(a==="record"){if(!ME){openWho(()=>openRecord(id,el.dataset.day));return}openRecord(id,el.dataset.day)}
+  else if(a==="who")openWho();
+  else if(a==="setme"){ME=el.dataset.w;try{localStorage.setItem("kyujitsu-me",ME)}catch(e){}const cb=whoCb;whoCb=null;closeSheet();render();toast("この端末は「"+nm(ME)+"」として使います");if(cb)cb()}
+  else if(a==="offerbuy"){const o=S.offers[id];if(!o||!ME)return;const pr=progress();if(pr.pc[ME]<o.price){toast("自分の財布のコインが足りません");return}if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="本当に交換？";return}const bid="b-"+newId();await putItem("buys",bid,{id:bid,title:o.title,price:o.price,at:ymd(today),used:false,wallet:ME,giver:o.by});toast("「"+o.title+"」のチケットをゲット！ "+nm(o.by)+"にお願いしよう")}
+  else if(a==="offeradd"||a==="offerquick"){if(!ME){openWho();return}let t,c;if(a==="offerquick"){const q=OFFER0[Number(id)];t=q[0];c=q[1]}else{t=document.getElementById("oft").value.trim();c=Math.max(1,Math.min(99999,parseInt(document.getElementById("ofc").value,10)||0));if(!t){toast("ごほうびを入力してください");return}}const oid="o-"+newId();if(a==="offeradd")closeSheet();await putItem("offers",oid,{id:oid,by:ME,title:t,price:c});toast("「"+t+"」を出品しました")}
+  else if(a==="offeredit")openSheet(`${X}<h2 style="margin-top:8px">ごほうびを出品</h2><p class="lead">${esc(nm(other(ME)))}にしてあげてもいいことを出品しよう。${esc(nm(other(ME)))}が自分のコインで交換できます。</p><label class="f" for="oft">してあげること</label><input type="text" id="oft" maxlength="30" placeholder="例：朝ごはんを作る"><label class="f" for="ofc">コイン</label><input type="text" id="ofc" inputmode="numeric" value="50"><button class="cta coral" data-a="offeradd">出品する</button>`);
+  else if(a==="offerdel"){if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="もう一度で取り下げ";return}await putItem("offers",id,null)}
   else if(a==="rtag"){const v=el.dataset.v,on=rec.tags.includes(v);rec.tags=on?rec.tags.filter(t=>t!==v):rec.tags.concat(v);el.setAttribute("aria-pressed",String(!on))}
   else if(a==="addph"){if(rec.photos.length>=3){toast("写真は3枚までです");return}pickMode="rec";document.getElementById("pick").click()}
   else if(a==="save")saveRecord();
@@ -681,6 +717,7 @@ document.addEventListener("click",async e=>{
     const pr0=progress();closeSheet();newCircle=sel.map(i=>"v"+i);view="map";history.replaceState(null,"","#map");
     for(const sid of sel){const vid="p-"+sid;await putItem("visits",vid,{id:vid,spot:sid,date:"",tags:[],photos:[],past:true})}
     await putMeta("prefs",{...S.prefs,onboarded:true});ob={sel:[],busy:false};
+    if(!ME)whoAfter=true;
     if(sel.length){setTimeout(()=>zoom(1.6),500);openResult(pr0,progress(),{title:"これまでの冒険",head:sel.length+"か所の霧が晴れた！",btn:"地図を見る"})}
   }
   else if(a==="reob")openOnboard();
@@ -697,7 +734,7 @@ document.addEventListener("click",async e=>{
   else if(a==="saveprefs"){const pa=document.getElementById("pa").value.trim()||"わたし",pb=document.getElementById("pb").value.trim()||"パートナー";closeSheet();await putMeta("prefs",{...S.prefs,a:pa,b:pb});toast("保存しました")}
 });
 SH.addEventListener("click",e=>{if(e.target===SH&&PN.querySelector("[data-a=close]"))closeSheet()});
-document.addEventListener("change",async e=>{const el=e.target;if(el.dataset.a!=="chk"||!el.dataset.day)return;const p={...planFor()},d=el.dataset.day;if(!p[d])return;p[d]={...p[d],checks:{...(p[d].checks||{}),[el.dataset.i]:el.checked}};await putMeta("plan",p)});
+document.addEventListener("change",async e=>{const el=e.target;if(el.dataset.a!=="chk"||!el.dataset.day)return;const p={...planFor()},d=el.dataset.day;if(!p[d])return;p[d]={...p[d],checks:{...(p[d].checks||{}),[el.dataset.i]:el.checked?(ME||true):false}};await putMeta("plan",p);if(el.checked&&ME)toast(nm(ME)+"が準備 ＋5コイン（自分の財布）")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!SH.hidden&&PN.querySelector("[data-a=close]"))closeSheet()});
 async function saveRecord(){
   if(rec.busy)return;rec.busy=true;
@@ -706,10 +743,12 @@ async function saveRecord(){
   const note=document.getElementById("rnote").value.trim(),s=spot(rec.id),first=!visited(rec.id),onMap=s.art&&!s.portal;
   const vid="v-"+newId();closeSheet();
   if(onMap){newCircle=["v"+rec.id];view="map";history.replaceState(null,"","#map")}
-  await putItem("visits",vid,{id:vid,spot:rec.id,date,tags:rec.tags,photos:rec.photos,note,planned:!!rec.day});
+  const pd=rec.day?planFor()[rec.day]:null,ok2=pd&&pd.spot===rec.id,prepBy={A:0,B:0};if(ok2)for(const v of Object.values(pd.checks||{}))if(v==="A"||v==="B")prepBy[v]++;
+  await putItem("visits",vid,{id:vid,spot:rec.id,date,tags:rec.tags,photos:rec.photos,note,planned:!!rec.day,by:ME||null,prepBy,follow:ok2&&pd.follow||null});
   if(rec.day){const p={...planFor()};if(p[rec.day]&&p[rec.day].spot===rec.id){delete p[rec.day];await putMeta("plan",p)}}
   const C1=centers(),found=SPOTS.filter(x=>!before.has(x.id)&&known(x,C1)&&x.id!==rec.id);
-  openResult(pr0,progress(),{head:s.art?(first&&onMap?"霧が晴れた！":"おかえり！"):"サイドクエスト クリア！",title:s.t,found,btn:onMap?"マップで見る":"閉じる"});
+  const why=[];{const v=S.visits[vid];if(v){if(v.by&&((v.photos||[]).length||v.note))why.push(nm(v.by)+"が記録を残した +10");for(const k of["A","B"])if((v.prepBy||{})[k])why.push(nm(k)+"が準備 +"+5*v.prepBy[k]);if(v.follow)why.push(nm(v.follow)+"が相手の推しに乗った +15")}}
+  openResult(pr0,progress(),{why,head:s.art?(first&&onMap?"霧が晴れた！":"おかえり！"):"サイドクエスト クリア！",title:s.t,found,btn:onMap?"マップで見る":"閉じる"});
   if(onMap)setTimeout(()=>flyTo(s.lon,s.lat,found.length?560:420),60);
 }
 
