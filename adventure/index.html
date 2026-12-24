@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>休日の冒険図鑑</title>
+<meta name="claude:search" content="二人で使う週末の冒険アプリのプロトタイプ。金曜夜の週末会議で体験カードを二人でスワイプし、一致したものを週末の冒険にする。体験すると図鑑が埋まり、写真と夢中度タグで思い出を振り返れる。RPGの図鑑やクエストボードのような、季節の風景イラスト入りのスマホ向け画面。">
+<meta name="theme-color" content="#2a5bd7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1428);--ink:light-dark(#1a1d29,#eef0f7);--sub:light-dark(#5b6275,#a9b0c6);
+--card:light-dark(#f2f5fc,#1a2142);--line:light-dark(#dfe5f2,#2a3360);
+--blue:#2a5bd7;--sun:#ffc83d;--coral:#ff6a4d;--gold:#e8a800}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,.r{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;font-weight:800;line-height:1.15;margin:0}
+h2{font-size:20px;margin:28px 0 12px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;max-width:720px;margin:0 auto}
+.top b{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:17px}
+.ib{border:0;background:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.ib:hover{background:var(--card)}
+.sync{font-size:13px;color:var(--sub)}
+/* hero */
+.hero{position:relative;height:min(44vh,360px);min-height:250px;overflow:hidden;color:#fff}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;max-width:720px;margin:0 auto;padding:22px 16px;height:100%;display:flex;flex-direction:column}
+.hero small{font-size:14px;opacity:.95;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+.hero h1{font-size:clamp(30px,8vw,46px);margin-top:6px;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.slots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:-30px;position:relative}
+.slot{border:0;text-align:left;background:var(--bg);border-radius:18px;padding:14px;box-shadow:0 6px 24px rgba(20,30,80,.16);min-height:128px;display:flex;flex-direction:column;gap:6px}
+.slot .d{font-size:13px;color:var(--sub);font-weight:700}
+.slot .t{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:17px;line-height:1.25}
+.slot.empty{border:2px dashed var(--line);box-shadow:none;background:var(--bg);color:var(--sub)}
+.slot .p{margin-top:auto;font-size:13px;color:var(--sub)}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:9px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;background:var(--blue);color:#fff;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:18px;min-height:56px;margin-top:16px;box-shadow:0 4px 0 #1a3d9c}
+.cta:active{transform:translateY(2px);box-shadow:0 2px 0 #1a3d9c}
+.cta.sec{background:var(--card);color:var(--ink);box-shadow:none;font-size:16px;min-height:48px}
+.cta.coral{background:var(--coral);box-shadow:0 4px 0 #c24229}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{background:var(--card);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:"M PLUS Rounded 1c";font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--sub)}
+.hs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-inline:16px}
+.win{flex:none;width:200px;scroll-snap-align:start;border:0;text-align:left;border-radius:16px;padding:14px;background:var(--card);display:flex;flex-direction:column;gap:8px}
+.win .t{font-weight:700;line-height:1.35}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--sun);color:#3a2a00}
+.tag.soon{background:var(--coral);color:#fff}
+.tag.next{background:var(--line);color:var(--ink)}
+.glyph{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:17px;flex:none}
+.row{display:flex;gap:10px;align-items:center}
+.list{display:grid;gap:8px}
+.item{display:flex;gap:12px;align-items:center;border:0;text-align:left;background:var(--card);border-radius:14px;padding:12px;width:100%}
+.item .t{font-weight:700}
+.item small{display:block;color:var(--sub);font-size:13px}
+.note{font-size:13px;color:var(--sub);margin-top:24px}
+/* tabs */
+nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+nav button{border:0;background:none;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--sub)}
+nav button[aria-current=page]{color:var(--blue)}
+nav svg{width:24px;height:24px}
+nav .meetb span.ball{width:52px;height:52px;border-radius:50%;background:var(--coral);display:grid;place-items:center;color:#fff;margin-top:-22px;box-shadow:0 4px 14px rgba(255,106,77,.45)}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:0 14px;min-height:44px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.q{margin-top:22px}.q>b{display:block;margin-bottom:8px;font-size:15px}
+/* zukan */
+.prog{background:var(--card);border-radius:18px;padding:16px;margin-top:12px}
+.prog .big{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:40px;line-height:1}
+.catbars{display:grid;gap:6px;margin-top:12px}
+.catbars div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ent{position:relative;border:0;text-align:left;border-radius:16px;padding:12px;background:var(--card);min-height:120px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.ent .t{font-weight:700;line-height:1.35;font-size:15px}
+.ent .h{font-size:13px;color:var(--sub);line-height:1.4}
+.ent.hidden{background:repeating-linear-gradient(135deg,var(--card) 0 10px,color-mix(in srgb,var(--card) 70%,var(--line)) 10px 20px)}
+.ent.hidden .glyph{background:var(--sub)!important;opacity:.5}
+.ent.hidden .t{letter-spacing:.2em;color:var(--sub)}
+.ent.open{background:var(--bg);border:2px solid var(--line)}
+.ent .stamp{position:absolute;right:8px;bottom:8px;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:12px;border:2px solid var(--coral);color:var(--coral);border-radius:8px;padding:0 6px;transform:rotate(-8deg)}
+.ent.master .stamp{border-color:var(--gold);color:var(--gold)}
+.ent.master{box-shadow:inset 0 0 0 2px var(--gold)}
+/* meet */
+.deck{position:relative;height:400px;margin-top:16px;touch-action:pan-y}
+.card{position:absolute;inset:0;border-radius:24px;background:var(--bg);box-shadow:0 10px 30px rgba(20,30,80,.18);overflow:hidden;display:flex;flex-direction:column;user-select:none;transition:transform .25s}
+.card.drag{transition:none}
+.card .art{height:150px;display:grid;place-items:center;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:64px;color:rgba(255,255,255,.95)}
+.card .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:22px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-size:13px;background:var(--card);border-radius:8px;padding:2px 8px}
+.card .lbl{position:absolute;top:18px;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:22px;padding:2px 12px;border-radius:10px;border:3px solid;opacity:0}
+.card .yes{left:18px;color:#fff;border-color:#fff;transform:rotate(-12deg)}
+.card .no{right:18px;color:#fff;border-color:#fff;transform:rotate(12deg)}
+.who{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.who b{font-family:"M PLUS Rounded 1c";font-size:18px}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}
+.acts button{min-height:60px;border-radius:18px;border:0;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:18px}
+.acts .n{background:var(--card)}
+.acts .y{background:var(--coral);color:#fff}
+.pass{text-align:center;padding:48px 8px}
+.pass .big{font-size:64px;line-height:1}
+.match{border-radius:18px;padding:16px;background:var(--card);margin-top:10px;display:flex;gap:12px;align-items:center;border:0;width:100%;text-align:left}
+.match[aria-pressed=true]{outline:3px solid var(--coral)}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,14,35,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.panel h2{margin:4px 0 6px;font-size:24px}
+.panel .x{float:right}
+.chk{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}
+.chk input{width:22px;height:22px;accent-color:var(--blue)}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+label.f{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
+.photos{display:flex;gap:8px;overflow-x:auto}
+.photos img{width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none}
+.mem{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:8px}
+.mem .d{font-size:13px;color:var(--sub);font-weight:700}
+.mem .photos img{width:120px;height:120px}
+.res{border-radius:20px;padding:18px;color:#fff;background:var(--blue);margin-top:12px}
+.res .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.res b{display:block;font-family:"M PLUS Rounded 1c";font-size:30px;line-height:1.1}
+.res span{font-size:13px;opacity:.9}
+.toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:60;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pop .3s}
+@keyframes pop{from{transform:translate(-50%,-16px) scale(.9);opacity:0}}
+.lead{color:var(--sub);margin:6px 0 0}
+a{color:var(--blue)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><b>休日の冒険図鑑</b><span class="row"><span class="sync" id="sync"></span><button class="ib" data-a="settings" aria-label="設定"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
+<main id="v"><p class="wrap">読み込み中…</p></main>
+<nav><div class="in">
+<button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+<button data-go="meet" class="meetb"><span class="ball"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/></svg></span>週末会議</button>
+<button data-go="zukan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h7v16H4zM13 4h7v16h-7z"/><path d="M7 8h1M16 8h1"/></svg>図鑑</button>
+<button data-go="memo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>思い出</button>
+</div></nav>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
+<input type="file" id="pick" accept="image/*" multiple hidden>
+
+<script>
+{
+/* ========== 体験データ（サンプル。開発時に作成し、二人で手直しする前提） ==========
+ [id, 名前, カテゴリ, 体力1-3, 所要h(2/4/8/24), 予算1-3, 天気(out/in/any), 季節の月|null, 距離(0近所/1:1h/2:2h/3遠征), 舞台, ひとこと, 準備(|区切り), 前提体験id, 夢中系1/0] */
+const RAW=[
+["dawnsea","夜明けの海を見る","sea",2,4,1,"out",null,1,"三浦半島・城ヶ島","日の出の30分前に着くと、空の色が変わっていくところから見られる","日の出時刻を確認|防寒着|温かい飲み物",null,0],
+["misakiasa","漁港で朝ごはん","food",1,4,2,"any",null,1,"三崎港","朝市がある日と合わせると楽しい（開催日は事前に確認）","早起き|現金","dawnsea",0],
+["isoasobi","磯で生き物を探す","sea",2,4,1,"out",[4,5,6,7,8,9],1,"城ヶ島・荒崎","干潮の前後2時間が狙い目","潮見表を確認|濡れていい靴|バケツ",null,1],
+["shiohigari","潮干狩りをする","sea",2,4,1,"out",[4,5,6],0,"海の公園（金沢区）","大潮の日を狙う","潮見表を確認|熊手|クーラーボックス",null,1],
+["sup","SUPで海の上に立つ","sea",3,4,3,"out",[6,7,8,9],1,"逗子・葉山","初心者スクールから始める","水着|ラッシュガード|タオル|予約",null,1],
+["sunset","海に沈む夕日を見る","sea",1,2,1,"out",null,1,"葉山・森戸海岸","冬は空気が澄んで富士山のシルエットも見える","日の入り時刻を確認",null,0],
+["ferry","フェリーで海を渡る","sea",1,8,2,"any",null,2,"久里浜港→金谷港","車ごと乗れる。対岸の山とセットで","時刻表を確認",null,0],
+["oyama","大山に登る","mtn",3,8,1,"out",null,1,"伊勢原・大山","途中までケーブルカーも使えるので体力に合わせられる","歩きやすい靴|水|行動食",null,1],
+["nokogiri","鋸山で絶景をのぞきこむ","mtn",2,8,2,"out",null,2,"千葉・鋸山","フェリーで渡って登ると冒険感が倍になる","歩きやすい靴","ferry",0],
+["tonodake","丹沢の山頂でご飯をつくる","mtn",3,8,1,"out",[4,5,6,9,10,11],1,"秦野・大倉尾根","大山の次の一歩。標高差が大きいので朝早く出る","登山靴|雨具|バーナー|ヘッドライト","oyama",1],
+["maioka","里山の田んぼ道を歩く","mtn",1,2,1,"out",null,0,"舞岡公園","家から近いのに、季節ごとに景色がまるで違う","",null,0],
+["hakone","箱根の旧街道の石畳を歩く","mtn",2,8,2,"out",null,2,"箱根旧街道","茶屋で甘酒休憩","歩きやすい靴",null,0],
+["kouyou","紅葉の山道を歩く","sky",2,8,2,"out",[11,12],2,"箱根・大山","見頃は年によってずれるので直前に確認","",null,0],
+["hatsusuberi","今シーズンの初滑り","snow",3,8,3,"any",[12,1],3,"湯沢エリア","初日は無理せず感覚を取り戻す日","ウェアとゴーグルの点検|リフト券の割引を確認|スタッドレス・チェーン",null,1],
+["powder","新雪を滑る","snow",3,24,3,"any",[1,2],3,"湯沢・群馬のスキー場","大雪の翌朝を狙う。前泊がおすすめ","前泊の宿|天気と積雪を確認","hatsusuberi",1],
+["park","パークで初めてのアイテムに挑む","snow",3,8,3,"any",[1,2,3],3,"パークのあるスキー場","まずは低いボックスから","プロテクター|ヘルメット","hatsusuberi",1],
+["haruyuki","春の雪で一日セッション","snow",2,8,3,"out",[3,4],3,"春まで営業するスキー場","晴れて雪がゆるい。昼の一杯までがセット","日焼け止め|薄手のウェア","hatsusuberi",1],
+["nighter","ナイターで滑る","snow",3,8,3,"any",[12,1,2,3],3,"ナイター営業のスキー場","昼とは別世界。帰りの運転のため体力を残す","","hatsusuberi",1],
+["yukiasobi","雪遊びを全力でやる","snow",2,8,2,"any",[1,2],3,"雪のある公園やスキー場","そり、かまくら、雪だるま。大人が本気でやると楽しい","防水手袋|着替え",null,1],
+["daycamp","デイキャンプで昼ごはん","camp",2,8,2,"out",null,1,"道志・相模湖周辺","泊まる前に道具と段取りを試す回","バーナー|食材|ゴミ袋|予約",null,1],
+["firstcamp","はじめての1泊キャンプ","camp",3,24,2,"out",[4,5,6,9,10,11],1,"道志のキャンプ場","設備の整ったキャンプ場から始めると安心","テント|寝袋|ランタン|予約","daycamp",1],
+["takibi","焚き火で一品つくる","camp",2,8,2,"out",null,1,"直火・焚き火OKのキャンプ場","ホットサンドやアヒージョから","焚き火台|耐熱グローブ|火ばさみ","daycamp",1],
+["fuyucamp","冬キャンプで星を見る","camp",3,24,3,"out",[12,1,2],2,"朝霧高原","寒さ対策がいちばんの装備","冬用寝袋|電源かストーブ|厚手の防寒","firstcamp",1],
+["dutch","ダッチオーブンで丸鶏を焼く","camp",2,8,2,"out",null,1,"キャンプ場","待ち時間も含めてのごちそう","ダッチオーブン|丸鶏","takibi",1],
+["balcony","ベランダで小さなキャンプ飯","camp",1,2,1,"any",null,0,"家","雨の日の練習にも","カセットコンロ",null,0],
+["leather","レザー小物を作る","make",1,4,2,"in",null,0,"家・レザー工房","キーケースやコインケースから","レザーキット",null,1],
+["touki","陶芸でうつわを作る","make",1,4,2,"in",null,1,"陶芸教室","焼き上がりは数週間後。届いた日にそのうつわで食事を","予約",null,1],
+["glass","吹きガラスに挑戦","make",2,4,3,"in",null,1,"ガラス工房","夏は暑いので涼しい季節がおすすめ","予約",null,1],
+["woodwork","木で小さな家具を作る","make",2,8,2,"in",null,0,"家・DIY工房","ホームセンターのカットサービスを使うと楽","設計メモ|材料",null,1],
+["gear","キャンプ道具を自作する","make",2,8,2,"in",null,0,"家","ウッドテーブルやランタンスタンドなど。次のキャンプで使う","材料","woodwork",1],
+["aizome","藍染めをする","make",1,4,2,"in",null,1,"染め物工房","Tシャツやハンカチを持ち込めるところも","汚れていい服|予約",null,1],
+["bread","パンを一から焼く","make",1,4,1,"in",null,0,"家","発酵を待つ間に散歩へ","強力粉|ドライイースト",null,1],
+["soba","そば打ち体験","food",1,4,2,"in",null,1,"そば打ち教室","打ったそばはその場で食べられることが多い","予約",null,1],
+["ichigo","いちご狩り","food",1,4,2,"any",[1,2,3,4,5],1,"三浦半島の農園","午前中が狙い目。予約制が多い","予約",null,0],
+["mikan","みかん狩り","food",1,4,2,"out",[10,11,12],1,"小田原・湯河原","","",null,0],
+["budou","ぶどう狩りとワイナリー","food",1,8,2,"any",[8,9,10],2,"勝沼","運転する人はぶどうジュースで","",null,0],
+["chukagai","中華街で食べ歩き","food",1,4,2,"any",null,0,"横浜中華街","","",null,0],
+["maguro","港町でまぐろを食べる","food",1,4,2,"any",null,1,"三崎港","","",null,0],
+["randomeki","相鉄線の知らない駅で降りる","town",1,4,1,"any",null,0,"相鉄線のどこか","降りたら地元の店でお昼。地図アプリはなるべく見ない","",null,0],
+["kojo","工場夜景を見る","town",1,2,1,"out",null,0,"川崎の臨海部","","",null,0],
+["sanbashi","夜の大さん橋を歩く","town",1,2,1,"out",null,0,"大さん橋","","",null,0],
+["sankeien","庭園でのんびりする","town",1,4,1,"any",null,0,"三溪園","","",null,0],
+["nogeyama","動物園をゆっくり回る","town",1,4,1,"out",null,0,"野毛山動物園","入園無料","",null,0],
+["kamakura","鎌倉の路地をさまよう","town",2,8,2,"any",null,1,"鎌倉","人の少ない朝が勝負","",null,0],
+["sento","銭湯とサウナで整う","town",1,2,1,"any",null,0,"近所の銭湯","","",null,0],
+["kissa","知らない喫茶店でモーニング","town",1,2,1,"any",null,0,"近所の喫茶店","","",null,0],
+["museum","博物館で一日過ごす","town",1,8,2,"in",null,1,"都内・横浜の博物館","雨の日の大本命","",null,0],
+["boulder","ボルダリングに挑戦","body",3,2,2,"in",null,0,"近所のジム","初回は講習つきで","動きやすい服",null,1],
+["cycling","海沿いをサイクリング","body",3,8,2,"out",[4,5,6,9,10,11],1,"三浦半島","レンタサイクルもある","",null,1],
+["fujidrive","富士山を見に行くドライブ","drive",1,8,2,"out",[11,12,1,2],2,"箱根・芦ノ湖周辺","冬の晴れた朝がいちばんくっきり見える","",null,0],
+["aqua","海の上の道を渡って房総へ","drive",1,8,2,"any",null,2,"東京湾アクアライン","","",null,0],
+["izu","伊豆の海沿いドライブと温泉","drive",1,24,3,"any",null,3,"伊豆","","宿の予約",null,0],
+["nightdrive","夜景ドライブ","drive",1,2,1,"any",null,0,"ベイブリッジ周辺","","",null,0],
+["manazuru","港町で魚のランチ","drive",1,8,2,"any",null,2,"真鶴","","",null,0],
+["sakura","夜桜の川沿いを歩く","sky",1,2,1,"out",[3,4],0,"大岡川","","",null,0],
+["kawazu","早咲きの桜を見る","sky",1,4,1,"out",[2,3],1,"三浦海岸","","",null,0],
+["ajisai","あじさいの寺を巡る","sky",1,4,1,"any",[6],1,"鎌倉","雨の日こそ映える","",null,0],
+["hotaru","ホタルを見に行く","sky",1,2,1,"out",[6],0,"舞岡公園など","風がなく蒸し暑い夜が狙い目","虫よけ|ライトは消して",null,0],
+["hanabi","花火大会に行く","sky",2,4,1,"out",[7,8],1,"近くの花火大会","","レジャーシート",null,0],
+["ryusei","流星群を見る","sky",1,4,1,"out",[8,12],2,"街明かりの少ない場所","8月のペルセウス座、12月のふたご座が見やすい","寝転べるマット|防寒",null,0],
+["hatsuhinode","初日の出を見る","sky",2,4,1,"out",[1],1,"海か山の見晴らしのいい場所","","防寒着",null,0],
+["illumi","冬のイルミネーションを見る","sky",1,2,1,"out",[11,12,1,2],1,"宮ヶ瀬湖・みなとみらい","","",null,0],
+["kaifuku","何もしない回復の日","home",1,8,1,"any",null,0,"家","これも立派な休日。昼寝と映画と出前","",null,0],
+["eiga","家で映画3本立て","home",1,8,1,"in",null,0,"家","テーマを決めて選ぶと特別感が出る","おやつ",null,0]
+];
+const CATS={sea:["海","海・水辺","#1f7fd1"],mtn:["山","山・森","#2f8f5b"],snow:["雪","雪","#4a9be0"],camp:["火","キャンプ","#e0662f"],make:["作","ものづくり","#8e55d6"],food:["食","味わう","#d99400"],town:["街","街・路線","#d6456b"],body:["体","からだ","#c0392b"],drive:["車","ドライブ","#3d5a80"],sky:["空","季節・空","#ef7f45"],home:["家","おうち","#737a8c"]};
+const TAGS=["時間を忘れた","心地よく疲れた","めっちゃ笑った","のんびりした","新しい発見","また行きたい"];
+const FLOW=["時間を忘れた","心地よく疲れた"];
+const EXP=RAW.map(r=>({id:r[0],t:r[1],c:r[2],e:r[3],h:r[4],b:r[5],w:r[6],m:r[7],d:r[8],s:r[9],tip:r[10],prep:r[11]?r[11].split("|"):[],req:r[12],f:r[13]}));
+
+/* ========== 保存（共有データベースがあればそれ、なければこの端末） ========== */
+const KEY="kyujitsu-adv-v1";
+let S={logs:{},cards:{},plan:null,prefs:{a:"わたし",b:"パートナー"}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j,prefs:{...S.prefs,...(j.prefs||{})}}}catch(e){}
+let db=null,assets=null,q=Promise.resolve();
+const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末に保存できませんでした")}};
+const queue=fn=>{q=q.then(fn).catch(()=>toast("保存できませんでした。通信を確認してください"));return q};
+function putItem(col,id,val){
+  if(val==null)delete S[col][id];else S[col][id]=val;
+  render();
+  if(db)return queue(()=>val==null?db.doc(col+"/"+id).delete():db.doc(col+"/"+id).set(val));
+  saveLocal();return Promise.resolve();
+}
+function putMeta(name,val){
+  S[name]=val;render();
+  if(db)return queue(()=>db.doc("meta/"+name).set(val));
+  saveLocal();return Promise.resolve();
+}
+const setSync=t=>{document.getElementById("sync").textContent=t};
+async function connect(){
+  const use=window.claude&&window.claude.use;if(!use)return;
+  let d=null;try{d=await use("db")}catch(e){}
+  if(!d)return;
+  db=d;try{assets=await use("assets")}catch(e){assets=null}
+  S={logs:{},cards:{},plan:null,prefs:S.prefs};setSync("同期中…");render();
+  const timer=setTimeout(()=>setSync("つながるまで待っています"),10000);
+  const ok=s=>{if(!s.metadata.fromCache){clearTimeout(timer);setSync("ふたりで共有中")}};
+  const bad=()=>{clearTimeout(timer);setSync("同期できませんでした")};
+  for(const col of["logs","cards"])db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;ok(s);render()},bad);
+  db.doc("meta/plan").onSnapshot(s=>{S.plan=s.exists?{...s.data()}:null;ok(s);render()},bad);
+  db.doc("meta/prefs").onSnapshot(s=>{if(s.exists)S.prefs={...S.prefs,...s.data()};render()},bad);
+}
+
+/* ========== 日付・季節 ========== */
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const today=new Date();const MONTH=today.getMonth()+1;
+const WD="日月火水木金土";
+const md=d=>(d.getMonth()+1)+"/"+d.getDate()+"("+WD[d.getDay()]+")";
+function weekend(){const d=new Date(today.getFullYear(),today.getMonth(),today.getDate());const w=d.getDay();const sat=new Date(d);sat.setDate(d.getDate()+(w===0?-1:6-w));const sun=new Date(sat);sun.setDate(sat.getDate()+1);return{key:ymd(sat),sat,sun}}
+const WK=weekend();
+const seasonOf=m=>m===12||m<=2?"winter":m<=5?"spring":m<=8?"summer":"autumn";
+const SEASON_JP={winter:"冬",spring:"春",summer:"夏",autumn:"秋"};
+function seasonStart(){const y=today.getFullYear(),m=MONTH;if(m===12)return new Date(y,11,1);if(m<=2)return new Date(y-1,11,1);if(m<=5)return new Date(y,2,1);if(m<=8)return new Date(y,5,1);return new Date(y,8,1)}
+
+/* ========== 図鑑のロジック ========== */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const allExp=()=>EXP.concat(Object.values(S.cards).map(c=>({id:c.id,t:String(c.t||"").slice(0,40),c:CATS[c.c]?c.c:"town",e:2,h:4,b:2,w:"any",m:null,d:1,s:c.s||"",tip:c.note||"",prep:[],req:null,f:0,custom:1})));
+const byId=id=>allExp().find(x=>x.id===id);
+const logsOf=id=>Object.values(S.logs).filter(l=>l.exp===id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+function status(x){const n=logsOf(x.id).length;if(n>=3)return"master";if(n>=1)return"done";if(x.req&&!logsOf(x.req).length)return"hidden";if(x.m&&!x.m.includes(MONTH))return"hidden";return"open"}
+const mLabel=m=>m.length>1?m[0]+"〜"+m[m.length-1]+"月":m[0]+"月";
+function hint(x){if(x.req&&!logsOf(x.req).length){const r=byId(x.req);return"「"+(r?r.t:"?")+"」を体験すると現れる"}return mLabel(x.m)+"になると現れる"}
+const glyph=c=>`<span class="glyph" style="background:${CATS[c][2]}">${CATS[c][0]}</span>`;
+const H={2:"2〜3時間",4:"半日",8:"まる1日",24:"泊まり"},E={1:"ゆるく",2:"ほどほど",3:"ガッツリ"},B={1:"おさえめ",2:"ふつう",3:"奮発"},D={0:"近所",1:"1時間圏",2:"2時間圏",3:"遠征"};
+const metaHTML=x=>`<div class="meta"><span>${H[x.h]}</span><span>体力 ${E[x.e]}</span><span>予算 ${B[x.b]}</span><span>${D[x.d]}</span>${x.w==="in"?"<span>雨でもOK</span>":""}</div>`;
+function windows(){
+  const open=[],next=[];const nm=MONTH%12+1;
+  for(const x of EXP){if(!x.m)continue;if(x.req&&!logsOf(x.req).length)continue;
+    if(x.m.includes(MONTH)){const left=x.m.length-1-x.m.indexOf(MONTH);open.push({x,left})}
+    else if(x.m.includes(nm))next.push({x,left:-1})}
+  return open.sort((a,b)=>a.left-b.left).concat(next);
+}
+function flowCats(){const o={};for(const l of Object.values(S.logs)){const x=byId(l.exp);if(!x)continue;if((l.tags||[]).some(t=>FLOW.includes(t)))o[x.c]=(o[x.c]||0)+1}return o}
+
+/* ========== おすすめの点数づけ（AIなし・ルールのみ） ========== */
+function scoreOf(x,c,fc){
+  const st=status(x);if(st==="hidden")return null;
+  if(c.wx==="rain"&&x.w==="out")return null;
+  if(x.h>c.time)return null;
+  let s=1;const L=logsOf(x.id);
+  if(!L.length)s+=3;else{const last=parse(L[0].date);const days=(today-last)/864e5;if(days<30)s-=2;if(L.some(l=>(l.tags||[]).includes("また行きたい")))s+=1}
+  if(x.m){s+=2.5;const i=x.m.indexOf(MONTH);if(i===x.m.length-1)s+=1}
+  if(c.wx==="sun"&&x.w==="in")s-=.8;
+  if(c.wx==="rain"&&x.w==="in")s+=1;
+  s+=x.h/c.time*1.5;
+  s-=Math.abs(x.e-c.energy)*1.2;
+  if(x.b>c.budget)s-=2*(x.b-c.budget);
+  if(fc[x.c])s+=Math.min(2,fc[x.c]*.5);
+  if(x.f&&c.energy>=2)s+=.6;
+  return s+Math.random()*2.2;
+}
+function drawDeck(c){
+  const fc=flowCats();
+  const arr=allExp().map(x=>({x,s:scoreOf(x,c,fc)})).filter(o=>o.s!=null).sort((a,b)=>b.s-a.s);
+  return arr.slice(0,6).map(o=>o.x.id);
+}
+
+/* ========== 画面の状態 ========== */
+let view="home";
+let meet={step:"cond",day:WK.sat<today&&ymd(WK.sat)!==ymd(today)?"sun":"sat",time:8,energy:2,budget:2,wx:"sun",duo:true,deck:[],i:0,A:[],B:[],pick:null};
+let wxAuto={};
+
+/* ========== 描画 ========== */
+const V=document.getElementById("v");
+function render(){
+  document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===view?"page":"false"));
+  V.innerHTML=view==="zukan"?vZukan():view==="meet"?vMeet():view==="memo"?vMemo():vHome();
+  if(view==="meet"&&(meet.step==="A"||meet.step==="B"))bindDrag();
+}
+function hero(){
+  const s=seasonOf(MONTH);
+  const P={winter:["#2a5bd7","#9cc0ff","#eaf2ff","#b8cdf6","#1f4fb8","#ffffff"],spring:["#4a86f0","#ffd3df","#86c98f","#5aa86a","#2c6fd6","#ffe6ee"],summer:["#1b74ee","#8fd6ff","#3b9c63","#2b7a4b","#0d5cc4","#ffffff"],autumn:["#3557cc","#ffc18f","#e0773e","#b9532a","#2a50b0","#ffe1c4"]}[s];
+  return`<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P[0]}"/><stop offset="1" stop-color="${P[1]}"/></linearGradient></defs>
+<rect width="400" height="220" fill="url(#sk)"/><circle cx="318" cy="70" r="26" fill="#ffc83d"/><circle cx="318" cy="70" r="40" fill="#ffc83d" opacity=".25"/>
+<polygon points="-10,170 70,82 120,130 170,70 250,160 300,104 410,170" fill="${P[3]}"/>
+${s==="winter"?'<polygon points="70,82 56,98 66,95 76,102 84,96" fill="#fff"/><polygon points="170,70 152,92 164,88 172,96 184,90" fill="#fff"/><polygon points="300,104 288,118 298,115 308,120" fill="#fff"/>':""}
+<polygon points="-10,190 40,150 110,176 180,140 260,180 330,150 410,186 410,220 -10,220" fill="${P[2]}"/>
+<rect y="188" width="400" height="32" fill="${P[4]}"/><path d="M20 198h30M90 206h40M190 200h26M280 208h36M350 198h24" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+<g transform="translate(-70,-14)"><polygon points="232,186 252,156 272,186" fill="${P[5]}"/><polygon points="252,156 258,186 246,186" fill="${P[3]}" opacity=".5"/><path d="M252 156v-12l10 4-10 4" fill="#ff6a4d" stroke="#ff6a4d" stroke-width="1.5"/>
+<circle cx="288" cy="178" r="4" fill="#1a1d29"/><rect x="284.5" y="182" width="7" height="12" rx="3" fill="#ff6a4d"/><circle cx="300" cy="178" r="4" fill="#1a1d29"/><rect x="296.5" y="182" width="7" height="12" rx="3" fill="#ffc83d"/></g></svg>`;
+}
+function planFor(){return S.plan&&S.plan.key===WK.key?S.plan:{key:WK.key}}
+function slotHTML(day,date){
+  const p=planFor()[day];const x=p&&byId(p.id);
+  const lab=(day==="sat"?"土曜 ":"日曜 ")+md(date);
+  if(!x)return`<button class="slot empty" data-go="meet" data-day="${day}"><span class="d">${lab}</span><span class="t">まだ白紙</span><span class="p">週末会議で決める →</span></button>`;
+  const done=Object.values(p.checks||{}).filter(Boolean).length,all=x.prep.length;
+  return`<button class="slot" data-a="exp" data-id="${esc(x.id)}" data-day="${day}"><span class="d">${lab}</span><span class="row">${glyph(x.c)}<span class="t">${esc(x.t)}</span></span><span class="p">${all?`準備 ${done}/${all}<span class="bar" style="display:block;margin-top:4px"><i style="width:${done/all*100}%"></i></span>`:"準備なしで行ける"}</span></button>`;
+}
+function stats(){
+  const all=allExp(),got=all.filter(x=>logsOf(x.id).length).length;
+  const ss=ymd(seasonStart());const L=Object.values(S.logs);
+  const firsts=new Set();const seen={};L.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(l=>{if(!seen[l.exp]){seen[l.exp]=1;if(l.date>=ss)firsts.add(l.exp)}});
+  const fl=L.length?Math.round(L.filter(l=>(l.tags||[]).some(t=>FLOW.includes(t))).length/L.length*100):0;
+  return{got,total:all.length,newS:firsts.size,flow:fl,n:L.length};
+}
+function vHome(){
+  const p=planFor(),st=stats(),ws=windows().slice(0,8);
+  const both=p.sat&&p.sun,any=p.sat||p.sun;
+  const recent=Object.values(S.logs).sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,3);
+  return`<section class="hero">${hero()}<div class="in"><small>今週末 ${md(WK.sat)}・${md(WK.sun)}</small><h1>${both?"準備はできてる？":any?"もう一日、<br>どうする？":"どんな冒険に<br>する？"}</h1></div></section>
+<div class="wrap"><div class="slots">${slotHTML("sat",WK.sat)}${slotHTML("sun",WK.sun)}</div>
+<button class="cta coral" data-go="meet">週末会議をはじめる</button>
+<div class="stats"><div class="stat"><b>${st.got}<small style="font-size:14px">/${st.total}</small></b><span>図鑑</span></div><div class="stat"><b>${st.newS}</b><span>この${SEASON_JP[seasonOf(MONTH)]}の新体験</span></div><div class="stat"><b>${st.flow}<small style="font-size:14px">%</small></b><span>夢中になれた率</span></div></div>
+<h2>いま開いている季節の窓</h2>
+<div class="hs">${ws.map(({x,left})=>`<button class="win" data-a="exp" data-id="${x.id}"><span class="row">${glyph(x.c)}<span class="tag ${left<0?"next":left===0?"soon":""}">${left<0?"来月ひらく":left===0?"今月で閉じる":"あと"+(left+1)+"か月"}</span></span><span class="t">${esc(x.t)}</span></button>`).join("")||'<p class="lead">いま開いている窓はありません</p>'}</div>
+<h2>最近の冒険</h2>
+<div class="list">${recent.map(memoItem).join("")||'<p class="lead">まだ記録がありません。最初の冒険を決めにいきましょう。</p>'}</div>
+<p class="note">体験カードはサンプルです。営業日や開催時期は出かける前に確認してください。</p></div>`;
+}
+function memoItem(l){const x=byId(l.exp);if(!x)return"";return`<button class="item" data-a="exp" data-id="${esc(x.id)}">${glyph(x.c)}<span><span class="t">${esc(x.t)}</span><small>${esc(md(parse(l.date)))}・${esc((l.tags||[]).join("・"))}</small></span></button>`}
+
+let zf="all";
+function vZukan(){
+  const all=allExp(),st=stats();
+  const counts={};for(const x of all){const c=counts[x.c]||(counts[x.c]={n:0,g:0});c.n++;if(logsOf(x.id).length)c.g++}
+  const F=[["all","すべて"],["open","未体験"],["done","体験済み"],["hidden","？？？"]].concat(Object.keys(CATS).map(k=>[k,CATS[k][1]]));
+  const list=all.filter(x=>{const s=status(x);if(zf==="all")return true;if(zf==="open")return s==="open";if(zf==="done")return s==="done"||s==="master";if(zf==="hidden")return s==="hidden";return x.c===zf});
+  const order={open:0,done:1,master:2,hidden:3};list.sort((a,b)=>order[status(a)]-order[status(b)]);
+  return`<div class="wrap"><h1 style="font-size:32px;margin-top:8px">冒険図鑑</h1>
+<div class="prog"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="big">${st.got}</span> <span style="color:var(--sub)">/ ${st.total} 体験</span></div><span class="tag">${Math.round(st.got/st.total*100)}%</span></div>
+<div class="catbars">${Object.keys(CATS).filter(k=>counts[k]).map(k=>`<div><span>${CATS[k][1]}</span><span class="bar"><i style="width:${counts[k].g/counts[k].n*100}%;background:${CATS[k][2]}"></i></span><span>${counts[k].g}/${counts[k].n}</span></div>`).join("")}</div></div>
+<button class="cta sec" data-a="seed">＋ 気になるものを図鑑に追加（種を植える）</button>
+<div class="hs" style="margin-top:16px">${F.map(([k,l])=>`<button class="chip" style="flex:none" data-a="zf" data-id="${k}" aria-pressed="${zf===k}">${l}</button>`).join("")}</div>
+<div class="grid" style="margin-top:12px">${list.map(x=>{const s=status(x);const n=logsOf(x.id).length;
+  if(s==="hidden")return`<button class="ent hidden" data-a="exp" data-id="${esc(x.id)}">${glyph(x.c)}<span class="t">？？？</span><span class="h">${esc(hint(x))}</span></button>`;
+  return`<button class="ent ${s}" data-a="exp" data-id="${esc(x.id)}">${glyph(x.c)}<span class="t">${esc(x.t)}</span><span class="h">${D[x.d]}・${H[x.h]}</span>${n?`<span class="stamp">${s==="master"?"極めた ★":"体験済 "+(n>1?"×"+n:"")}</span>`:""}</button>`}).join("")}</div>
+<p class="note">？？？は季節が来るか、前の段階を体験すると現れます。同じ体験を3回すると「極めた」になります。</p></div>`;
+}
+
+function vMeet(){
+  const m=meet,A=esc(S.prefs.a),Bn=esc(S.prefs.b);
+  if(m.step==="cond"){
+    const ch=(k,v,l)=>`<button class="chip" data-a="mset" data-k="${k}" data-v="${v}" aria-pressed="${String(m[k])===String(v)}">${l}</button>`;
+    const auto=wxAuto[m.day]?`<span class="lead" style="font-size:13px"> 予報から自動入力</span>`:"";
+    return`<div class="wrap"><h1 style="font-size:32px;margin-top:8px">週末会議</h1><p class="lead">条件をタップして、カードを引こう。</p>
+<div class="q"><b>いつ？</b><div class="chips">${ch("day","sat","土曜 "+md(WK.sat))}${ch("day","sun","日曜 "+md(WK.sun))}</div></div>
+<div class="q"><b>天気${auto}</b><div class="chips">${ch("wx","sun","晴れ")}${ch("wx","cloud","くもり")}${ch("wx","rain","雨・雪")}</div></div>
+<div class="q"><b>使える時間</b><div class="chips">${[2,4,8,24].map(v=>ch("time",v,H[v])).join("")}</div></div>
+<div class="q"><b>体力</b><div class="chips">${[1,2,3].map(v=>ch("energy",v,E[v])).join("")}</div></div>
+<div class="q"><b>予算感</b><div class="chips">${[1,2,3].map(v=>ch("budget",v,B[v])).join("")}</div></div>
+<div class="q"><b>決め方</b><div class="chips">${ch("duo",true,"ふたりでスワイプ")}${ch("duo",false,"ひとりで選ぶ")}</div></div>
+<button class="cta coral" data-a="draw">カードを引く</button></div>`;
+  }
+  if(m.step==="A"||m.step==="B"){
+    const id=m.deck[m.i],x=byId(id);
+    const who=m.step==="A"?A:Bn;
+    return`<div class="wrap"><div class="who"><b>${who}の番</b><span class="lead">${m.i+1} / ${m.deck.length}</span></div>
+<div class="bar" style="margin-top:8px"><i style="width:${m.i/m.deck.length*100}%"></i></div>
+<div class="deck"><div class="card" id="card"><div class="art" style="background:${CATS[x.c][2]}">${CATS[x.c][0]}</div><span class="lbl yes">行きたい</span><span class="lbl no">パス</span>
+<div class="body"><span class="lead" style="margin:0;font-size:13px">${CATS[x.c][1]}${status(x)==="open"?"・未体験":"・体験済み"}${x.m?"・"+mLabel(x.m)+"限定":""}</span><h3>${esc(x.t)}</h3>${metaHTML(x)}<p style="margin:0;color:var(--sub);font-size:15px">${esc(x.s)}${x.tip?"。"+esc(x.tip):""}</p></div></div></div>
+<div class="acts"><button class="n" data-a="vote" data-v="0">パス</button><button class="y" data-a="vote" data-v="1">行きたい</button></div>
+<p class="note" style="text-align:center">カードを右にスワイプで「行きたい」、左で「パス」</p></div>`;
+  }
+  if(m.step==="pass")return`<div class="wrap pass"><div class="big">🤝</div><h1 style="font-size:28px;margin-top:16px">${Bn}にスマホを渡してください</h1><p class="lead">${A}が何を選んだかは、まだ見えません。</p><button class="cta" data-a="startB">${Bn}の番をはじめる</button></div>`;
+  if(m.step==="result"){
+    const match=m.duo?m.A.filter(i=>m.B.includes(i)):m.A;
+    const pickList=(ids,cls)=>ids.map(i=>{const x=byId(i);return`<button class="match" data-a="pick" data-id="${esc(i)}" aria-pressed="${m.pick===i}">${glyph(x.c)}<span><b>${esc(x.t)}</b><br><small class="lead" style="margin:0">${H[x.h]}・${esc(x.s)}</small></span></button>`}).join("");
+    let body;
+    if(match.length)body=`<h1 style="font-size:30px;margin-top:8px">${m.duo?match.length+"枚が一致！":"選んだカード"}</h1><p class="lead">タップして決めるか、運に任せよう。</p>${pickList(match)}
+${match.length>1?`<button class="cta sec" data-a="dice">🎲 運に任せる</button>`:""}`;
+    else body=`<h1 style="font-size:28px;margin-top:8px">一致なし…</h1><p class="lead">お互いの推しから選ぶか、引き直そう。</p>
+${m.A.length?`<h2>${A}の推し</h2>${pickList(m.A)}`:""}${m.duo&&m.B.length?`<h2>${Bn}の推し</h2>${pickList(m.B)}`:""}`;
+    return`<div class="wrap">${body}
+${m.pick?`<button class="cta coral" data-a="decide">${m.day==="sat"?"土曜":"日曜"}の冒険に決める</button>`:""}
+<button class="cta sec" data-a="redraw">条件を変えて引き直す</button></div>`;
+  }
+  return"";
+}
+
+function vMemo(){
+  const st=stats(),L=Object.values(S.logs).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const ss=ymd(seasonStart()),inS=L.filter(l=>l.date>=ss);
+  const tc={};inS.forEach(l=>(l.tags||[]).forEach(t=>tc[t]=(tc[t]||0)+1));
+  const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]);
+  let cur="",html="";
+  for(const l of L){const x=byId(l.exp);if(!x)continue;const d=parse(l.date);const mk=d.getFullYear()+"年"+(d.getMonth()+1)+"月";
+    if(mk!==cur){cur=mk;html+=`<h2>${mk}</h2>`}
+    html+=`<div class="mem"><span class="d">${md(d)}</span><button class="item" style="padding:0;background:none" data-a="exp" data-id="${esc(x.id)}">${glyph(x.c)}<span class="t">${esc(x.t)}</span></button>
+${(l.photos||[]).length?`<div class="photos">${l.photos.map(photoTag).join("")}</div>`:""}
+${(l.tags||[]).length?`<div class="chips">${l.tags.map(t=>`<span class="tag" style="background:var(--bg);color:var(--ink)">${esc(t)}</span>`).join("")}</div>`:""}
+${l.note?`<p style="margin:0">${esc(l.note)}</p>`:""}
+<div><button class="chip" data-a="dellog" data-id="${esc(l.id)}" style="min-height:36px;font-size:13px">この記録を消す</button></div></div>`}
+  return`<div class="wrap"><h1 style="font-size:32px;margin-top:8px">ふたりの思い出</h1>
+<div class="res"><span class="r" style="font-size:18px">この${SEASON_JP[seasonOf(MONTH)]}のリザルト</span>
+<div class="g"><div><b>${inS.length}</b><span>冒険</span></div><div><b>${st.newS}</b><span>新しい体験</span></div><div><b>${inS.length?Math.round(inS.filter(l=>(l.tags||[]).some(t=>FLOW.includes(t))).length/inS.length*100):0}%</b><span>夢中になれた</span></div></div>
+${top.length?`<p style="margin:12px 0 0;font-size:14px">よく付いたタグ：${top.map(esc).join("・")}</p>`:""}</div>
+${html||'<p class="lead" style="margin-top:24px">冒険を記録すると、ここに写真と一緒に並びます。</p>'}</div>`;
+}
+const photoTag=p=>{if(p&&p.id)return`<img src="/_blob/${esc(p.id)}" alt="" loading="lazy">`;if(p&&typeof p.u==="string"&&p.u.startsWith("data:image/"))return`<img src="${esc(p.u)}" alt="" loading="lazy">`;return""};
+
+/* ========== シート ========== */
+const SH=document.getElementById("sheet"),PN=document.getElementById("panel");
+const closeX=`<button class="ib x" data-a="close" aria-label="閉じる"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+function openSheet(h){PN.innerHTML=h;SH.hidden=false;PN.scrollTop=0}
+function closeSheet(){SH.hidden=true;PN.innerHTML=""}
+let sheetExp=null;
+function openExp(id){
+  const x=byId(id);if(!x)return;sheetExp=id;const s=status(x);
+  if(s==="hidden")return openSheet(`${closeX}<div class="row" style="margin-top:8px">${glyph(x.c)}<span class="lead" style="margin:0">${CATS[x.c][1]}</span></div><h2 style="letter-spacing:.2em">？？？</h2><p>${esc(hint(x))}</p><p class="lead">まだ姿が見えない体験です。条件がそろうと図鑑に現れます。</p>`);
+  const p=planFor();const day=p.sat&&p.sat.id===id?"sat":p.sun&&p.sun.id===id?"sun":null;
+  const checks=day?(p[day].checks||{}):{};
+  const L=logsOf(id);
+  const q=encodeURIComponent(x.s||x.t);
+  openSheet(`${closeX}<div class="row" style="margin-top:8px">${glyph(x.c)}<span class="lead" style="margin:0">${CATS[x.c][1]}${x.m?"・"+mLabel(x.m)+"限定":""}${x.custom?"・自分たちで追加":""}</span></div>
+<h2>${esc(x.t)}</h2>${metaHTML(x)}
+${x.tip?`<p>${esc(x.tip)}</p>`:""}
+${x.s?`<p style="margin:0"><b>舞台：</b>${esc(x.s)}　<a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">地図で開く</a></p>`:""}
+${x.prep.length?`<h3 style="margin-top:18px;font-size:17px">準備クエスト</h3>${x.prep.map((t,i)=>`<label class="chk"><input type="checkbox" ${day?"":"disabled"} data-a="chk" data-day="${day||""}" data-i="${i}" ${checks[i]?"checked":""}>${esc(t)}</label>`).join("")}${day?"":'<p class="lead" style="font-size:13px">週末の予定に入れるとチェックできます</p>'}`:""}
+${L.length?`<h3 style="margin-top:18px;font-size:17px">これまでの記録（${L.length}回）</h3><div class="list">${L.map(l=>`<div class="mem"><span class="d">${esc(md(parse(l.date)))}・${esc((l.tags||[]).join("・"))}</span>${(l.photos||[]).length?`<div class="photos">${l.photos.map(photoTag).join("")}</div>`:""}${l.note?`<span>${esc(l.note)}</span>`:""}</div>`).join("")}</div>`:""}
+<button class="cta coral" data-a="record" data-id="${esc(id)}" data-day="${day||""}">体験した！記録する</button>
+${day?`<button class="cta sec" data-a="unplan" data-day="${day}">予定から外す</button>`:`<div class="acts" style="margin-top:12px"><button class="n" data-a="plan" data-day="sat" data-id="${esc(id)}" style="font-size:15px">土曜に入れる</button><button class="n" data-a="plan" data-day="sun" data-id="${esc(id)}" style="font-size:15px">日曜に入れる</button></div>`}
+${x.custom?`<button class="cta sec" data-a="delcard" data-id="${esc(id)}">このカードを図鑑から消す</button>`:""}`);
+}
+let rec=null;
+function openRecord(id,day){
+  const x=byId(id);rec={id,day,tags:[],photos:[],busy:false};
+  const dflt=day==="sat"?ymd(WK.sat):day==="sun"?ymd(WK.sun):ymd(today);
+  openSheet(`${closeX}<h2>おかえり！</h2><p class="lead" style="margin:0">${esc(x.t)}</p>
+<label class="f">どうだった？（いくつでも）</label><div class="chips" id="rtags">${TAGS.map(t=>`<button class="chip" data-a="rtag" data-v="${t}" aria-pressed="false">${t}</button>`).join("")}</div>
+<label class="f">写真（3枚まで）</label><div class="photos" id="rph"></div><button class="chip" data-a="addph" style="margin-top:8px">＋ 写真を選ぶ</button>
+${db&&!assets?'<p class="lead" style="font-size:13px">この表示では写真を保存できません（編集権限が必要です）</p>':""}
+<label class="f" for="rnote">ひとこと（なくてもOK）</label><input type="text" id="rnote" maxlength="120" placeholder="例：帰りの車でずっと笑ってた">
+<label class="f" for="rseed">途中で見つけた「気になる」</label><input type="text" id="rseed" maxlength="40" placeholder="例：隣の島で磯遊び">
+<label class="f" for="rdate">日付</label><input type="text" id="rdate" value="${dflt}" inputmode="numeric" pattern="\\d{4}-\\d{2}-\\d{2}">
+<button class="cta coral" data-a="save">図鑑に登録する</button>`);
+}
+function openSeed(){
+  openSheet(`${closeX}<h2>種を植える</h2><p class="lead">どこかで見かけた「やってみたい」を図鑑に加えます。次の週末会議から候補に出てきます。</p>
+<label class="f" for="st">やってみたいこと</label><input type="text" id="st" maxlength="40" placeholder="例：ダム湖でカヌー">
+<label class="f" for="sc">種類</label><select id="sc">${Object.keys(CATS).map(k=>`<option value="${k}">${CATS[k][1]}</option>`).join("")}</select>
+<label class="f" for="ss">場所（わかれば）</label><input type="text" id="ss" maxlength="40">
+<label class="f" for="sn">メモ</label><input type="text" id="sn" maxlength="80">
+<button class="cta coral" data-a="saveseed">図鑑に加える</button>`);
+}
+function openSettings(){
+  openSheet(`${closeX}<h2>設定</h2>
+<label class="f" for="pa">ひとり目の名前</label><input type="text" id="pa" maxlength="12" value="${esc(S.prefs.a)}">
+<label class="f" for="pb">ふたり目の名前</label><input type="text" id="pb" maxlength="12" value="${esc(S.prefs.b)}">
+<button class="cta" data-a="saveprefs">保存</button>
+<h3 style="margin-top:24px;font-size:17px">データの保存先</h3><p class="lead">${db?"共有データベースに保存しています。招待した相手とも同じ図鑑が見られます。":"この端末のブラウザに保存しています。ブラウザのデータを消すと記録も消えるので、ときどき書き出してください。"}</p>
+<button class="cta sec" data-a="export">記録をJSONでコピー</button>`);
+}
+
+/* ========== 写真の縮小 ========== */
+async function shrink(file,max,type){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=url});
+    const r=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return type==="url"?c.toDataURL("image/jpeg",.72):await new Promise(ok=>c.toBlob(ok,"image/jpeg",.82));
+  }finally{URL.revokeObjectURL(url)}
+}
+document.getElementById("pick").addEventListener("change",async e=>{
+  const files=[...e.target.files].slice(0,3-rec.photos.length);e.target.value="";
+  for(const f of files){
+    try{
+      if(db){if(!assets){toast("写真は保存できません");break}
+        toast("写真をアップロード中…");const b=await shrink(f,1600,"blob");const r=await assets.upload(b);rec.photos.push({id:r.id})}
+      else rec.photos.push({u:await shrink(f,640,"url")});
+    }catch(err){toast(err&&err.message?String(err.message):"写真を読み込めませんでした")}
+  }
+  const box=document.getElementById("rph");if(box)box.innerHTML=rec.photos.map(photoTag).join("");
+});
+
+/* ========== スワイプ ========== */
+function bindDrag(){
+  const c=document.getElementById("card");if(!c)return;let sx=0,dx=0,on=false;
+  const yes=c.querySelector(".yes"),no=c.querySelector(".no");
+  c.addEventListener("pointerdown",e=>{on=true;sx=e.clientX;dx=0;c.classList.add("drag");c.setPointerCapture(e.pointerId)});
+  c.addEventListener("pointermove",e=>{if(!on)return;dx=e.clientX-sx;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;yes.style.opacity=Math.max(0,dx/90);no.style.opacity=Math.max(0,-dx/90)});
+  const end=()=>{if(!on)return;on=false;c.classList.remove("drag");
+    if(Math.abs(dx)>90){c.style.transform=`translateX(${dx>0?600:-600}px) rotate(${dx/8}deg)`;setTimeout(()=>vote(dx>0),180)}
+    else{c.style.transform="";yes.style.opacity=0;no.style.opacity=0}};
+  c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end);
+}
+function vote(yes){
+  const id=meet.deck[meet.i];if(yes)meet[meet.step].push(id);
+  meet.i++;
+  if(meet.i>=meet.deck.length){meet.i=0;meet.step=meet.step==="A"&&meet.duo?"pass":"result"}
+  render();scrollTo(0,0);
+}
+
+/* ========== 操作 ========== */
+let tt;
+function toast(t){document.querySelectorAll(".toast").forEach(n=>n.remove());const n=document.createElement("div");n.className="toast";n.textContent=t;document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(()=>n.remove(),3200)}
+function go(v,day){view=v;if(v==="meet"&&day){meet.day=day;applyWx()}if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);render();scrollTo(0,0)}
+function applyWx(){if(wxAuto[meet.day])meet.wx=wxAuto[meet.day]}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+document.addEventListener("click",async e=>{
+  const g=e.target.closest("[data-go]");if(g){go(g.dataset.go,g.dataset.day);return}
+  const el=e.target.closest("[data-a]");if(!el)return;
+  if(el===SH)return;
+  const a=el.dataset.a,id=el.dataset.id;
+  if(a==="close")closeSheet();
+  else if(a==="settings")openSettings();
+  else if(a==="exp")openExp(id);
+  else if(a==="zf"){zf=id;render()}
+  else if(a==="seed")openSeed();
+  else if(a==="mset"){const k=el.dataset.k;let v=el.dataset.v;meet[k]=k==="duo"?v==="true":k==="day"||k==="wx"?v:Number(v);if(k==="day")applyWx();render()}
+  else if(a==="draw"||a==="redraw"){
+    if(a==="redraw"){meet.step="cond";render();return}
+    meet.deck=drawDeck(meet);meet.i=0;meet.A=[];meet.B=[];meet.pick=null;
+    if(!meet.deck.length){toast("条件に合うカードがありません。時間や天気を変えてみて");return}
+    meet.step="A";render();scrollTo(0,0);
+  }
+  else if(a==="vote")vote(el.dataset.v==="1");
+  else if(a==="startB"){meet.step="B";meet.i=0;render()}
+  else if(a==="pick"){meet.pick=id;render()}
+  else if(a==="dice"){const m=meet.duo?meet.A.filter(i=>meet.B.includes(i)):meet.A;meet.pick=m[Math.floor(Math.random()*m.length)];render();toast("🎲 「"+byId(meet.pick).t+"」に決まり！")}
+  else if(a==="decide"){const p={...planFor()};p[meet.day]={id:meet.pick,checks:{}};const t=byId(meet.pick).t;await putMeta("plan",p);meet.step="cond";go("home");toast((meet.day==="sat"?"土曜":"日曜")+"は「"+t+"」！");}
+  else if(a==="plan"){const p={...planFor()};p[el.dataset.day]={id,checks:{}};closeSheet();await putMeta("plan",p);toast((el.dataset.day==="sat"?"土曜":"日曜")+"の予定に入れました")}
+  else if(a==="unplan"){const p={...planFor()};delete p[el.dataset.day];closeSheet();await putMeta("plan",p)}
+  else if(a==="record")openRecord(id,el.dataset.day);
+  else if(a==="rtag"){const v=el.dataset.v;const on=rec.tags.includes(v);rec.tags=on?rec.tags.filter(t=>t!==v):rec.tags.concat(v);el.setAttribute("aria-pressed",String(!on))}
+  else if(a==="addph"){if(rec.photos.length>=3){toast("写真は3枚までです");return}document.getElementById("pick").click()}
+  else if(a==="save")saveRecord();
+  else if(a==="saveseed"){const t=document.getElementById("st").value.trim();if(!t){toast("やってみたいことを入力してください");return}
+    const cid="c-"+newId();await putItem("cards",cid,{id:cid,t,c:document.getElementById("sc").value,s:document.getElementById("ss").value.trim(),note:document.getElementById("sn").value.trim(),created:ymd(today)});closeSheet();toast("🌱 図鑑に「"+t+"」が加わりました")}
+  else if(a==="delcard"){if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="もう一度押すと消えます";return}closeSheet();await putItem("cards",id,null)}
+  else if(a==="dellog"){if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="もう一度押すと消えます";return}await putItem("logs",id,null)}
+  else if(a==="saveprefs"){const pa=document.getElementById("pa").value.trim()||"わたし",pb=document.getElementById("pb").value.trim()||"パートナー";closeSheet();await putMeta("prefs",{a:pa,b:pb});toast("保存しました")}
+  else if(a==="export"){try{await navigator.clipboard.writeText(JSON.stringify(S,null,1));toast("コピーしました")}catch(err){toast("コピーできませんでした")}}
+});
+SH.addEventListener("click",e=>{if(e.target===SH)closeSheet()});
+document.addEventListener("change",async e=>{
+  const el=e.target;if(el.dataset.a!=="chk"||!el.dataset.day)return;
+  const p={...planFor()};const d=el.dataset.day;if(!p[d])return;
+  p[d]={...p[d],checks:{...(p[d].checks||{}),[el.dataset.i]:el.checked}};await putMeta("plan",p);
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!SH.hidden)closeSheet();
+  if(view==="meet"&&(meet.step==="A"||meet.step==="B")&&SH.hidden){if(e.key==="ArrowRight")vote(true);if(e.key==="ArrowLeft")vote(false)}
+});
+async function saveRecord(){
+  if(rec.busy)return;rec.busy=true;
+  const before=new Set(allExp().filter(x=>status(x)!=="hidden").map(x=>x.id));
+  let date=document.getElementById("rdate").value.trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(date))date=ymd(today);
+  const note=document.getElementById("rnote").value.trim(),seed=document.getElementById("rseed").value.trim();
+  const x=byId(rec.id),first=!logsOf(rec.id).length;
+  const lid="l-"+newId();
+  const log={id:lid,exp:rec.id,date,tags:rec.tags,photos:rec.photos,note,created:new Date().toISOString()};
+  closeSheet();
+  await putItem("logs",lid,log);
+  if(seed){const cid="c-"+newId();await putItem("cards",cid,{id:cid,t:seed,c:x.c,s:"",note:"「"+x.t+"」のときに見つけた",created:date})}
+  if(rec.day){const p={...planFor()};if(p[rec.day]&&p[rec.day].id===rec.id){delete p[rec.day];await putMeta("plan",p)}}
+  const after=allExp().filter(y=>status(y)!=="hidden"&&!before.has(y.id)&&y.id!==rec.id&&!y.custom);
+  const n=logsOf(rec.id).length;
+  let msg=first?"📖 図鑑に「"+x.t+"」を登録！":n===3?"★ 「"+x.t+"」を極めた！":"「"+x.t+"」 "+n+"回目の記録";
+  if(after.length)msg+="　新しい体験が現れた：「"+after.map(y=>y.t).join("」「")+"」";
+  if(seed)msg+="　🌱 種を植えました";
+  toast(msg);
+}
+
+/* ========== 天気予報（使える環境なら自動入力。この表示ではつながらないこともある） ========== */
+(async()=>{try{
+  const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=35.46&longitude=139.59&daily=weathercode&timezone=Asia%2FTokyo&forecast_days=8");
+  if(!r.ok)return;const j=await r.json();const map={};j.daily.time.forEach((t,i)=>{const c=j.daily.weathercode[i];map[t]=c<=2?"sun":c<=48?"cloud":"rain"});
+  if(map[ymd(WK.sat)])wxAuto.sat=map[ymd(WK.sat)];if(map[ymd(WK.sun)])wxAuto.sun=map[ymd(WK.sun)];
+  applyWx();if(view==="meet")render();
+}catch(e){}})();
+
+/* ========== 起動 ========== */
+function start(d){
+  if(d&&d.view)view=d.view;if(d&&d.meet)meet={...meet,...d.meet};
+  const h=location.hash.slice(1);if(["home","zukan","meet","memo"].includes(h))view=h;
+  render();connect();
+}
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["home","zukan","meet","memo"].includes(h)&&h!==view){view=h;render()}});
+const hot=window.claude&&window.claude.hot;
+if(hot)hot.snapshot(()=>({view,meet}));
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});
+}
+</script>
+</body>
+</html>
