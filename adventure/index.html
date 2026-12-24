@@ -132,6 +132,21 @@ label.f{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
 .res .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .res b{display:block;font-family:"M PLUS Rounded 1c";font-size:30px;line-height:1.1}
 .res span{font-size:13px;opacity:.9}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;margin-top:12px}
+.seg button{border:0;background:none;min-height:44px;border-radius:10px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--blue);box-shadow:0 1px 4px rgba(20,30,80,.15)}
+.pz{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;margin:14px auto 0;max-width:520px}
+.pz svg{position:absolute;inset:0;width:100%;height:100%}
+.pzg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))}
+.pc{position:relative;border:0;border-radius:0;padding:0;display:grid;place-items:center;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:13px;line-height:1.1;text-align:center;background:var(--card)}
+.pc::before{content:"";position:absolute;inset:2px;border-radius:8px}
+.pc span{position:relative}
+.pc.h::before{background:light-dark(#dde4f3,#262f57)}.pc.h{color:var(--sub)}
+.pc.v::before{background:var(--bg);box-shadow:inset 0 0 0 2px var(--blue)}.pc.v{color:var(--ink)}
+.pc.v.hard::before{box-shadow:inset 0 0 0 3px var(--gold)}
+.pc.on{background:transparent}.pc.on::before{display:none}
+.pc.on.new{animation:flip .9s ease-out}
+@keyframes flip{0%{background:var(--sun);transform:scale(.6)}60%{background:color-mix(in srgb,var(--sun) 40%,transparent);transform:scale(1.08)}100%{background:transparent;transform:none}}
 .toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:60;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pop .3s}
 @keyframes pop{from{transform:translate(-50%,-16px) scale(.9);opacity:0}}
 .lead{color:var(--sub);margin:6px 0 0}
@@ -310,7 +325,7 @@ const EXP=RAW.map(r=>({id:r[0],t:r[1],c:r[2],e:r[3],h:r[4],b:r[5],w:r[6],m:r[7],
 
 /* ========== 保存（共有データベースがあればそれ、なければこの端末） ========== */
 const KEY="kyujitsu-adv-v1";
-let S={logs:{},cards:{},plan:null,prefs:{a:"わたし",b:"パートナー"}};
+let S={logs:{},cards:{},plan:null,puzzle:null,prefs:{a:"わたし",b:"パートナー"}};
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j,prefs:{...S.prefs,...(j.prefs||{})}}}catch(e){}
 let db=null,assets=null,q=Promise.resolve();
 const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末に保存できませんでした")}};
@@ -332,12 +347,13 @@ async function connect(){
   let d=null;try{d=await use("db")}catch(e){}
   if(!d)return;
   db=d;try{assets=await use("assets")}catch(e){assets=null}
-  S={logs:{},cards:{},plan:null,prefs:S.prefs};setSync("同期中…");render();
+  S={logs:{},cards:{},plan:null,puzzle:null,prefs:S.prefs};setSync("同期中…");render();
   const timer=setTimeout(()=>setSync("つながるまで待っています"),10000);
   const ok=s=>{if(!s.metadata.fromCache){clearTimeout(timer);setSync("ふたりで共有中")}};
   const bad=()=>{clearTimeout(timer);setSync("同期できませんでした")};
   for(const col of["logs","cards"])db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;ok(s);render()},bad);
   db.doc("meta/plan").onSnapshot(s=>{S.plan=s.exists?{...s.data()}:null;ok(s);render()},bad);
+  db.doc("meta/puzzle").onSnapshot(s=>{S.puzzle=s.exists?{...s.data()}:null;render()},bad);
   db.doc("meta/prefs").onSnapshot(s=>{if(s.exists)S.prefs={...S.prefs,...s.data()};render()},bad);
 }
 
@@ -373,6 +389,88 @@ function windows(){
   return open.sort((a,b)=>a.left-b.left).concat(next);
 }
 function flowCats(){const o={};for(const l of Object.values(S.logs)){const x=byId(l.exp);if(!x)continue;if((l.tags||[]).some(t=>FLOW.includes(t)))o[x.c]=(o[x.c]||0)+1}return o}
+
+/* ========== 実績パズル（記録から自動で判定） ========== */
+function pzCtx(){
+  const L=Object.values(S.logs).filter(l=>byId(l.exp));
+  const done=new Set(L.map(l=>l.exp));
+  const dist=f=>[...done].filter(id=>f(byId(id))).length;
+  const cnt=f=>L.filter(l=>f(byId(l.exp))).length;
+  const wk={};L.forEach(l=>{const d=parse(l.date),w=d.getDay();if(w!==6&&w!==0)return;const sat=new Date(d);if(w===0)sat.setDate(d.getDate()-1);const k=ymd(sat);(wk[k]=wk[k]||new Set()).add(w)});
+  let run=0,best=0,prev=null;Object.keys(wk).sort().forEach(k=>{const t=parse(k).getTime();run=prev!=null&&Math.round((t-prev)/864e5)===7?run+1:1;best=Math.max(best,run);prev=t});
+  const all=allExp();
+  return{L,done,dist,cnt,both:Object.values(wk).filter(x=>x.size===2).length,streak:best,
+    seasons:new Set(L.map(l=>seasonOf(parse(l.date).getMonth()+1))).size,
+    pct:Math.floor(all.filter(x=>done.has(x.id)).length/all.length*100),
+    masters:all.filter(x=>logsOf(x.id).length>=3).length,
+    tag:t=>L.filter(l=>(l.tags||[]).includes(t)).length,tags:new Set(L.flatMap(l=>l.tags||[])).size,
+    photos:L.filter(l=>(l.photos||[]).length).length,seeds:Object.keys(S.cards).length,planned:L.filter(l=>l.planned).length};
+}
+const cat=c=>k=>k.dist(x=>x.c===c);
+const has=ids=>k=>ids.filter(i=>k.done.has(i)).length;
+/* [id, マスの短い名前, 条件, 目標, 判定, 難しい(ひらめきピース不可)] 上ほど難しく、はじまりは中央の「一歩」と「種」 */
+const ACH=[
+["fuji","富士","富士山に登る",1,has(["fuji"]),1],["c50","50回","冒険を50回記録する",50,k=>k.L.length,1],["four","四季","春・夏・秋・冬すべてで冒険する",4,k=>k.seasons,1],["z50","図鑑半","図鑑を50%埋める",50,k=>k.pct,1],["m3","極×3","3つの体験を極める",3,k=>k.masters,1],["ov3","泊×3","泊まりの冒険を3回する",3,k=>k.cnt(x=>x.h===24),1],
+["far3","遠征","遠征の冒険を3回する",3,k=>k.cnt(x=>x.d===3),0],["snow10","雪×10","雪の冒険を10回する",10,k=>k.cnt(x=>x.c==="snow"),1],["camproad","冬キャ","デイキャンプ→1泊キャンプ→冬キャンプを全部体験する",3,has(["daycamp","firstcamp","fuyucamp"]),1],["learn1","学","「学ぶ」の体験をする",1,cat("learn"),0],["flow10","夢中","「時間を忘れた」を10回つける",10,k=>k.tag("時間を忘れた"),0],["seedx3","芽×3","種から生まれた体験を3つする",3,k=>k.dist(x=>x.custom),0],
+["onsen1","湯","「温泉・サウナ」の体験をする",1,cat("onsen"),0],["play1","遊","「遊ぶ」の体験をする",1,cat("play"),0],["c25","25回","冒険を25回記録する",25,k=>k.L.length,0],["unl3","解放","前の体験で現れた体験を3つする",3,k=>k.dist(x=>!!x.req),0],["ph10","写×10","写真つきの記録を10回残す",10,k=>k.photos,0],["pl10","会議10","週末会議で決めた冒険を10回する",10,k=>k.planned,0],
+["snow1","雪","「雪」の体験をする",1,cat("snow"),0],["win4","季節","季節限定の体験を4つする",4,k=>k.dist(x=>!!x.m),0],["st3","3連続","3週連続で週末に冒険する",3,k=>k.streak,0],["z25","図鑑","図鑑を25%埋める",25,k=>k.pct,0],["m1","極","はじめて体験を極める（同じ体験を3回）",1,k=>k.masters,0],["tagall","タグ","6種類のタグをすべて使う",6,k=>k.tags,0],
+["mtn1","山","「山・森」の体験をする",1,cat("mtn"),0],["sea1","海","「海・水辺」の体験をする",1,cat("sea"),0],["first","一歩","はじめての冒険を記録する",1,k=>k.L.length,0],["c5","5回","冒険を5回記録する",5,k=>k.L.length,0],["lol5","笑","「めっちゃ笑った」を5回つける",5,k=>k.tag("めっちゃ笑った"),0],["seed5","種×5","種を5つ植える",5,k=>k.seeds,0],
+["camp1","火","「キャンプ」の体験をする",1,cat("camp"),0],["food1","食","「味わう」の体験をする",1,cat("food"),0],["seed1","種","種をひとつ植える",1,k=>k.seeds,0],["pl1","会議","週末会議で決めた冒険をする",1,k=>k.planned,0],["ph1","写真","写真つきで記録する",1,k=>k.photos,0],["both","土日","同じ週末に土曜も日曜も冒険する",1,k=>k.both,0],
+["make1","作","「ものづくり」の体験をする",1,cat("make"),0],["town1","街","「街・路線」の体験をする",1,cat("town"),0],["sky1","空","「季節・空」の体験をする",1,cat("sky"),0],["rain3","雨OK","雨でもできる体験を3つする",3,k=>k.dist(x=>x.w==="in"),0],["near5","近所","近所の体験を5つする",5,k=>k.dist(x=>x.d===0),0],["rest","休む","「何もしない回復の日」を過ごす",1,has(["kaifuku"]),0],
+["body1","体","「からだ」の体験をする",1,cat("body"),0],["drive1","車","「ドライブ」の体験をする",1,cat("drive"),0],["home1","家","「おうち」の体験をする",1,cat("home"),0],["dawn2","夜明け","夜明けの体験を2つする（海・山頂・初日の出）",2,has(["dawnsea","goraiko","hatsuhinode"]),0],["hard5","ガッツリ","体力ガッツリの冒険を5回する",5,k=>k.cnt(x=>x.e===3),0],["c10","10回","冒険を10回記録する",10,k=>k.L.length,0]
+];
+const PZ_START=["first","seed1"],PZ_EVERY=8;
+function pz(){
+  const k=pzCtx();const prog={},nat=new Set();
+  ACH.forEach(a=>{const v=a[4](k);prog[a[0]]=v;if(v>=a[3])nat.add(a[0])});
+  const wild=((S.puzzle&&S.puzzle.wild)||[]).filter(id=>!nat.has(id)&&ACH.some(a=>a[0]===id));
+  const cleared=new Set([...nat,...wild]);
+  const left=Math.floor(nat.size/PZ_EVERY)-wild.length;
+  const vis=i=>{const id=ACH[i][0];if(cleared.has(id)||PZ_START.includes(id))return true;const r=Math.floor(i/6),c=i%6;return[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].some(([y,x])=>y>=0&&y<8&&x>=0&&x<6&&cleared.has(ACH[y*6+x][0]))};
+  return{prog,nat,wild,cleared,left,vis};
+}
+let pzNew=new Set();
+function pzArt(){
+  const st=[[22,30],[60,18],[96,52],[140,26],[182,44],[262,24],[40,80],[118,92],[206,96],[280,70],[16,140],[74,128],[160,120],[248,132],[290,160],[52,180],[196,168],[128,160]];
+  return`<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+<linearGradient id="pzs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1747"/><stop offset=".45" stop-color="#3b3f91"/><stop offset=".68" stop-color="#e07a6a"/><stop offset=".78" stop-color="#ffc06a"/></linearGradient>
+<radialGradient id="pzf" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf5a" stop-opacity=".75"/><stop offset="1" stop-color="#ff7a3d" stop-opacity="0"/></radialGradient></defs>
+<rect width="300" height="400" fill="url(#pzs)"/>
+${st.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.1:1.8}" fill="#fff" opacity="${i%2?.7:.95}"/>`).join("")}
+<path d="M30 60l46 22" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+<circle cx="232" cy="74" r="18" fill="#fff6d8"/><circle cx="240" cy="68" r="16" fill="#26307a"/>
+<polygon points="-10,272 40,214 70,240 118,178 168,250 206,206 250,240 310,196 310,286 -10,286" fill="#5a5fae"/>
+<polygon points="118,178 104,196 114,193 122,200 132,194" fill="#fff"/><polygon points="310,196 290,214 300,212 310,218" fill="#fff"/><polygon points="40,214 30,228 40,225 48,230" fill="#fff"/>
+<polygon points="-10,290 60,254 120,278 190,248 250,276 310,256 310,300 -10,300" fill="#2f3d78"/>
+<rect y="296" width="300" height="26" fill="#ff9e6b" opacity=".55"/><path d="M40 304h60M140 310h40M210 306h50M90 316h30" stroke="#ffe2b8" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+<path d="M-10 322Q80 312 150 322T310 318V400H-10z" fill="#18213f"/>
+<g fill="#0f1730"><polygon points="20,330 34,282 48,330"/><polygon points="14,342 34,296 54,342"/><polygon points="262,326 278,272 294,326"/><polygon points="256,340 278,288 300,340"/><polygon points="236,336 248,300 260,336"/></g>
+<polygon points="58,352 92,306 126,352" fill="#ff8a4d"/><polygon points="92,306 100,352 84,352" fill="#ffd27a"/>
+<circle cx="170" cy="352" r="46" fill="url(#pzf)"/>
+<path d="M156 362l28-8M156 354l28 8" stroke="#7a4a2a" stroke-width="5" stroke-linecap="round"/>
+<path d="M170 322c8 10 12 18 8 28h-16c-4-10 0-18 8-28z" fill="#ff7a3d"/><path d="M170 334c4 6 6 10 3 16h-6c-3-6-1-10 3-16z" fill="#ffe066"/>
+<g fill="#0b1126"><circle cx="138" cy="334" r="6"/><path d="M128 360c0-14 4-20 10-20s10 6 10 20z"/><circle cx="202" cy="334" r="6"/><path d="M192 360c0-14 4-20 10-20s10 6 10 20z"/></g>
+<path d="M144 352l12 4M196 352l-12 4" stroke="#0b1126" stroke-width="4" stroke-linecap="round"/>
+</svg>`;
+}
+function vPuzzle(){
+  const P=pz(),n=P.cleared.size,all=n===ACH.length;
+  const html=`<div class="prog"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="big">${n}</span> <span style="color:var(--sub)">/ ${ACH.length} ピース</span></div><span class="tag">ひらめきピース ×${Math.max(0,P.left)}</span></div>
+<p class="lead" style="font-size:14px">${all?"完成！「ふたりの焚き火」の絵がそろいました。":"埋めたピースの上下左右に、次の条件が見えてきます。"}</p></div>
+<div class="pz${all?" done":""}">${pzArt()}<div class="pzg">${ACH.map((a,i)=>{const c=P.cleared.has(a[0]),v=P.vis(i);
+  return`<button class="pc ${c?"on":v?"v":"h"}${a[5]?" hard":""}${c&&pzNew.has(a[0])?" new":""}" data-a="pz" data-id="${a[0]}" aria-label="${c?"埋まったピース："+a[2]:v?a[2]:"まだ見えないピース"}">${c?"":`<span>${v?a[1]:"？"}</span>`}</button>`}).join("")}</div></div>
+<p class="note">ピースは記録から自動で埋まります。${PZ_EVERY}ピース埋めるごとに、好きなマスを1つ埋められる「ひらめきピース」がもらえます（金色の枠のマスには使えません）。</p>`;
+  pzNew=new Set();return html;
+}
+function openPz(id){
+  const P=pz(),i=ACH.findIndex(a=>a[0]===id),a=ACH[i];if(!a)return;
+  if(!P.vis(i))return openSheet(`${closeX}<h2 style="letter-spacing:.2em">？？？</h2><p>まだ見えないピースです。となりのピースを埋めると条件がわかります。</p>`);
+  const c=P.cleared.has(id),w=P.wild.includes(id),v=Math.min(P.prog[id],a[3]);
+  openSheet(`${closeX}<span class="tag${a[5]?"":" next"}" style="margin-top:8px">${a[5]?"難関ピース":"ピース"}</span><h2 style="margin-top:8px">${esc(a[2])}</h2>
+<div class="row" style="margin-top:12px"><span class="bar" style="flex:1"><i style="width:${(c?1:v/a[3])*100}%"></i></span><b>${c?a[3]:v}/${a[3]}</b></div>
+<p class="lead">${w?"ひらめきピースで埋めました。":c?"クリア！絵のこの部分が見えるようになりました。":"記録すると自動でカウントされます。"}</p>
+${!c&&!a[5]&&P.left>0?`<button class="cta" data-a="wild" data-id="${id}">ひらめきピースを使って埋める</button>`:""}`);
+}
 
 /* ========== おすすめの点数づけ（AIなし・ルールのみ） ========== */
 function scoreOf(x,c,fc){
@@ -444,6 +542,7 @@ function vHome(){
 <div class="wrap"><div class="slots">${slotHTML("sat",WK.sat)}${slotHTML("sun",WK.sun)}</div>
 <button class="cta coral" data-go="meet">週末会議をはじめる</button>
 <div class="stats"><div class="stat"><b>${st.got}<small style="font-size:14px">/${st.total}</small></b><span>図鑑</span></div><div class="stat"><b>${st.newS}</b><span>この${SEASON_JP[seasonOf(MONTH)]}の新体験</span></div><div class="stat"><b>${st.flow}<small style="font-size:14px">%</small></b><span>夢中になれた率</span></div></div>
+<button class="item" style="margin-top:10px" data-a="topz"><span class="glyph" style="background:var(--blue)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M10 3a2 2 0 0 1 4 0v2h4a1 1 0 0 1 1 1v4h-1a2 2 0 0 0 0 4h1v4a1 1 0 0 1-1 1h-4v-1a2 2 0 0 0-4 0v1H6a1 1 0 0 1-1-1v-4h2a2 2 0 0 0 0-4H5V6a1 1 0 0 1 1-1h4z"/></svg></span><span><span class="t">実績パズル ${pz().cleared.size}/${ACH.length}</span><small>埋めると「ふたりの焚き火」の絵が見えてくる</small></span></button>
 <h2>いま開いている季節の窓</h2>
 <div class="hs">${ws.map(({x,left})=>`<button class="win" data-a="exp" data-id="${x.id}"><span class="row">${glyph(x.c)}<span class="tag ${left<0?"next":left===0?"soon":""}">${left<0?"来月ひらく":left===0?"今月で閉じる":"あと"+(left+1)+"か月"}</span></span><span class="t">${esc(x.t)}</span></button>`).join("")||'<p class="lead">いま開いている窓はありません</p>'}</div>
 <h2>最近の冒険</h2>
@@ -452,14 +551,16 @@ function vHome(){
 }
 function memoItem(l){const x=byId(l.exp);if(!x)return"";return`<button class="item" data-a="exp" data-id="${esc(x.id)}">${glyph(x.c)}<span><span class="t">${esc(x.t)}</span><small>${esc(md(parse(l.date)))}・${esc((l.tags||[]).join("・"))}</small></span></button>`}
 
-let zf="all";
+let zf="all",zmode="list";
 function vZukan(){
   const all=allExp(),st=stats();
   const counts={};for(const x of all){const c=counts[x.c]||(counts[x.c]={n:0,g:0});c.n++;if(logsOf(x.id).length)c.g++}
   const F=[["all","すべて"],["open","未体験"],["done","体験済み"],["hidden","？？？"]].concat(Object.keys(CATS).map(k=>[k,CATS[k][1]]));
   const list=all.filter(x=>{const s=status(x);if(zf==="all")return true;if(zf==="open")return s==="open";if(zf==="done")return s==="done"||s==="master";if(zf==="hidden")return s==="hidden";return x.c===zf});
   const order={open:0,done:1,master:2,hidden:3};list.sort((a,b)=>order[status(a)]-order[status(b)]);
-  return`<div class="wrap"><h1 style="font-size:32px;margin-top:8px">冒険図鑑</h1>
+  const seg=`<div class="seg"><button data-a="zmode" data-id="list" aria-pressed="${zmode==="list"}">体験図鑑</button><button data-a="zmode" data-id="puzzle" aria-pressed="${zmode==="puzzle"}">実績パズル</button></div>`;
+  if(zmode==="puzzle")return`<div class="wrap"><h1 style="font-size:32px;margin-top:8px">冒険図鑑</h1>${seg}${vPuzzle()}</div>`;
+  return`<div class="wrap"><h1 style="font-size:32px;margin-top:8px">冒険図鑑</h1>${seg}
 <div class="prog"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="big">${st.got}</span> <span style="color:var(--sub)">/ ${st.total} 体験</span></div><span class="tag">${Math.round(st.got/st.total*100)}%</span></div>
 <div class="catbars">${Object.keys(CATS).filter(k=>counts[k]).map(k=>`<div><span>${CATS[k][1]}</span><span class="bar"><i style="width:${counts[k].g/counts[k].n*100}%;background:${CATS[k][2]}"></i></span><span>${counts[k].g}/${counts[k].n}</span></div>`).join("")}</div></div>
 <button class="cta sec" data-a="seed">＋ 気になるものを図鑑に追加（種を植える）</button>
@@ -639,6 +740,10 @@ document.addEventListener("click",async e=>{
   else if(a==="settings")openSettings();
   else if(a==="exp")openExp(id);
   else if(a==="zf"){zf=id;render()}
+  else if(a==="zmode"){zmode=id;render()}
+  else if(a==="topz"){zmode="puzzle";go("zukan")}
+  else if(a==="pz")openPz(id);
+  else if(a==="wild"){const P=pz();if(P.left<1)return;const wild=P.wild.concat(id);closeSheet();pzNew=new Set([id]);await putMeta("puzzle",{wild});toast("ひらめきピースでマスを埋めました")}
   else if(a==="seed")openSeed();
   else if(a==="mset"){const k=el.dataset.k;let v=el.dataset.v;meet[k]=k==="duo"?v==="true":k==="day"||k==="wx"?v:Number(v);if(k==="day")applyWx();render()}
   else if(a==="draw"||a==="redraw"){
@@ -677,12 +782,13 @@ document.addEventListener("keydown",e=>{
 });
 async function saveRecord(){
   if(rec.busy)return;rec.busy=true;
+  const pzBefore=pz().cleared;
   const before=new Set(allExp().filter(x=>status(x)!=="hidden").map(x=>x.id));
   let date=document.getElementById("rdate").value.trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(date))date=ymd(today);
   const note=document.getElementById("rnote").value.trim(),seed=document.getElementById("rseed").value.trim();
   const x=byId(rec.id),first=!logsOf(rec.id).length;
   const lid="l-"+newId();
-  const log={id:lid,exp:rec.id,date,tags:rec.tags,photos:rec.photos,note,created:new Date().toISOString()};
+  const log={id:lid,exp:rec.id,date,tags:rec.tags,photos:rec.photos,note,planned:!!rec.day,created:new Date().toISOString()};
   closeSheet();
   await putItem("logs",lid,log);
   if(seed){const cid="c-"+newId();await putItem("cards",cid,{id:cid,t:seed,c:x.c,s:"",note:"「"+x.t+"」のときに見つけた",created:date})}
@@ -692,6 +798,8 @@ async function saveRecord(){
   let msg=first?"📖 図鑑に「"+x.t+"」を登録！":n===3?"★ 「"+x.t+"」を極めた！":"「"+x.t+"」 "+n+"回目の記録";
   if(after.length)msg+="　新しい体験が現れた：「"+after.map(y=>y.t).join("」「")+"」";
   if(seed)msg+="　🌱 種を植えました";
+  const got=[...pz().cleared].filter(i=>!pzBefore.has(i));
+  if(got.length){pzNew=new Set(got);msg+="　🧩 パズルのピースが"+got.length+"つ埋まった！";render()}
   toast(msg);
 }
 
