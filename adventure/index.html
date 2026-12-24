@@ -106,7 +106,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .thumb svg,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
 /* nav */
 nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
-nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 nav button{position:relative;border:0;background:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--sub)}
 nav button[aria-current=page]{color:var(--blue)}
 nav svg{width:24px;height:24px}
@@ -124,6 +124,44 @@ label.f{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
 .chk input{width:22px;height:22px;accent-color:var(--blue)}
 .toast{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:60;width:max-content;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pop .3s}
 @keyframes pop{from{transform:translate(-50%,-16px) scale(.9);opacity:0}}
+.lvcard{border-radius:20px;padding:18px;color:#fff;background:linear-gradient(150deg,#2a5bd7,#16204a);margin-top:12px}
+.lvcard .lv{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:44px;line-height:1}
+.lvcard .ttl{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:20px}
+.lvcard .bar{background:rgba(255,255,255,.25);margin-top:10px;height:10px}.lvcard .bar i{background:var(--sun)}
+.coin{display:inline-flex;align-items:center;gap:6px;font-family:"M PLUS Rounded 1c";font-weight:800}
+.coin::before{content:"";width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe27a,#e8a800);box-shadow:inset 0 0 0 2px #c98d00}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.it{border:0;padding:0;background:none;text-align:center;display:grid;gap:4px;font-size:13px;font-weight:700;line-height:1.3}
+.it .fr{aspect-ratio:1;border-radius:16px;overflow:hidden;position:relative;box-shadow:0 0 0 3px #c5cbd8}
+.it .fr svg{width:100%;height:100%;display:block}
+.it.R .fr{box-shadow:0 0 0 3px #4f8cff,0 0 14px rgba(79,140,255,.45)}
+.it.SR .fr{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(232,168,0,.6)}
+.it.SR .fr::after,.drop.SR .fr::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);animation:shine 2.4s infinite}
+.it.none .fr{box-shadow:0 0 0 2px var(--line);background:var(--card)}
+.it.none .fr svg{filter:brightness(0) opacity(.18)}
+.it.none{color:var(--sub)}
+.rar{font-size:12px;font-weight:800;border-radius:6px;padding:0 6px;color:#fff;background:#8a93a8;justify-self:center}
+.rar.R{background:#4f8cff}.rar.SR{background:var(--gold)}.rar.SECRET{background:#9b5de5}
+.shop{display:grid;gap:8px}
+.shop .item b{display:block}
+.res-h{text-align:center;margin-top:6px}
+.res-h h2{font-size:30px;margin:0}
+.gain{display:flex;justify-content:center;gap:18px;margin-top:10px;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:22px}
+.lvup{border-radius:18px;padding:16px;text-align:center;background:linear-gradient(150deg,#ffcf4a,#ff8a4d);color:#3a1a00;margin-top:14px;animation:pop2 .6s .4s both}
+.lvup b{font-family:"M PLUS Rounded 1c";font-size:26px;display:block}
+@keyframes pop2{from{transform:scale(.6);opacity:0}}
+.drops{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.drop{width:140px;text-align:center;animation:flip .7s both}
+.drop:nth-child(2){animation-delay:.35s}.drop:nth-child(3){animation-delay:.7s}
+.drop .fr{aspect-ratio:1;border-radius:18px;overflow:hidden;position:relative;box-shadow:0 0 0 3px #c5cbd8}
+.drop.R .fr{box-shadow:0 0 0 3px #4f8cff,0 0 18px rgba(79,140,255,.5)}
+.drop.SR .fr,.drop.SECRET .fr{box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(232,168,0,.7)}
+.drop .fr svg{width:100%;height:100%;display:block}
+.drop b{display:block;font-size:14px;margin-top:6px;line-height:1.3}
+@keyframes flip{from{transform:rotateY(90deg) scale(.8);opacity:0}}
+.xpbar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--coral));border-radius:9px;transition:width 1.2s ease-out}
+.gold .pack,.pack.gold{background:linear-gradient(160deg,#ffd75e,#c98d00 70%)}
 a{color:var(--blue)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -134,6 +172,7 @@ a{color:var(--blue)}
 <nav><div class="in">
 <button data-go="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>マップ</button>
 <button data-go="pack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 8l1.5 3 3 .4-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.4z"/></svg>今週のパック<span class="dot" id="packdot" hidden></span></button>
+<button data-go="vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h16v11H4z"/><path d="M4 9l2-5h12l2 5M12 13v3"/></svg>宝物庫<span class="dot" id="vaultdot" hidden></span></button>
 <button data-go="memo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>思い出</button>
 </div></nav>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
@@ -192,13 +231,30 @@ const HOMEQ=[
 {id:"h-rest",t:"何もしない回復の日",do:"これも立派な休日。昼寝と出前"}
 ];
 const REG={yoko:["横浜",139.6,35.49],miura:["三浦半島",139.655,35.2],shonan:["湘南・鎌倉",139.47,35.36],tanzawa:["丹沢・道志",139.12,35.53],hakone:["箱根・西湘",139.02,35.17],fuji:["富士山麓",138.68,35.55],izu:["伊豆",139.0,34.93],boso:["房総",139.93,35.28],snow:["雪山（遠征）",0,0]};
+const ITEM={hoshiten:"高架下の切符",aeon:"開拓者のレシート",hodogaya:"芝生の四つ葉",sankeien:"古庭園の瓦",osanbashi:"港の夜灯",chukagai:"金色の肉まん",nogeyama:"動物園のどんぐり",maioka:"ホタルの小瓶",uminokoen:"アサリの貝殻",kojo:"工場夜景のネジ",jogashima:"夜明けの灯台のかけら",misaki:"まぐろの鱗",arasaki:"潮だまりの宝石",morito:"夕日のシーグラス",kurihama:"フェリーの乗船券",kamakura:"路地裏の鈴",meigetsuin:"青いあじさい",enoshima:"岩屋のろうそく",oyama:"山頂の小石",tonodake:"尾根のバッジ",miyagase:"冬の電球",doshi:"焚き火の炭",sagamiko:"湖のオール",kyukaido:"石畳の苔",ashinoko:"富士見の双眼鏡",manazuru:"港町の浮き",mikan:"いちばん甘いみかん",yumoto:"湯けむりの手ぬぐい",asagiri:"星空のランタン",kawaguchiko:"湖畔のベル",fujisan:"山頂の御来光",jogasaki:"吊り橋のロープ",nokogiri:"地獄のぞきの勇気",umihotaru:"海上のコンパス",kagura:"春雪のゴーグル",kawaba:"パウダーの結晶",yuzawaonsen:"雪国の湯札"};
+const RAR=["","N","R","SR"];
+/* シークレット：[id, 名前, 条件, 判定(p)=>bool, 絵] */
+const SECRETS=[
+["s-dawn","夜明けの羅針盤","夜明けのスポット（城ヶ島・三崎港・富士山）に行く",p=>["jogashima","misaki","fujisan"].some(i=>p.cnt[i]>0),["dawn","island","sea","lighthouse"]],
+["s-regular","常連の鍵","同じスポットに3回行く",p=>Object.values(p.cnt).some(n=>n>=3),["day","city","town","none"]],
+["s-season","季節の押し花","季節限定のスポットに、その季節のうちに3か所行く",p=>p.seasonal>=3,["day","hills","flower","none"]],
+["s-match","息ぴったりの指輪","パックや予定で決めた冒険を3回する",p=>p.planned>=3,["sunset","none","sea","people"]],
+["s-snow","雪山の通行証","雪山エリアに遠征する",p=>SPOTS.some(s=>s.portal&&p.cnt[s.id]>0),["snowday","alps","snow","ski"]],
+["s-home","わが家の灯り","サイドクエストを5回クリアする",p=>p.home>=5,["night","city","town","lantern"]],
+["s-flow","夢中のしるし","「時間を忘れた」を5回つける",p=>p.flow>=5,["sunset","mtn","forest","tent"]],
+["s-all","旅人の地図","すべてのエリアで1か所以上行く",p=>Object.keys(REG).every(r=>SPOTS.some(s=>s.r===r&&p.cnt[s.id]>0)),["day","fuji","lake","none"]]
+];
+const LV=[0,100,250,450,700,1000,1400,1900,2500,3200,4000];
+const TITLES=["","かけだし冒険者","週末の旅人","近所の探検家","霧払い","海と山の案内人","季節の狩人","地図職人","雪と焚き火の達人","伝説のふたり","伝説のふたり・極","伝説のふたり・極"];
+const LVPERK={3:"パックが4枚入りになる",5:"引き直しが週2回になる",7:"黄金パックが毎週1回ひける"};
+const SHOP0=[["好きな夕飯をリクエストできる券",30],["マッサージ15分券",40],["家事をひとつ代わってもらう券",60],["次のデート先をひとりで決める券",80],["ちょっといいスイーツを買う",100],["ちょっといい焼肉に行く",300],["新しいギアをひとつ買う",500]];
 const TAGS=["時間を忘れた","心地よく疲れた","めっちゃ笑った","のんびりした","新しい発見","また行きたい"];
 const HOME={lat:35.4585,lon:139.5905};
 const PORTAL={lon:139.25,lat:35.715};
 
 /* ================= 保存 ================= */
 const KEY="kyujitsu-adv-v2";
-let S={visits:{},marks:{},plan:null,pack:null,prefs:{a:"わたし",b:"パートナー",onboarded:false}};
+let S={visits:{},marks:{},buys:{},plan:null,pack:null,prefs:{a:"わたし",b:"パートナー",onboarded:false}};
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j,prefs:{...S.prefs,...(j.prefs||{})}}}catch(e){}
 let db=null,assets=null,q=Promise.resolve(),loaded=false;
 const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末に保存できませんでした")}};
@@ -211,11 +267,11 @@ async function connect(){
   let d=null;try{d=await use("db")}catch(e){}
   if(!d){loaded=true;render();maybeOnboard();return}
   db=d;try{assets=await use("assets")}catch(e){assets=null}
-  S={visits:{},marks:{},plan:null,pack:null,prefs:{...S.prefs,onboarded:true}};setSync("同期中…");render();
+  S={visits:{},marks:{},buys:{},plan:null,pack:null,prefs:{...S.prefs,onboarded:true}};setSync("同期中…");render();
   const timer=setTimeout(()=>setSync("つながるまで待っています"),10000);
-  const seen=new Set();const ok=(name,s)=>{if(!s.metadata.fromCache){seen.add(name);if(seen.size>=3&&!loaded){clearTimeout(timer);setSync("ふたりで共有中");loaded=true;maybeOnboard()}}};
+  const seen=new Set();const ok=(name,s)=>{if(!s.metadata.fromCache){seen.add(name);if(seen.size>=4&&!loaded){clearTimeout(timer);setSync("ふたりで共有中");loaded=true;maybeOnboard()}}};
   const bad=()=>{clearTimeout(timer);setSync("同期できませんでした")};
-  for(const col of["visits","marks"])db.collection("v2"+col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;ok(col,s);render()},bad);
+  for(const col of["visits","marks","buys"])db.collection("v2"+col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;ok(col,s);render()},bad);
   db.doc("v2meta/plan").onSnapshot(s=>{S.plan=s.exists?{...s.data()}:null;render()},bad);
   db.doc("v2meta/pack").onSnapshot(s=>{S.pack=s.exists?{...s.data()}:null;render()},bad);
   db.doc("v2meta/prefs").onSnapshot(s=>{S.prefs=s.exists?{...S.prefs,...s.data()}:{...S.prefs,onboarded:false};ok("prefs",s);render()},bad);
@@ -262,6 +318,29 @@ function regionStat(r){const L=SPOTS.filter(s=>s.r===r);return{n:L.length,v:L.fi
 const stars=n=>"★".repeat(n)+"☆".repeat(3-n);
 function photoOf(id){for(const v of visitsOf(id))if(v.photos&&v.photos.length)return v.photos[0];return null}
 const photoSrc=p=>p&&p.id?"/_blob/"+encodeURIComponent(p.id):p&&typeof p.u==="string"&&p.u.startsWith("data:image/")?p.u:"";
+
+/* ================= 報酬（記録からすべて計算） ================= */
+function progress(){
+  const V=Object.values(S.visits).filter(v=>spot(v.spot)).sort((a,b)=>((a.date||"0")+(a.id||"")).localeCompare((b.date||"0")+(b.id||"")));
+  let xp=0,coins=0,planned=0,flow=0,home=0,seasonal=0;const cnt={},items=new Set(),regions=new Set();
+  for(const v of V){const s=spot(v.spot);cnt[s.id]=(cnt[s.id]||0)+1;
+    if(!s.art){home++;xp+=30;coins+=5;continue}
+    if(v.past){xp+=20;items.add(s.id);continue}
+    const first=cnt[s.id]===1;
+    const fl=(v.tags||[]).some(t=>t==="時間を忘れた"||t==="心地よく疲れた");
+    xp+=40*s.lv+(first?60:0)+(fl?20:0)+(v.planned?30:0);coins+=10*s.lv+(first?10:0)+(v.planned?5:0);
+    if(first)items.add(s.id);if(v.planned)planned++;if((v.tags||[]).includes("時間を忘れた"))flow++;
+    if(s.m&&v.date&&s.m.includes(parse(v.date).getMonth()+1))seasonal++;}
+  for(const r of Object.keys(REG)){const L=SPOTS.filter(s=>s.r===r);if(L.every(s=>cnt[s.id]>0)){regions.add(r);xp+=200;coins+=100}}
+  const p={xp,cnt,items,regions,planned,flow,home,seasonal};
+  p.secrets=new Set(SECRETS.filter(x=>x[3](p)).map(x=>x[0]));
+  xp+=p.secrets.size*50;p.xp=xp;
+  let lv=1;while(lv<LV.length-1&&xp>=LV[lv])lv++;p.lv=lv;p.cur=xp-LV[lv-1];p.need=(LV[lv]||LV[lv-1]+1000)-LV[lv-1];
+  const spent=Object.values(S.buys).reduce((a,b)=>a+(b.price||0),0);p.coinsTotal=coins;p.coins=coins-spent;
+  p.goldLeft=Math.max(0,(lv-1)-((S.prefs.goldUsed)||0));
+  return p;
+}
+const rarOf=s=>RAR[s.lv];
 
 /* ================= 風景イラスト ================= */
 let sceneN=0;
@@ -328,7 +407,7 @@ ${LAKES.map(([lon,lat,rx,ry])=>{const[x,y]=P(lon,lat);return`<ellipse cx="${x.to
 <polyline points="${pts([[139.19,35.61],[139.3,35.55],[139.36,35.45],[139.37,35.32]])}" fill="none" stroke="var(--sea)" stroke-width="5"/>
 <polyline points="${pts([[139.46,35.5],[139.53,35.47],[139.59,35.46],[139.63,35.46]])}" fill="none" stroke="var(--sea)" stroke-width="3"/>
 ${mt(138.7275,35.3605,4,1)}${mt(139.16,35.47,2)}${mt(139.1,35.49,1.6)}${mt(139.23,35.44,1.6)}${mt(139.02,35.24,1.8)}${mt(138.98,35.27,1.4)}${mt(139.835,35.16,1.1)}${mt(138.95,34.95,1.6)}
-${Object.entries(REG).filter(([k])=>k!=="snow").map(([k,[n,lon,lat]])=>lab(lon,lat,n,22)).join("")}
+${(()=>{const pr=progress();return Object.entries(REG).filter(([k])=>k!=="snow").map(([k,[n,lon,lat]])=>lab(lon,lat,(pr.regions.has(k)?"♛ ":"")+n,22,pr.regions.has(k)?"fill:#e8a800":"")).join("")})()}
 ${lab(139.63,35.07,"相模湾",18,"fill:light-dark(#5d8fc0,#4f6fa8)")}${lab(139.8,35.47,"東京湾",16,"fill:light-dark(#5d8fc0,#4f6fa8)")}`;
 }
 function vMap(){
@@ -398,24 +477,25 @@ function flyTo(lon,lat,w){if(!mapEl||!document.getElementById("mapbox"))return;c
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const packReady=()=>!(S.pack&&S.pack.key===WK.key&&S.pack.open);
-function makePack(reroll){
+function makePack(reroll,gold){
   const R=rng(hash(WK.key+"/"+reroll+"/"+Object.keys(S.visits).length));
-  const C=centers(),nv=SPOTS.filter(s=>!visited(s.id)&&inSeason(s));
+  const C=centers(),nv=SPOTS.filter(s=>!visited(s.id)&&inSeason(s)&&(!gold||s.lv>=2));
   const pick=(arr,used)=>{const a=arr.filter(s=>!used.includes(s.id));if(!a.length)return null;const w=a.map(s=>(s.m?2.2:1)*(s.lv===3?1.2:1));let t=R()*w.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++){t-=w[i];if(t<=0)return a[i].id}return a[a.length-1].id};
   const ids=[];
   const near=nv.filter(s=>known(s,C)&&s.cm<=45),front=nv.filter(s=>known(s,C)&&s.cm>45),myst=nv.filter(s=>!known(s,C));
-  for(const pool of[near,front,myst]){const id=pick(pool,ids)||pick(nv,ids);if(id)ids.push(id)}
-  return{key:WK.key,ids,open:true,A:[],B:[],reroll,myst:ids.filter(id=>!known(spot(id),C))};
+  const pools=gold?[front,myst,front]:[near,front,myst];if(progress().lv>=3)pools.push(front.concat(near));
+  for(const pool of pools){const id=pick(pool,ids)||pick(nv,ids);if(id)ids.push(id)}
+  return{key:WK.key,ids,open:true,A:[],B:[],reroll,gold:!!gold,myst:ids.filter(id=>!known(spot(id),C))};
 }
 function vPack(){
   const pk=S.pack&&S.pack.key===WK.key&&S.pack.open?S.pack:null;
-  if(!pk)return`<div class="packbox"><button class="pack" data-a="openpack" aria-label="パックを開ける"><small>${md(WK.sat)}・${md(WK.sun)}</small><b>今週の<br>クエストパック</b><small>3枚入り</small></button><h1 style="font-size:24px;margin-top:28px">タップして開けよう</h1><p class="lead">近場・未踏の地・霧の中の？から1枚ずつ届きます。<br>二人それぞれ推しを選んで、一致したら決まり。</p></div>`;
+  if(!pk)return`<div class="packbox"><button class="pack" data-a="openpack" aria-label="パックを開ける"><small>${md(WK.sat)}・${md(WK.sun)}</small><b>今週の<br>クエストパック</b><small>${progress().lv>=3?4:3}枚入り</small></button><h1 style="font-size:24px;margin-top:28px">タップして開けよう</h1><p class="lead">近場・未踏の地・霧の中の？から1枚ずつ届きます。<br>二人それぞれ推しを選んで、一致したら決まり。</p></div>`;
   const A=esc(S.prefs.a),Bn=esc(S.prefs.b);
   const isMyst=id=>pk.myst.includes(id)&&!planned(id)&&!visited(id);
   const match=pk.ids.filter(i=>pk.A.includes(i)&&pk.B.includes(i));
   const p=planFor();
-  const cards=pk.ids.map((id,i)=>{const s=spot(id);if(!s)return"";const my=isMyst(id);const label=["近場","未踏の地","霧の中"][i]||"";
-    return`<div class="qc${my?" myst":""}${match.includes(id)?" match":""}"><div class="art">${scene(s.art)}</div><div class="body"><div class="row" style="justify-content:space-between"><span class="tag ${i===2?"c":"g"}">${label}</span><span class="stars">${stars(s.lv)}</span></div>
+  const cards=pk.ids.map((id,i)=>{const s=spot(id);if(!s)return"";const my=isMyst(id);const label=pk.gold?"黄金":(["近場","未踏の地","霧の中","ボーナス"][i]||"");
+    return`<div class="qc${my?" myst":""}${match.includes(id)?" match":""}"><div class="art">${scene(s.art)}</div><div class="body"><div class="row" style="justify-content:space-between"><span class="tag ${pk.gold?"":i===2?"c":"g"}">${label}</span><span class="rar ${rarOf(s)}">${my?"?":rarOf(s)}</span><span class="stars">${stars(s.lv)}</span></div>
 <h3>${my?"？？？":esc(s.t)}</h3><p class="lead" style="margin:0">${my?`${REG[s.r][0]}のどこか・${esc(s.car)}`:`${esc(short(s))}・${esc(s.car)}・${esc(s.cost)}`}</p>
 <p style="margin:8px 0 0">${my?"霧の向こうにある場所。行くと決めたら正体がわかります。":esc(s.why)}</p>
 ${my?"":`<button class="chip" data-a="spot" data-id="${s.id}" style="margin-top:10px;min-height:40px">くわしく見る</button>`}
@@ -423,7 +503,7 @@ ${my?"":`<button class="chip" data-a="spot" data-id="${s.id}" style="margin-top:
   const dec=match.length?`<div class="mem" style="margin-top:16px;background:color-mix(in srgb,var(--coral) 14%,var(--bg))"><b class="r" style="font-size:18px">推しが一致！</b>${match.map(i=>`<span>「${esc(isMyst(i)?"？？？":spot(i).t)}」はどの日に？</span><div class="chips"><button class="chip" data-a="decide" data-day="sat" data-id="${i}">土曜 ${md(WK.sat)}</button><button class="chip" data-a="decide" data-day="sun" data-id="${i}">日曜 ${md(WK.sun)}</button></div>`).join("")}</div>`:"";
   const pl=[p.sat&&spot(p.sat.spot)?"土曜「"+esc(spot(p.sat.spot).t)+"」":"",p.sun&&spot(p.sun.spot)?"日曜「"+esc(spot(p.sun.spot).t)+"」":""].filter(Boolean).join("　");
   return`<div class="wrap"><h1 style="font-size:28px;margin-top:8px">今週のクエスト</h1><p class="lead">${md(WK.sat)}・${md(WK.sun)}。気になるカードに推しを付けよう。</p>${pl?`<p class="tag" style="margin-top:8px">予定：${pl}</p>`:""}${dec}<div class="cards">${cards}</div>
-${(pk.reroll||0)<1?`<button class="cta sec" data-a="reroll">今週は一度だけ引き直せる</button>`:""}<p class="note">決まらないときは、マップから好きな場所を選んでも大丈夫です。</p></div>`;
+${(pk.reroll||0)<(progress().lv>=5?2:1)?`<button class="cta sec" data-a="reroll">引き直す（今週あと${(progress().lv>=5?2:1)-(pk.reroll||0)}回）</button>`:""}${progress().goldLeft>0?`<button class="cta" style="background:linear-gradient(90deg,#ffcf4a,#e8a800);color:#3a2a00;box-shadow:0 4px 0 #b07c00" data-a="gold">黄金パックを開ける（残り${progress().goldLeft}）</button>`:""}<p class="note">決まらないときは、マップから好きな場所を選んでも大丈夫です。</p></div>`;
 }
 
 /* ================= 思い出 ================= */
@@ -445,13 +525,55 @@ ${M.length?`<h2>写真から見つかった思い出の地</h2><div class="photo
 ${past.length?`<h2>これまでの冒険</h2><div class="regions">${past.map(v=>{const s=spot(v.spot);return`<button class="item" data-a="spot" data-id="${esc(v.spot)}"><span class="thumb">${scene(s.art)}</span><span><b>${esc(s.t)}</b><small>${esc(s.p)}</small></span></button>`}).join("")}</div>`:""}</div>`;
 }
 
+/* ================= 宝物庫 ================= */
+const SHOP=()=>(S.prefs.shop&&S.prefs.shop.length?S.prefs.shop:SHOP0);
+const itemArt=a=>scene(a).replace('preserveAspectRatio="xMidYMid slice"','preserveAspectRatio="xMidYMid slice" viewBox="90 0 220 220"').replace('viewBox="0 0 400 220" ','');
+function vVault(){
+  const pr=progress();
+  const own=Object.values(S.buys).filter(b=>!b.used).sort((a,b)=>(b.at||"").localeCompare(a.at||""));
+  const map=SPOTS.map(s=>{const has=pr.items.has(s.id);return`<button class="it ${has?rarOf(s):"none"}" data-a="item" data-id="${s.id}"><span class="fr">${itemArt(s.art)}</span><span>${has?esc(ITEM[s.id]):"？？？"}</span></button>`}).join("");
+  const sec=SECRETS.map(x=>{const has=pr.secrets.has(x[0]);return`<button class="it ${has?"SR":"none"}" data-a="secret" data-id="${x[0]}"><span class="fr">${itemArt(x[4])}</span><span>${has?esc(x[1]):"シークレット"}</span></button>`}).join("");
+  const nItems=pr.items.size+pr.secrets.size,allItems=SPOTS.length+SECRETS.length;
+  return`<div class="wrap"><h1 style="font-size:28px;margin-top:8px">宝物庫</h1>
+<div class="lvcard"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><span style="opacity:.85;font-weight:700">ふたりの冒険ランク</span><div class="row" style="gap:12px;align-items:baseline"><span class="lv">Lv${pr.lv}</span><span class="ttl">${TITLES[pr.lv]}</span></div></div><span class="coin" style="font-size:22px">${pr.coins}</span></div>
+<div class="bar"><i style="width:${Math.min(100,pr.cur/pr.need*100)}%"></i></div><p style="margin:6px 0 0;font-size:13px;opacity:.9">次のレベルまで ${Math.max(0,pr.need-pr.cur)} EXP${Object.keys(LVPERK).filter(l=>l>pr.lv).slice(0,1).map(l=>`・Lv${l}で「${LVPERK[l]}」`).join("")}</p></div>
+${pr.goldLeft>0?`<button class="cta" style="background:linear-gradient(90deg,#ffcf4a,#e8a800);color:#3a2a00;box-shadow:0 4px 0 #b07c00" data-a="gold">レベルアップ報酬：黄金パックを開ける（残り${pr.goldLeft}）</button>`:""}
+<h2>ごほうびショップ</h2><p class="lead" style="margin-top:-6px">冒険で貯めたコインを、現実のごほうびと交換。</p>
+<div class="shop" style="margin-top:10px">${SHOP().map(([t,c],i)=>`<div class="item"><span style="flex:1"><b>${esc(t)}</b><span class="coin" style="font-size:15px">${c}</span></span><button class="chip" data-a="buy" data-id="${i}" ${pr.coins<c?"disabled style=\"opacity:.45;flex:none\"":"style=\"flex:none\""}>交換する</button></div>`).join("")}</div>
+<button class="cta sec" data-a="shopedit">ごほうびを追加する</button>
+${own.length?`<h2>持っているチケット</h2><div class="shop">${own.map(b=>`<div class="item" style="background:color-mix(in srgb,var(--sun) 22%,var(--bg))"><span style="flex:1"><b>${esc(b.title)}</b><small>${esc(b.at||"")}に交換</small></span><button class="chip" data-a="useticket" data-id="${esc(b.id)}" style="flex:none">使った</button></div>`).join("")}</div>`:""}
+<h2>お宝コレクション <span style="font-size:15px;color:var(--sub)">${nItems}/${allItems}</span></h2>
+<div class="items">${map}</div>
+<h2>シークレット</h2><div class="items">${sec}</div>
+<h2>エリアの紋章</h2><div class="chips">${Object.keys(REG).map(r=>{const st=regionStat(r),has=pr.regions.has(r);return`<span class="tag ${has?"":"g"}">${has?"♛ ":""}${REG[r][0]} ${st.v}/${st.n}</span>`}).join("")}</div>
+<p class="note">経験値：冒険度×40、はじめての場所+60、夢中になれた+20、パックや予定で決めた冒険+30、エリア制覇+200。コイン：冒険度×10、はじめての場所+10、エリア制覇+100。</p></div>`;
+}
+function openResult(b,a,opt){
+  const newItems=[...a.items].filter(i=>!b.items.has(i)).map(i=>({art:spot(i).art,name:ITEM[i],r:rarOf(spot(i))}));
+  const newSec=SECRETS.filter(x=>a.secrets.has(x[0])&&!b.secrets.has(x[0])).map(x=>({art:x[4],name:x[1],r:"SECRET"}));
+  const newReg=[...a.regions].filter(r=>!b.regions.has(r));
+  const drops=newItems.concat(newSec).slice(0,6);
+  const up=a.lv>b.lv;
+  openSheet(`${X}<div class="res-h"><span class="tag c">${esc(opt.title||"冒険リザルト")}</span><h2 style="margin-top:10px">${esc(opt.head||"おかえり！")}</h2></div>
+<div class="gain"><span>+${a.xp-b.xp} EXP</span><span class="coin">+${a.coinsTotal-b.coinsTotal}</span></div>
+<div class="row" style="justify-content:space-between;margin-top:12px;font-weight:700"><span>Lv${a.lv} ${TITLES[a.lv]}</span><span class="lead" style="margin:0">${a.cur}/${a.need}</span></div>
+<div class="xpbar"><i id="xpfill" style="width:${up?0:Math.min(100,b.cur/b.need*100)}%"></i></div>
+${up?`<div class="lvup"><b>レベルアップ！ Lv${a.lv}</b>称号「${TITLES[a.lv]}」・黄金パック×${a.lv-b.lv}${LVPERK[a.lv]?`<br>新しい力：${LVPERK[a.lv]}`:""}</div>`:""}
+${drops.length?`<h3 style="text-align:center;margin-top:18px;font-size:18px">お宝を手に入れた！</h3><div class="drops">${drops.map(d=>`<div class="drop ${d.r}"><div class="fr">${itemArt(d.art)}</div><b>${esc(d.name)}</b><span class="rar ${d.r}">${d.r==="SECRET"?"シークレット":d.r}</span></div>`).join("")}</div>`:""}
+${newReg.length?`<div class="lvup" style="background:linear-gradient(150deg,#7fd3ff,#2a5bd7);color:#fff"><b>エリア制覇！</b>${newReg.map(r=>REG[r][0]).join("・")}の紋章 ＋100コイン</div>`:""}
+${opt.found&&opt.found.length?`<div class="mem" style="margin-top:16px"><b>霧の奥に新しい場所が見えた</b><span>${opt.found.map(x=>esc(short(x))).join("、")}</span></div>`:""}
+<button class="cta coral" data-a="close">${opt.btn||"マップで見る"}</button>`);
+  setTimeout(()=>{const f=document.getElementById("xpfill");if(f)f.style.width=Math.min(100,a.cur/a.need*100)+"%"},250);
+}
+
 /* ================= 描画 ================= */
 const Vm=document.getElementById("v");
 function render(){
   document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===view?"page":"false"));
   document.getElementById("packdot").hidden=!packReady();
+  {const pr=progress();document.getElementById("vaultdot").hidden=!(pr.goldLeft>0||SHOP().some(x=>x[1]<=pr.coins&&x[1]>=60));}
   sceneN=0;
-  Vm.innerHTML=view==="pack"?vPack():view==="memo"?vMemo():vMap();
+  Vm.innerHTML=view==="pack"?vPack():view==="memo"?vMemo():view==="vault"?vVault():vMap();
   if(view==="map"){drawMap();bindMap()}
 }
 
@@ -556,12 +678,22 @@ document.addEventListener("click",async e=>{
   else if(a==="obphoto"){pickMode="ob";document.getElementById("pick").click()}
   else if(a==="obdone"||a==="obskip"){
     if(ob.busy)return;ob.busy=true;const sel=a==="obdone"?ob.sel.filter(i=>!visited(i)):[];
-    closeSheet();newCircle=sel.map(i=>"v"+i);view="map";history.replaceState(null,"","#map");
+    const pr0=progress();closeSheet();newCircle=sel.map(i=>"v"+i);view="map";history.replaceState(null,"","#map");
     for(const sid of sel){const vid="p-"+sid;await putItem("visits",vid,{id:vid,spot:sid,date:"",tags:[],photos:[],past:true})}
     await putMeta("prefs",{...S.prefs,onboarded:true});ob={sel:[],busy:false};
-    if(sel.length){toast(sel.length+"か所の霧が晴れました！ 霧の奥に新しい場所が見えています");setTimeout(()=>zoom(1.6),500)}
+    if(sel.length){setTimeout(()=>zoom(1.6),500);openResult(pr0,progress(),{title:"これまでの冒険",head:sel.length+"か所の霧が晴れた！",btn:"地図を見る"})}
   }
   else if(a==="reob")openOnboard();
+  else if(a==="gold"){const pr=progress();if(pr.goldLeft<1)return;await putMeta("prefs",{...S.prefs,goldUsed:(S.prefs.goldUsed||0)+1});await putMeta("pack",makePack(S.pack&&S.pack.key===WK.key?(S.pack.reroll||0):0,true));go("pack")}
+  else if(a==="buy"){const it=SHOP()[Number(id)];if(!it)return;const pr=progress();if(pr.coins<it[1]){toast("コインが足りません");return}
+    if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="本当に交換？";return}
+    const bid="b-"+newId();await putItem("buys",bid,{id:bid,title:it[0],price:it[1],at:ymd(today),used:false});toast("「"+it[0]+"」と交換しました！");}
+  else if(a==="useticket"){const b=S.buys[id];if(!b)return;await putItem("buys",id,{...b,used:true,usedAt:ymd(today)});toast("チケットを使いました")}
+  else if(a==="shopedit")openSheet(`${X}<h2 style="margin-top:8px">ごほうびを追加</h2><p class="lead">二人で決めた、うれしいごほうびを登録しよう。</p><label class="f" for="sht">ごほうび</label><input type="text" id="sht" maxlength="30" placeholder="例：朝ごはんを作ってもらう券"><label class="f" for="shc">必要なコイン</label><input type="text" id="shc" inputmode="numeric" value="50"><button class="cta coral" data-a="shopadd">追加する</button>${S.prefs.shop&&S.prefs.shop.length?`<button class="cta sec" data-a="shopreset">はじめのリストに戻す</button>`:""}`);
+  else if(a==="shopadd"){const t=document.getElementById("sht").value.trim(),c=Math.max(1,Math.min(99999,parseInt(document.getElementById("shc").value,10)||0));if(!t){toast("ごほうびを入力してください");return}const shop=SHOP().map(x=>[x[0],x[1]]).concat([[t,c]]);closeSheet();await putMeta("prefs",{...S.prefs,shop});toast("ショップに追加しました")}
+  else if(a==="shopreset"){closeSheet();await putMeta("prefs",{...S.prefs,shop:[]})}
+  else if(a==="item"){const s=spot(id),pr=progress(),has=pr.items.has(id);openSheet(`${X}<div class="drop ${has?rarOf(s):""}" style="margin:30px auto 0;width:200px;animation:none"><div class="fr"${has?"":' style="filter:brightness(0) opacity(.2)"'}>${itemArt(s.art)}</div></div><h2 style="text-align:center">${has?esc(ITEM[id]):"？？？"}</h2><p style="text-align:center"><span class="rar ${rarOf(s)}">${rarOf(s)}</span></p><p class="lead" style="text-align:center">${has?esc(s.t)+"で手に入れたお宝":known(s)?"「"+esc(s.t)+"」に行くと手に入る":REG[s.r][0]+"の霧の中で眠っている"}</p>${known(s)?`<button class="cta sec" data-a="spot" data-id="${s.id}">スポットを見る</button>`:""}`)}
+  else if(a==="secret"){const x=SECRETS.find(y=>y[0]===id),has=progress().secrets.has(id);openSheet(`${X}<div class="drop ${has?"SECRET":""}" style="margin:30px auto 0;width:200px;animation:none"><div class="fr"${has?"":' style="filter:brightness(0) opacity(.2)"'}>${itemArt(x[4])}</div></div><h2 style="text-align:center">${has?esc(x[1]):"シークレット"}</h2><p class="lead" style="text-align:center">条件：${esc(x[2])}</p>`)}
   else if(a==="saveprefs"){const pa=document.getElementById("pa").value.trim()||"わたし",pb=document.getElementById("pb").value.trim()||"パートナー";closeSheet();await putMeta("prefs",{...S.prefs,a:pa,b:pb});toast("保存しました")}
 });
 SH.addEventListener("click",e=>{if(e.target===SH&&PN.querySelector("[data-a=close]"))closeSheet()});
@@ -569,7 +701,7 @@ document.addEventListener("change",async e=>{const el=e.target;if(el.dataset.a!=
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!SH.hidden&&PN.querySelector("[data-a=close]"))closeSheet()});
 async function saveRecord(){
   if(rec.busy)return;rec.busy=true;
-  const C0=centers(),before=new Set(SPOTS.filter(s=>known(s,C0)).map(s=>s.id));
+  const C0=centers(),before=new Set(SPOTS.filter(s=>known(s,C0)).map(s=>s.id)),pr0=progress();
   let date=document.getElementById("rdate").value.trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(date))date=ymd(today);
   const note=document.getElementById("rnote").value.trim(),s=spot(rec.id),first=!visited(rec.id),onMap=s.art&&!s.portal;
   const vid="v-"+newId();closeSheet();
@@ -577,19 +709,17 @@ async function saveRecord(){
   await putItem("visits",vid,{id:vid,spot:rec.id,date,tags:rec.tags,photos:rec.photos,note,planned:!!rec.day});
   if(rec.day){const p={...planFor()};if(p[rec.day]&&p[rec.day].spot===rec.id){delete p[rec.day];await putMeta("plan",p)}}
   const C1=centers(),found=SPOTS.filter(x=>!before.has(x.id)&&known(x,C1)&&x.id!==rec.id);
-  let msg=s.art?(first&&onMap?"霧が晴れた！「"+s.t+"」":"「"+s.t+"」を記録しました"):"サイドクエスト「"+s.t+"」クリア！";
-  if(found.length)msg+="　新しい場所が見えた："+found.map(short).join("、");
-  toast(msg);
+  openResult(pr0,progress(),{head:s.art?(first&&onMap?"霧が晴れた！":"おかえり！"):"サイドクエスト クリア！",title:s.t,found,btn:onMap?"マップで見る":"閉じる"});
   if(onMap)setTimeout(()=>flyTo(s.lon,s.lat,found.length?560:420),60);
 }
 
 /* ================= 起動 ================= */
 function start(d){
-  if(d&&d.view)view=d.view;const h=location.hash.slice(1);if(["map","pack","memo"].includes(h))view=h;
+  if(d&&d.view)view=d.view;const h=location.hash.slice(1);if(["map","pack","vault","memo"].includes(h))view=h;
   render();addEventListener("resize",()=>{if(view==="map"&&vb)setVB()});
   connect();
 }
-addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["map","pack","memo"].includes(h)&&h!==view){view=h;render()}});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["map","pack","vault","memo"].includes(h)&&h!==view){view=h;render()}});
 const hot=window.claude&&window.claude.hot;
 if(hot)hot.snapshot(()=>({view}));
 hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});
