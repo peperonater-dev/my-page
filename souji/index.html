@@ -26,8 +26,16 @@ h1,h2,h3{font-weight:900;line-height:1.1;margin:0}
 .bar h1{font-size:26px}
 .sync{font-size:13px;font-weight:700;opacity:.8}
 .score{display:flex;align-items:baseline;gap:10px;margin-top:8px}
-.score b{font-size:56px;font-weight:900;line-height:1}
-.score span{font-weight:700;opacity:.9}
+.score{align-items:center}
+.score b{font-size:34px;font-weight:900;line-height:1.1;display:block}
+.score span{font-weight:700;opacity:.92;display:block}
+.dusts{display:flex;gap:2px;align-items:center;flex-wrap:wrap;margin-top:6px;min-height:20px}
+.dusts svg{width:18px;height:18px}
+.emo{font-size:26px;line-height:1;margin-right:8px}
+.rbtn{display:flex;align-items:center;gap:4px}
+.rbtn b{display:block;font-size:15px}
+.rbtn .dusts{margin-top:2px}
+.sparkle{color:#e8b400;font-weight:900;font-size:14px}
 .plan{background:#fff;border-radius:20px;padding:8px;margin-top:12px;box-shadow:0 10px 30px rgba(0,0,40,.25)}
 :root[data-theme=dark] .plan{background:#0b1230}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .plan{background:#0b1230}}
@@ -78,9 +86,10 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:30px 16px 40px}
 <body>
 <header class="top"><div class="in">
  <div class="bar"><h1>部屋の汚れメーター</h1><span class="sync" id="sync"></span></div>
- <div class="score"><b id="total">--</b><span id="totalMsg">%　部屋のきれい度</span></div>
+ <div class="score"><svg width="56" height="56" viewBox="-12 -12 24 24" aria-hidden="true" id="mascot"></svg><div><b id="total">--</b><span id="totalMsg"></span></div></div>
  <div class="plan"><svg id="plan" viewBox="0 0 360 260" role="img" aria-label="間取り図"></svg></div>
 </div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="gdefs"></defs></svg>
 <main class="wrap">
  <h2>今日の3つ</h2><div class="today" id="today"></div>
  <h2>場所ごと</h2><div class="rooms" id="rooms"></div>
@@ -93,6 +102,9 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:30px 16px 40px}
 {
 /* 間取り：[id, 名前, x, y, w, h] */
 const ROOMS=[["genkan","玄関",8,190,150,62],["toilet","トイレ",8,108,70,78],["senmen","洗面所",82,108,76,78],["bath","お風呂",82,8,76,96],["kitchen","キッチン",8,8,70,96],["living","リビング",162,8,190,140],["bed","寝室",162,152,120,100],["veranda","ベランダ",286,152,66,100]];
+const EMO={genkan:"👟",toilet:"🚽",senmen:"🪥",bath:"🛁",kitchen:"🍳",living:"🛋️",bed:"🛏️",veranda:"🪴"};
+const FLOOR={genkan:"stone",toilet:"tile",senmen:"tile",bath:"tile",kitchen:"tile",living:"wood",bed:"wood",veranda:"stone"};
+const WET={bath:"mold",senmen:"mold",toilet:"mold",kitchen:"oil"};
 /* [場所, 掃除, 間隔(日), 分] */
 const T0=[
 ["kitchen","シンクを洗う",2,5],["kitchen","コンロを拭く",4,5],["kitchen","電子レンジの中を拭く",14,5],["kitchen","冷蔵庫の中を整理",30,15],["kitchen","換気扇のフィルター",60,20],["kitchen","排水口のネット交換",7,3],
@@ -130,7 +142,7 @@ function tasks(){
   const custom=Object.values(S.tasks).filter(t=>t&&t.custom&&t.name);
   return SEED.map(t=>({...t,...(S.tasks[t.id]||{})})).concat(custom).filter(t=>!t.hide);
 }
-function lastOf(t){if(t.last)return t.last;const h=[...t.id].reduce((a,c)=>a+c.charCodeAt(0),0);return START-(h%10)/10*t.days*DAY}
+function lastOf(t){if(t.last)return t.last;const h=[...t.id].reduce((a,c)=>a+c.charCodeAt(0),0);return START-(h%10)/16*t.days*DAY}
 const level=t=>Math.max(0,Math.min(1,1-(now()-lastOf(t))/(t.days*DAY)));
 const roomLevel=r=>{const L=tasks().filter(t=>t.room===r);if(!L.length)return 1;const w=L.map(t=>1/Math.sqrt(t.days));return L.reduce((a,t,i)=>a+level(t)*w[i],0)/w.reduce((a,b)=>a+b,0)};
 const col=v=>v>=.6?"var(--ok)":v>=.3?"var(--mid)":"var(--bad)";
@@ -139,21 +151,42 @@ const ago=t=>{const d=Math.floor((now()-lastOf(t))/DAY);return t.last?(d<=0?"今
 const left=t=>{const d=Math.ceil((lastOf(t)+t.days*DAY-now())/DAY);return d>0?`あと${d}日`:d===0?"今日まで":`${-d}日すぎてる`};
 
 /* ---------- 描画 ---------- */
+const rnd=seed=>{let x=[...seed].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619),2166136261)>>>0;return()=>{x=(x+0x6D2B79F5)|0;let t=Math.imul(x^x>>>15,1|x);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const FUZZ=(()=>{const R=rnd("fuzz");let d="";for(let i=0;i<22;i++){const a=i/22*Math.PI*2,r=i%2?7.2+R()*1.2:9.6+R()*1.6;d+=(i?"L":"M")+(Math.cos(a)*r).toFixed(1)+" "+(Math.sin(a)*r).toFixed(1)}return d+"Z"})();
+const DUSTDEF=`<symbol id="dust" viewBox="-12 -12 24 24" overflow="visible"><path d="${FUZZ}" fill="#a39b8f"/><path d="${FUZZ}" fill="#bdb5a8" transform="scale(.62) translate(-1.5 -1.5)"/></symbol>
+<symbol id="dustE" viewBox="-12 -12 24 24" overflow="visible"><use href="#dust"/><circle cx="-3.2" cy="-.5" r="2" fill="#fff"/><circle cx="3.2" cy="-.5" r="2" fill="#fff"/><circle cx="-2.8" cy="0" r="1" fill="#141a33"/><circle cx="3.6" cy="0" r="1" fill="#141a33"/></symbol>
+<pattern id="wood" width="40" height="12" patternUnits="userSpaceOnUse"><rect width="40" height="12" fill="#f3dfbf"/><path d="M0 12h40M20 0v12" stroke="#e2c79f" stroke-width="1.2"/></pattern>
+<pattern id="tile" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#e3f1f7"/><path d="M0 14h14M14 0v14" stroke="#c4dde8" stroke-width="1.2"/></pattern>
+<pattern id="stone" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#e7e4de"/><path d="M0 18h18M9 0v9M0 9h18" stroke="#d3cec5" stroke-width="1"/></pattern>`;
+const EYES=`<circle cx="-3.2" cy="-.5" r="2.2" fill="#fff"/><circle cx="3.2" cy="-.5" r="2.2" fill="#fff"/><circle cx="-2.8" cy="0" r="1.1" fill="#141a33"/><circle cx="3.6" cy="0" r="1.1" fill="#141a33"/>`;
+const dustCount=v=>{const d=1-v;return Math.round(d*d*16+d*4)};
+const mini=n=>n?[...Array(Math.min(n,8))].map((_,i)=>`<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${FUZZ}" fill="#a39b8f"/><path d="${FUZZ}" fill="#bdb5a8" transform="scale(.62) translate(-1.5 -1.5)"/>${i===0&&n>=5?EYES:""}</svg>`).join("")+(n>8?`<small style="color:var(--sub);font-weight:700">+${n-8}</small>`:""):`<span class="sparkle">✦ ピカピカ</span>`;
 function drawPlan(){
-  document.getElementById("plan").innerHTML=ROOMS.map(([id,n,x,y,w,h])=>{const v=roomLevel(id);const dust=v<.3?[...Array(7)].map((_,i)=>`<circle cx="${x+10+((i*37)%(w-20))}" cy="${y+h-12-((i*23)%(h*0.4))}" r="${2+i%2}" fill="#8a6a55" opacity=".55"/>`).join(""):"";
-    const shine=v>=.85?`<path d="M${x+w-16} ${y+10}l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffe14d" stroke="#141a33" stroke-width="1.2"/>`:"";
-    return`<g class="room" tabindex="0" role="button" data-a="room" data-id="${id}" aria-label="${n} ${Math.round(v*100)}%"><rect class="f" x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${col(v)}"/>${dust}${shine}<text x="${x+w/2}" y="${y+h/2-2}" text-anchor="middle" font-size="${w<80?13:16}">${n}</text><text x="${x+w/2}" y="${y+h/2+18}" text-anchor="middle" font-size="${w<80?14:18}">${Math.round(v*100)}%</text></g>`}).join("")+
-    `<rect x="356" y="60" width="0" height="0"/>`;
+  const out=ROOMS.map(([id,n,x,y,w,h])=>{const v=roomLevel(id),d=1-v,R=rnd(id),cnt=dustCount(v);let g="";
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="url(#${FLOOR[id]})"/>`;
+    if(d>.35)g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#7d6a52" opacity="${((d-.35)*.45).toFixed(2)}"/>`;
+    if(WET[id]==="mold"&&d>.45)for(let i=0;i<Math.round((d-.45)*18);i++){const cx=x+6+R()*(w-12),cy=y+6+R()*(h-12);g+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(1+R()*2.2).toFixed(1)}" fill="#3e4a3a" opacity=".55"/><circle cx="${(cx+3).toFixed(1)}" cy="${(cy+2).toFixed(1)}" r="1" fill="#3e4a3a" opacity=".45"/>`}
+    if(WET[id]==="oil"&&d>.4)for(let i=0;i<Math.round((d-.4)*14);i++){g+=`<ellipse cx="${(x+6+R()*(w-12)).toFixed(1)}" cy="${(y+6+R()*(h-12)).toFixed(1)}" rx="${(2+R()*3).toFixed(1)}" ry="${(1.5+R()*2).toFixed(1)}" fill="#d19a2a" opacity=".5"/>`}
+    if(d>.55){const s=Math.min(w,h)*.42*(d-.3);g+=`<g stroke="#8d8a86" stroke-width=".9" fill="none" opacity=".8"><path d="M${x+2} ${y+2+s}L${x+2} ${y+2}L${x+2+s} ${y+2}"/><path d="M${x+2} ${y+2}L${x+2+s*.75} ${y+2+s*.75}"/><path d="M${x+2+s*.3} ${y+2}Q${x+2+s*.32} ${y+2+s*.32} ${x+2} ${y+2+s*.3}"/><path d="M${x+2+s*.62} ${y+2}Q${x+2+s*.6} ${y+2+s*.6} ${x+2} ${y+2+s*.62}"/></g>`}
+    const R2=rnd(id+"d");const pts=[];for(let i=0;i<20;i++)pts.push([x+9+R2()*(w-18),y+9+R2()*(h-18),5+R2()*6]);
+    pts.slice(0,cnt).forEach(([px,py,sz],i)=>{const big=i<2&&cnt>=6;const z=big?sz+4:sz;g+=`<use href="#${big?"dustE":"dust"}" x="${(px-z).toFixed(1)}" y="${(py-z).toFixed(1)}" width="${(z*2).toFixed(1)}" height="${(z*2).toFixed(1)}"/>`});
+    if(cnt===0)g+=[[.78,.22,7],[.22,.75,5],[.85,.8,4]].map(([fx,fy,r])=>{const cx=x+w*fx,cy=y+h*fy;return`<path d="M${cx} ${cy-r}l${r*.3} ${r*.7} ${r*.7} ${r*.3} -${r*.7} ${r*.3} -${r*.3} ${r*.7} -${r*.3} -${r*.7} -${r*.7} -${r*.3} ${r*.7} -${r*.3}z" fill="#ffd21f" stroke="#fff" stroke-width=".8"/>`}).join("");
+    g+=`<rect class="f" x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none"/>`;
+    g+=`<text x="${x+w/2}" y="${y+h/2+ (w<80?9:11)}" text-anchor="middle" font-size="${w<80?26:34}">${EMO[id]}</text>`;
+    return`<g class="room" tabindex="0" role="button" data-a="room" data-id="${id}" aria-label="${n}、ホコリ${cnt}こ">${g}</g>`}).join("");
+  document.getElementById("plan").innerHTML=out;
 }
 function render(){
+  const gd=document.getElementById('gdefs');if(!gd.innerHTML)gd.innerHTML=DUSTDEF;
   const T=tasks();
-  const tot=Math.round(ROOMS.reduce((a,r)=>a+roomLevel(r[0]),0)/ROOMS.length*100);
-  document.getElementById("total").textContent=tot;
-  document.getElementById("totalMsg").textContent="%　"+(tot>=80?"ピカピカ。このままいこう":tot>=60?"いい感じ。気になる所だけ":tot>=40?"ちょっとたまってきた":"今日はがんばる日かも");
+  const tot=ROOMS.reduce((a,r)=>a+dustCount(roomLevel(r[0])),0);
+  document.getElementById("total").textContent=tot?`ホコリ ${tot}こ`:"ホコリ 0こ";
+  document.getElementById("totalMsg").textContent=tot<=5?"ピカピカ。このままいこう":tot<=20?"いい感じ。気になる所だけ":tot<=45?"ホコリが住みつきはじめた":"ホコリの大群が来てる…";
+  document.getElementById("mascot").innerHTML=tot<=5?`<path d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffe14d"/>`:`<path d="${FUZZ}" fill="#cfc8bc"/><circle cx="-3.2" cy="-.5" r="2.2" fill="#fff"/><circle cx="3.2" cy="-.5" r="2.2" fill="#fff"/><circle cx="-2.8" cy="0" r="1.1" fill="#141a33"/><circle cx="3.6" cy="0" r="1.1" fill="#141a33"/>${tot>45?`<path d="M-3 5q3-3 6 0" stroke="#141a33" stroke-width="1" fill="none"/>`:`<path d="M-3 4q3 3 6 0" stroke="#141a33" stroke-width="1" fill="none"/>`}`;
   drawPlan();
   const td=T.slice().sort((a,b)=>(level(a)-level(b))||(a.mins-b.mins)).slice(0,3);
   document.getElementById("today").innerHTML=td.map(row).join("");
-  document.getElementById("rooms").innerHTML=ROOMS.map(([id,n])=>{const v=roomLevel(id);return`<button class="rbtn" data-a="room" data-id="${id}"><b>${n}<span>${Math.round(v*100)}%</span></b><div class="meter"><i style="width:${v*100}%;background:${bar(v)}"></i></div></button>`}).join("");
+  document.getElementById("rooms").innerHTML=ROOMS.map(([id,n])=>{const v=roomLevel(id);return`<button class="rbtn" data-a="room" data-id="${id}"><span class="emo" aria-hidden="true">${EMO[id]}</span><span><b>${n}</b><span class="dusts">${mini(dustCount(v))}</span></span></button>`}).join("");
   const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-6+i);return d});
   const cnt=days.map(d=>Object.values(S.log).filter(l=>l.at>=d.getTime()&&l.at<d.getTime()+DAY).reduce((a,l)=>a+(l.mins||5),0));
   const mx=Math.max(30,...cnt);
@@ -161,7 +194,7 @@ function render(){
   if(openRoom)renderRoom();
 }
 function row(t){const v=level(t),room=ROOMS.find(r=>r[0]===t.room);const fresh=t.last&&now()-t.last<6e4;
-  return`<div class="task"><div><b>${esc(t.name)}</b><small>${room?room[1]:""}・${ago(t)}・${left(t)}・約${t.mins}分</small><div class="meter"><i style="width:${v*100}%;background:${bar(v)}"></i></div></div><button class="did${fresh?" done":""}" data-a="did" data-id="${esc(t.id)}">${fresh?"やった":"やった！"}</button></div>`}
+  return`<div class="task"><div><b>${EMO[t.room]||""} ${esc(t.name)}</b><small>${ago(t)}・${left(t)}・約${t.mins}分</small><div class="dusts">${mini(Math.round((1-v)*(1-v)*6+(1-v)*2))}</div></div><button class="did${fresh?" done":""}" data-a="did" data-id="${esc(t.id)}">${fresh?"やった":"やった！"}</button></div>`}
 
 /* ---------- 部屋の詳細 ---------- */
 const SH=document.getElementById("sheet"),PN=document.getElementById("panel");
@@ -169,7 +202,7 @@ let openRoom=null,editMode=false;
 function renderRoom(){
   const r=ROOMS.find(x=>x[0]===openRoom);if(!r)return;const v=roomLevel(r[0]);
   const L=tasks().filter(t=>t.room===r[0]).sort((a,b)=>level(a)-level(b));
-  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><h2>${r[1]}</h2><p style="margin:0;color:var(--sub)">きれい度 ${Math.round(v*100)}%</p>
+  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><h2>${EMO[r[0]]} ${r[1]}</h2><div class="dusts">${mini(dustCount(v))}</div>
    <div class="list">${L.map(t=>row(t)+(editMode?`<div class="edit"><small style="color:var(--sub)">間隔</small><select data-a="days" data-id="${esc(t.id)}" aria-label="${esc(t.name)}の間隔">${[1,2,3,4,5,7,10,14,21,30,45,60,90,180].map(d=>`<option value="${d}"${d===t.days?" selected":""}>${d}日ごと</option>`).join("")}</select><button class="mini" data-a="hide" data-id="${esc(t.id)}">消す</button></div>`:"")).join("")}</div>
    ${editMode?`<form class="add" id="addf"><input id="an" maxlength="30" placeholder="掃除を追加（例：照明のほこり）" aria-label="掃除の名前"><select id="ad" aria-label="間隔">${[1,2,3,7,14,30,60,90].map(d=>`<option value="${d}"${d===7?" selected":""}>${d}日ごと</option>`).join("")}</select><button>追加</button></form>`:""}
    <button class="mini" data-a="edit" style="margin-top:14px;min-height:44px;width:100%">${editMode?"編集を終わる":"掃除の項目や間隔を変える"}</button>`;
