@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>歩いて旅する東海道すごろく</title>
+<meta name="claude:search" content="毎日の歩数を入れると、日本橋から京都三条大橋まで東海道五十三次を進むすごろく。宿場町に着くたびに名物カードが手に入り、全55枚を集める。ウォーキング、歩数計、散歩のモチベーション、バーチャル旅行、スタンプラリー。">
+<meta name="theme-color" content="#1f3a68">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1e6,#121826);--ink:light-dark(#1c2233,#eef0f6);--sub:light-dark(#6b6a63,#a7adbd);
+--ai:#1f3a68;--aiL:#3a5f9a;--shu:#d23b2a;--kin:#d9a531;--card:light-dark(#fffdf7,#1d2436);--line:light-dark(#e4dccb,#2e3850);--road:light-dark(#e8dcc2,#3a3426)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--kin);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.mincho{font-family:"Shippori Mincho",serif;font-weight:800}
+.top{background:var(--ai);color:#fff;padding:16px 16px 18px;background-image:radial-gradient(circle at 100% 0,rgba(255,255,255,.12) 0 60px,transparent 61px),repeating-linear-gradient(170deg,rgba(255,255,255,.04) 0 6px,transparent 6px 14px)}
+.in{max-width:720px;margin:0 auto}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar h1{font-size:22px}
+.sync{font-size:12px;font-weight:700;opacity:.75}
+.now{margin-top:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.now .here small{display:block;font-weight:700;opacity:.85;font-size:13px}
+.now .here b{font-size:38px;line-height:1.1}
+.now .next{text-align:right;font-weight:700;font-size:14px}
+.now .next b{display:block;font-size:24px;color:var(--kin)}
+.prog{height:12px;background:rgba(255,255,255,.18);border-radius:9px;margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--kin),#ffd66b);border-radius:9px;transition:width .8s}
+.progL{display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.85;margin-top:4px}
+.walk{max-width:720px;margin:-2px auto 0;padding:14px 16px 0}
+.walkbtn{width:100%;border:0;background:var(--shu);color:#fff;border-radius:18px;min-height:60px;font-weight:900;font-size:19px;box-shadow:0 8px 18px rgba(160,40,20,.3)}
+.who{display:flex;gap:8px;margin-top:10px;font-size:14px;font-weight:700;color:var(--sub);flex-wrap:wrap}
+.who span b{color:var(--ink)}
+.tabs{display:flex;gap:6px;max-width:720px;margin:18px auto 0;padding:0 16px}
+.tab{flex:1;border:0;border-radius:12px;background:var(--line);min-height:46px;font-weight:900;color:var(--sub)}
+.tab.on{background:var(--ai);color:#fff}
+main{max-width:720px;margin:0 auto;padding:12px 16px 40px}
+.map{position:relative}
+.map svg{display:block;width:100%;height:auto}
+.map text{font-family:"Zen Maru Gothic";font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(min-width:560px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cd{border:0;padding:0;background:none;text-align:center}
+.cd svg{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 4px 10px -4px rgba(0,0,0,.35)}
+.cd b{display:block;font-size:13px;margin-top:4px}
+.cd.no b{color:var(--sub)}
+.log{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:6px}
+.log small{color:var(--sub);font-size:13px}
+.mini{border:0;background:var(--line);border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;font-size:13px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,15,35,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.x{float:right;border:0;background:var(--line);width:44px;height:44px;border-radius:12px;font-size:20px;font-weight:900}
+.panel h2{font-size:24px;margin:4px 0 14px}
+.f{display:grid;gap:12px}
+.f label{display:grid;gap:4px;font-weight:700;font-size:14px;color:var(--sub)}
+.f input,.f select{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px;font-size:16px;color:var(--ink)}
+.big input{font-size:30px;font-weight:900;text-align:center;padding:10px}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.quick button{border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;font-weight:900;font-size:14px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;font-weight:900}
+.seg button.on{background:var(--ai);border-color:var(--ai);color:#fff}
+.hint{font-size:13px;color:var(--sub);margin:0}
+.go{border:0;background:var(--shu);color:#fff;border-radius:14px;min-height:56px;font-weight:900;font-size:18px}
+.arrive{position:fixed;inset:0;z-index:80;background:rgba(10,15,35,.7);display:grid;place-items:center;padding:20px}
+.arrive[hidden]{display:none}
+.arrive .card{background:var(--bg);border-radius:24px;padding:20px;text-align:center;width:100%;max-width:330px;animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-6deg);opacity:0}}
+.arrive svg{width:200px;height:auto;border-radius:12px;box-shadow:0 10px 20px -6px rgba(0,0,0,.4)}
+.arrive h3{font-size:28px;margin:12px 0 2px}
+.arrive p{margin:0 0 14px;color:var(--sub);font-size:14px}
+.arrive button{border:0;background:var(--ai);color:#fff;border-radius:14px;min-height:50px;width:100%;font-weight:900}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--kin);color:#1c2233;padding:11px 18px;border-radius:14px;font-weight:900;z-index:90;max-width:92vw;width:max-content;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translate(-50%,-8px)}}
+footer{color:var(--sub);font-size:12px;text-align:center;padding:10px 16px 40px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <div class="bar"><h1 class="mincho">東海道すごろく</h1><span class="sync" id="sync"></span></div>
+ <div class="now"><div class="here"><small id="hereS">いまいるのは</small><b class="mincho" id="here">日本橋</b></div><div class="next" id="next"></div></div>
+ <div class="prog"><i id="bar" style="width:0"></i></div>
+ <div class="progL"><span id="kmNow">0km</span><span>京都 三条大橋 495.5km</span></div>
+</div></header>
+<div class="walk">
+ <button class="walkbtn" data-a="walk">👣 今日の歩数を入れる</button>
+ <div class="who" id="who"></div>
+</div>
+<div class="tabs" role="tablist">
+ <button class="tab on" data-a="tab" data-id="map" role="tab" aria-selected="true">道のり</button>
+ <button class="tab" data-a="tab" data-id="cards" role="tab" aria-selected="false">名物カード</button>
+ <button class="tab" data-a="tab" data-id="log" role="tab" aria-selected="false">記録</button>
+</div>
+<main id="main"></main>
+<footer>距離は旧東海道のおおよその道のりです。宮〜桑名は「七里の渡し」（船旅）。</footer>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="arrive" id="arrive" hidden><div class="card" id="arriveCard" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+/* [宿場, 日本橋からのkm, 名物・名所, 絵文字] */
+const ST=[["日本橋",0,"旅のはじまり","🌉"],["品川",7.8,"品川海苔","🍙"],["川崎",17.6,"奈良茶飯","🍚"],["神奈川",27.5,"袖ケ浦の茶屋","🍵"],["保土ケ谷",32.4,"権太坂","⛰️"],
+["戸塚",41.2,"吉田大橋","🌉"],["藤沢",49,"江の島道","🏝️"],["平塚",62.7,"高麗山","⛰️"],["大磯",65.4,"鴫立庵","🪶"],["小田原",81,"ういろう・かまぼこ","🍥"],["箱根",97.6,"箱根の関所","🚧"],
+["三島",112.4,"三嶋大社・うなぎ","⛩️"],["沼津",118.2,"千本松原","🌲"],["原",124,"富士の絶景","🗻"],["吉原",135.6,"左富士","🗻"],["蒲原",146.7,"夜之雪","❄️"],["由比",150.6,"桜えび・薩埵峠","🦐"],["興津",159.8,"清見寺","🛕"],["江尻",163.9,"清水港","⚓"],
+["府中",174.6,"安倍川もち","🍡"],["鞠子",180.2,"とろろ汁","🥣"],["岡部",188.1,"宇津ノ谷峠","🌿"],["藤枝",194.8,"瀬戸の染飯","🍱"],["島田",203.4,"大井川の川越し","🌊"],["金谷",207.3,"金谷坂の石畳","🪨"],
+["日坂",214.2,"小夜の中山・夜泣石","🌙"],["掛川",221.3,"掛川城","🏯"],["袋井",230.7,"東海道のどまん中","🎯"],["見附",236.5,"天竜川","🏞️"],["浜松",252.9,"うなぎ","🐟"],["舞阪",263.8,"今切の渡し","⛵"],["新居",269.8,"新居関所","🚧"],["白須賀",276.3,"潮見坂","🌅"],
+["二川",282.1,"二川宿本陣","🏠"],["吉田",288.4,"吉田城・豊川稲荷","🦊"],["御油",298.6,"御油の松並木","🌲"],["赤坂",300.3,"旅籠 大橋屋","🏮"],["藤川",309.1,"むらさき麦","🌾"],["岡崎",315.8,"八丁味噌","🫕"],["池鯉鮒",330.8,"馬市","🐴"],
+["鳴海",341.7,"有松・鳴海絞り","👘"],["宮",348.2,"熱田神宮・ひつまぶし","⛩️"],["桑名",375.7,"焼きはまぐり","🦪"],["四日市",388.3,"日永の追分・なが餅","🍡"],["石薬師",398.8,"石薬師寺","🛕"],["庄野",401.5,"白雨","🌧️"],["亀山",409.4,"亀山城","🏯"],
+["関",415.4,"関の戸（和菓子）","🍘"],["坂下",421.9,"鈴鹿峠","⛰️"],["土山",431.6,"田村神社","⛩️"],["水口",442.1,"かんぴょう","🥒"],["石部",455.8,"目川田楽","🍢"],["草津",467.6,"うばがもち","🍡"],["大津",482,"大津絵・琵琶湖","🎨"],["京都",495.5,"三条大橋 ゴール！","🎉"]];
+const GOAL=495.5;
+const PROV=[[0,4,"武蔵","#3a5f9a"],[5,10,"相模","#3f7d6a"],[11,11,"伊豆","#5d8a3a"],[12,23,"駿河","#2f7f8f"],[24,32,"遠江","#8a6a2f"],[33,39,"三河","#9a4a3a"],[40,41,"尾張","#7a3f7a"],[42,48,"伊勢","#a0582a"],[49,53,"近江","#2f5f8a"],[54,54,"山城","#b0302a"]];
+const prov=i=>PROV.find(p=>i>=p[0]&&i<=p[1]);
+const FUJI=i=>i>=7&&i<=18;
+const NOTE={4:"このあたりが地元。権太坂はけっこうきつい上り坂。",10:"天下の険。ここを越えれば箱根八里の山道は終わり。",27:"ここで東海道のちょうど真ん中。",41:"ここから桑名までは船で七里（約27km）。",54:"おつかれさまでした！ 東海道を歩ききりました。"};
+
+/* ---------- 保存 ---------- */
+const KEY="tokaido-v1";
+let S={walks:{},meta:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j}}catch(e){}
+let db=null,q=Promise.resolve();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tt;function toast(t){document.querySelectorAll(".toast").forEach(n=>n.remove());const n=document.createElement("div");n.className="toast";n.textContent=t;document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(()=>n.remove(),2400)}
+const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末に保存できませんでした")}};
+const put=(col,id,val)=>{S[col]=S[col]||{};if(val==null)delete S[col][id];else S[col][id]=val;render();if(db){q=q.then(()=>val==null?db.doc(col+"/"+id).delete():db.doc(col+"/"+id).set(val)).catch(()=>toast("保存できませんでした"));return q}saveLocal();return Promise.resolve()};
+let ready=false;
+async function connect(){
+  const use=window.claude&&window.claude.use;if(!use){ready=true;return}
+  let d=null;try{d=await use("db")}catch(e){}if(!d){ready=true;return}
+  db=d;S={walks:{},meta:{}};$("sync").textContent="同期中…";render();let n=0;
+  for(const col of["walks","meta"])db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;if(!s.metadata.fromCache&&++n===2){$("sync").textContent="保存済み";ready=true}render()},()=>{$("sync").textContent="同期できませんでした"});
+}
+
+/* ---------- 計算 ---------- */
+let me="A";try{me=localStorage.getItem("tokaido-me")||"A"}catch(e){}
+const cfg=()=>({A:"じぶん",B:"あいて",stride:70,...(S.meta.cfg||{})});
+const kmOf=w=>w.km!=null?+w.km:(+w.steps||0)*((+w.stride||cfg().stride)/100)/1000;
+const total=()=>Math.min(GOAL,Object.values(S.walks).reduce((a,w)=>a+kmOf(w),0));
+const idxAt=km=>{let i=0;for(let k=0;k<ST.length;k++)if(km>=ST[k][1]-1e-9)i=k;return i};
+const f1=v=>(Math.round(v*10)/10).toLocaleString();
+
+/* ---------- カードの絵 ---------- */
+function cardArt(i,known=true){
+  const [n,,mb,em]=ST[i],p=prov(i),c=p[3];
+  if(!known)return`<svg viewBox="0 0 120 160" aria-hidden="true"><rect width="120" height="160" rx="10" fill="var(--line)"/><rect x="6" y="6" width="108" height="148" rx="6" fill="none" stroke="var(--card)" stroke-width="2" stroke-dasharray="4 4"/><text x="60" y="72" text-anchor="middle" font-size="30" font-weight="900" fill="var(--card)" font-family="Shippori Mincho">${i}</text><text x="60" y="104" text-anchor="middle" font-size="12" fill="var(--sub)" font-family="Zen Maru Gothic" font-weight="700">${f1(ST[i][1])}km</text></svg>`;
+  const fuji=FUJI(i)?`<path d="M18 92 L48 52 L54 56 L60 50 L66 56 L72 52 L102 92Z" fill="#fff" opacity=".9"/><path d="M48 52 L60 40 L72 52 L66 56 L60 50 L54 56Z" fill="#fff"/><path d="M18 92 L48 52 L60 40 L72 52 L102 92" fill="none" stroke="${c}" stroke-width="1.5"/>`:`<path d="M0 92 Q30 70 60 82 T120 76 V92Z" fill="#fff" opacity=".35"/>`;
+  const sea=i===41||i===30?`<path d="M0 98 q10-5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`:"";
+  return`<svg viewBox="0 0 120 160" aria-hidden="true"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset=".55" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="#f4e7c8"/></linearGradient></defs>
+  <rect width="120" height="160" rx="10" fill="#fbf4e2"/><rect x="5" y="5" width="110" height="98" rx="6" fill="url(#g${i})"/>${fuji}${sea}
+  <circle cx="98" cy="22" r="9" fill="#d23b2a" opacity=".9"/>
+  <text x="60" y="80" text-anchor="middle" font-size="34">${em}</text>
+  <rect x="8" y="9" width="18" height="44" rx="2" fill="#fbf4e2"/><text x="17" y="22" text-anchor="middle" font-size="10" fill="#1c2233" font-family="Shippori Mincho" font-weight="800" writing-mode="vertical-rl">${i===0?"起点":i===54?"終点":"第"+i}</text>
+  <text x="60" y="126" text-anchor="middle" font-size="${n.length>3?17:21}" fill="#1c2233" font-family="Shippori Mincho" font-weight="800">${n}</text>
+  <text x="60" y="144" text-anchor="middle" font-size="${mb.length>9?8:9.5}" fill="#6b5a3a" font-family="Zen Maru Gothic" font-weight="700">${esc(mb)}</text>
+  <text x="112" y="154" text-anchor="end" font-size="7" fill="#9a8a6a" font-family="Zen Maru Gothic">${p[2]}</text></svg>`;
+}
+
+/* ---------- 描画 ---------- */
+let tab="map",scrolled=false;
+function render(){
+  const km=total(),i=idxAt(km),c=cfg();
+  $("here").textContent=ST[i][0];  if(i===0&&km<0.05)$("hereS").textContent="出発まえ";else if(i===54)$("hereS").textContent="ゴール！";else $("hereS").textContent=i===0?"いまいるのは":`いまいるのは ${i}番目の宿場`;
+  $("next").innerHTML=i<54?`次は ${ST[i+1][0]}<b>あと ${f1(ST[i+1][1]-km)}km</b>`:`<b>🎉 完歩</b>`;
+  $("bar").style.width=(km/GOAL*100)+"%";$("kmNow").textContent=f1(km)+"km";
+  const W=Object.values(S.walks),ka=W.filter(w=>w.by!=="B").reduce((a,w)=>a+kmOf(w),0),kb=W.filter(w=>w.by==="B").reduce((a,w)=>a+kmOf(w),0);
+  $("who").innerHTML=`<span>${esc(c.A)} <b>${f1(ka)}km</b></span><span>・</span><span>${esc(c.B)} <b>${f1(kb)}km</b></span><span>・</span><span>カード <b>${i+1}/55</b></span>`;
+  document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.id===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+  if(tab==="map")$("main").innerHTML=mapSvg(km,i);
+  else if(tab==="cards")$("main").innerHTML=`<div class="cards">${ST.map((s,k)=>`<button class="cd${k<=i?"":" no"}" data-a="card" data-id="${k}" aria-label="${k<=i?s[0]:"まだの宿場 "+k}">${cardArt(k,k<=i)}</button>`).join("")}</div>`;
+  else{const L=W.sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at-a.at));
+    $("main").innerHTML=(L.length?L.map(w=>`<div class="log"><div><b>${w.km!=null?f1(w.km)+"km":(+w.steps).toLocaleString()+"歩"}</b> <small>（${f1(kmOf(w))}km）</small><br><small>${esc(w.date||"")}・${esc(w.by==="B"?c.B:c.A)}</small></div><button class="mini" data-a="delw" data-id="${esc(w.id)}">消す</button></div>`).join(""):`<p style="text-align:center;color:var(--sub);padding:20px">まだ記録がありません。<br>今日の歩数を入れて、日本橋を出発しよう。</p>`)+
+    `<button class="mini" data-a="settings" style="width:100%;min-height:46px;margin-top:12px">⚙ 名前と歩幅の設定（いま ${c.stride}cm）</button>`}
+  if(tab==="map"&&!scrolled&&km>0){scrolled=true;requestAnimationFrame(()=>{const w=document.getElementById("walker");if(w){const r=w.getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top-innerHeight/2)})}})}
+}
+function mapSvg(km,cur){
+  const W=340,GAP=62,TOP=30;
+  const P=ST.map((s,k)=>[W/2+Math.sin(k*0.9)*95,TOP+k*GAP]);
+  const H=TOP+(ST.length-1)*GAP+40;
+  /* いまの位置 */
+  let wx=P[cur][0],wy=P[cur][1];
+  if(cur<54){const t=(km-ST[cur][1])/(ST[cur+1][1]-ST[cur][1]);wx=P[cur][0]+(P[cur+1][0]-P[cur][0])*t;wy=P[cur][1]+(P[cur+1][1]-P[cur][1])*t}
+  const pts=P.map(p=>p.join(",")).join(" ");
+  const done=P.slice(0,cur+1).map(p=>p.join(",")).join(" ")+` ${wx},${wy}`;
+  let g=`<polyline points="${pts}" fill="none" stroke="var(--road)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`;
+  /* 七里の渡し */
+  g+=`<line x1="${P[41][0]}" y1="${P[41][1]}" x2="${P[42][0]}" y2="${P[42][1]}" stroke="#7fb3d9" stroke-width="14" stroke-linecap="round"/><text x="${(P[41][0]+P[42][0])/2+16}" y="${(P[41][1]+P[42][1])/2+5}" font-size="16">⛵</text>`;
+  g+=`<polyline points="${done}" fill="none" stroke="var(--kin)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  PROV.forEach(p=>{const y=P[p[0]][1]-GAP/2+4;if(p[0]>0)g+=`<line x1="6" x2="${W-6}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 5"/>`;g+=`<text x="${W-6}" y="${y+16}" text-anchor="end" font-size="11" fill="${p[3]}">${p[2]}</text>`});
+  ST.forEach((s,k)=>{const [x,y]=P[k],ok=k<=cur,left=x>W/2;
+    g+=`<g data-a="card" data-id="${k}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${ok?13:9}" fill="${ok?"#d23b2a":"var(--card)"}" stroke="${ok?"#fff":"var(--line)"}" stroke-width="3"/>${ok?`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" fill="#fff">${k===0?"起":k===54?"終":k}</text>`:""}
+    <text x="${left?x-22:x+22}" y="${y+5}" text-anchor="${left?"end":"start"}" font-size="${ok?15:13}" fill="${ok?"var(--ink)":"var(--sub)"}" font-weight="${ok?900:700}">${s[0]}${k===4?" 🏠":""}</text>
+    <text x="${left?x-22:x+22}" y="${y+20}" text-anchor="${left?"end":"start"}" font-size="10" fill="var(--sub)">${f1(s[1])}km</text></g>`});
+  g+=`<g id="walker"><circle cx="${wx}" cy="${wy}" r="20" fill="var(--ai)" opacity=".15"><animate attributeName="r" values="16;24;16" dur="2s" repeatCount="indefinite"/></circle><text x="${wx}" y="${wy+9}" text-anchor="middle" font-size="26">🚶</text></g>`;
+  return`<div class="map"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="東海道の道のり。いまは${ST[cur][0]}">${g}</svg></div>`;
+}
+
+/* ---------- シート ---------- */
+const SH=$("sheet"),PN=$("panel");
+const close=()=>{SH.hidden=true};
+function walkForm(){
+  const c=cfg(),d0=new Date(),d1=new Date(Date.now()-864e5);const iso=d=>d.toLocaleDateString("sv-SE");
+  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><h2>👣 歩いた分を進む</h2>
+  <form class="f" id="walkf">
+   <div class="seg" id="segBy">${["A","B"].map(k=>`<button type="button" class="${me===k?"on":""}" data-a="by" data-id="${k}">${esc(c[k])}</button>`).join("")}</div>
+   <div class="seg" id="segDay"><button type="button" class="on" data-a="day" data-id="${iso(d0)}">今日</button><button type="button" data-a="day" data-id="${iso(d1)}">昨日</button></div>
+   <label class="big">歩数<input id="steps" inputmode="numeric" pattern="[0-9]*" placeholder="8000" autocomplete="off"></label>
+   <div class="quick">${[1000,3000,5000,10000].map(v=>`<button type="button" data-a="plus" data-id="${v}">+${v>=10000?"1万":v.toLocaleString()}</button>`).join("")}</div>
+   <p class="hint" id="calc">スマホのヘルスケアや歩数計アプリの数字をそのまま入れてください（歩幅 ${c.stride}cm で計算）。</p>
+   <button class="go">進む！</button>
+  </form>`;
+  SH.hidden=false;setTimeout(()=>$("steps").focus(),250);
+}
+function settings(){
+  const c=cfg();
+  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><h2>設定</h2>
+  <form class="f" id="setf"><label>ひとりめの名前<input id="nA" maxlength="10" value="${esc(c.A)}"></label><label>ふたりめの名前<input id="nB" maxlength="10" value="${esc(c.B)}"></label>
+  <label>歩幅（cm）<input id="sd" inputmode="numeric" value="${c.stride}"></label><p class="hint">目安は身長×0.45。170cmなら約75cm。変えると、これから入れる分に使われます。</p><button class="go">保存</button></form>`;
+  SH.hidden=false;
+}
+const AR=$("arrive"),AC=$("arriveCard");let arQ=[];
+function showArrive(){if(!arQ.length||!AR.hidden)return;const k=arQ.shift(),s=ST[k];
+  AC.innerHTML=`${cardArt(k)}<h3 class="mincho">${k===54?"京都 到着！":s[0]+" 宿に到着"}</h3><p>${esc(s[2])}のカードを手に入れた！${NOTE[k]?"<br>"+esc(NOTE[k]):""}</p><button data-a="arOk">${arQ.length?`つぎへ（あと${arQ.length}枚）`:"旅をつづける"}</button>`;AR.hidden=false;AC.querySelector("button").focus()}
+function cardDetail(k){const known=k<=idxAt(total()),s=ST[k];
+  AC.innerHTML=`${cardArt(k,known)}<h3 class="mincho">${known?s[0]:"？？？"}</h3><p>${known?esc(s[2])+(NOTE[k]?"<br>"+esc(NOTE[k]):""):`日本橋から ${f1(s[1])}km。あと ${f1(s[1]-total())}km で手に入ります。`}</p><button data-a="arOk">とじる</button>`;AR.hidden=false}
+
+/* ---------- 操作 ---------- */
+let day=null;
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+  if(a==="tab"){tab=id;scrolled=false;render();if(id!=="map")scrollTo({top:0})}
+  else if(a==="walk"){day=null;walkForm()}
+  else if(a==="close")close();
+  else if(a==="by"){me=id;try{localStorage.setItem("tokaido-me",id)}catch(e){}document.querySelectorAll("#segBy button").forEach(b=>b.classList.toggle("on",b===el))}
+  else if(a==="day"){day=id;document.querySelectorAll("#segDay button").forEach(b=>b.classList.toggle("on",b===el))}
+  else if(a==="plus"){const i=$("steps");i.value=(parseInt(i.value.replace(/[^0-9]/g,""))||0)+(+id);i.dispatchEvent(new Event("input",{bubbles:true}))}
+  else if(a==="settings")settings();
+  else if(a==="delw"){if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="本当に？";return}await put("walks",id,null)}
+  else if(a==="card")cardDetail(+id);
+  else if(a==="arOk"){AR.hidden=true;setTimeout(showArrive,200)}
+});
+document.addEventListener("input",e=>{if(e.target.id!=="steps")return;const v=parseInt(e.target.value.replace(/[^0-9]/g,""))||0;const km=v*cfg().stride/100/1000;const now=total(),i=idxAt(now+km);
+  $("calc").textContent=v?`${f1(km)}km 進みます → ${i>idxAt(now)?`${ST[i][0]}まで行けます！`:`${ST[Math.min(54,idxAt(now)+1)][0]}まで あと${f1(Math.max(0,ST[Math.min(54,idxAt(now)+1)][1]-now-km))}km`}`:`歩幅 ${cfg().stride}cm で計算します。`});
+document.addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(e.target.id==="setf"){const c=cfg();const sd=Math.min(120,Math.max(30,parseInt($("sd").value)||c.stride));close();await put("meta","cfg",{A:$("nA").value.trim()||"じぶん",B:$("nB").value.trim()||"あいて",stride:sd});toast("保存しました");return}
+  if(e.target.id!=="walkf")return;
+  const v=parseInt($("steps").value.replace(/[^0-9]/g,""))||0;if(v<=0){$("steps").focus();return}
+  if(v>100000){toast("10万歩以上は入れられません");return}
+  const before=idxAt(total());const id="w-"+newId();
+  close();tab="map";scrolled=false;
+  await put("walks",id,{id,steps:v,stride:cfg().stride,by:me,date:day||new Date().toLocaleDateString("sv-SE"),at:Date.now()});
+  const after=idxAt(total());
+  toast(`${f1(v*cfg().stride/100000)}km 進んだ！`);
+  for(let k=before+1;k<=after;k++)arQ.push(k);
+  setTimeout(showArrive,600);
+});
+SH.addEventListener("click",e=>{if(e.target===SH)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!AR.hidden){AR.hidden=true;setTimeout(showArrive,200)}else close()}});
+
+const hot=window.claude&&window.claude.hot;
+function start(){render();connect()}
+hot&&hot.ready?hot.ready(start):start();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作ったもの棚</title>
+<meta name="claude:search" content="自作したものを写真つきで木の棚に並べる記録アプリ。レザークラフト、キャンプギア、木工などの作品を、材料、かかった時間、費用、ひとことと一緒に残す。次に作りたいものリストつき。ハンドメイド作品帳、DIYログ、ものづくりポートフォリオ。">
+<meta name="theme-color" content="#5b3a24">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f1e8,#1d1611);--ink:light-dark(#2b1d12,#f3e9dc);--sub:light-dark(#7a6552,#bba893);
+--wall:light-dark(#efe4d3,#2a2019);--wood:#a8693c;--woodD:#7a4724;--woodL:#c98c5a;--card:light-dark(#fffaf3,#2e241c);--line:light-dark(#e3d4bf,#45372b);
+--acc:#d9542b;--leaf:#4f7d4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3{font-weight:900;line-height:1.15;margin:0}
+.top{background:var(--woodD);color:#fff6ea;padding:16px 16px 14px;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 38px),linear-gradient(#7a4724,#653a1d)}
+.in{max-width:760px;margin:0 auto}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar h1{font-size:26px;letter-spacing:.02em}
+.sync{font-size:12px;font-weight:700;opacity:.75}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.stat{background:rgba(255,246,234,.13);border-radius:12px;padding:6px 8px;text-align:center}
+.stat b{font-size:20px;font-weight:900;display:block;line-height:1.2}
+.stat span{font-size:12px;opacity:.9}
+.tabs{display:flex;gap:6px;max-width:760px;margin:14px auto 0;padding:0 16px}
+.tab{flex:1;border:0;border-radius:14px 14px 0 0;background:var(--line);min-height:48px;font-weight:900;color:var(--sub)}
+.tab.on{background:var(--wall);color:var(--ink)}
+.wall{background:var(--wall);max-width:760px;margin:0 auto;padding:14px 12px 24px;min-height:60vh}
+@media(min-width:780px){.wall{border-radius:0 0 20px 20px}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:40px;font-weight:700;white-space:nowrap;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 10px 0;position:relative;margin-bottom:26px}
+.shelf::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-16px;height:16px;border-radius:3px;background:linear-gradient(var(--woodL),var(--wood) 40%,var(--woodD));box-shadow:0 8px 12px -6px rgba(60,30,10,.45)}
+.item{border:0;background:none;padding:0;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.item .ph{width:100%;aspect-ratio:1;border-radius:8px;background:var(--card);overflow:hidden;box-shadow:0 6px 10px -4px rgba(60,30,10,.35);border:4px solid #fff;transform:rotate(var(--r,0deg));transition:transform .2s}
+:root .item .ph{border-color:light-dark(#fff,#3a2e24)}
+.item:hover .ph{transform:rotate(0) translateY(-4px)}
+.item img{width:100%;height:100%;object-fit:cover;display:block}
+.item .noimg{display:grid;place-items:center;height:100%;font-size:38px}
+.item b{font-size:13px;line-height:1.3;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{text-align:center;color:var(--sub);padding:30px 10px}
+.empty .big{font-size:60px;display:block}
+.fab{position:fixed;right:max(16px,calc(50vw - 364px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;border:0;background:var(--acc);color:#fff;border-radius:999px;min-height:58px;padding:0 22px;font-weight:900;font-size:17px;box-shadow:0 8px 20px rgba(120,40,10,.35)}
+.want{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:12px 12px 12px 16px;margin-bottom:8px}
+.want b{display:block;line-height:1.35}
+.want small{color:var(--sub);font-size:13px}
+.want .act{display:flex;gap:6px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 14px;font-weight:900;background:var(--acc);color:#fff}
+.btn.sub{background:var(--line);color:var(--ink)}
+.wadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:14px}
+.wadd input{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(30,15,5,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.x{float:right;border:0;background:var(--line);width:44px;height:44px;border-radius:12px;font-size:20px;font-weight:900}
+.panel h2{font-size:24px;margin:4px 0 12px}
+.f{display:grid;gap:12px}
+.f label{display:grid;gap:4px;font-weight:700;font-size:14px;color:var(--sub)}
+.f input,.f textarea,.f select{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;color:var(--ink)}
+.f textarea{min-height:76px;resize:vertical}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick{border:3px dashed var(--line);background:var(--card);border-radius:16px;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--sub);font-weight:700;overflow:hidden;position:relative;cursor:pointer}
+.pick img{width:100%;max-height:300px;object-fit:cover;display:block}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cats .chip{min-height:40px}
+.save{border:0;background:var(--acc);color:#fff;border-radius:14px;min-height:54px;font-weight:900;font-size:17px}
+.det img{width:100%;border-radius:16px;display:block;max-height:420px;object-fit:cover;background:var(--card)}
+.det .meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.det .meta div{background:var(--card);border-radius:12px;padding:8px 10px}
+.det .meta small{display:block;color:var(--sub);font-size:12px;font-weight:700}
+.det .meta b{font-size:17px}
+.det p{margin:6px 0;white-space:pre-wrap}
+.det .lbl{color:var(--sub);font-weight:700;font-size:13px;margin-top:10px}
+.det .acts{display:flex;gap:8px;margin-top:16px}
+.det .acts .btn{flex:1}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:900;z-index:60;max-width:92vw;width:max-content;animation:pop .3s}
+@keyframes pop{from{transform:translate(-50%,-10px);opacity:0}}
+.drop{animation:drop .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes drop{from{transform:translateY(-60px) rotate(-8deg);opacity:0}}
+footer{color:var(--sub);font-size:13px;text-align:center;padding:24px 16px 100px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <div class="bar"><h1>🪵 作ったもの棚</h1><span class="sync" id="sync"></span></div>
+ <div class="stats" id="stats"></div>
+</div></header>
+<div class="tabs" role="tablist">
+ <button class="tab on" data-a="tab" data-id="made" role="tab" aria-selected="true">作ったもの</button>
+ <button class="tab" data-a="tab" data-id="want" role="tab" aria-selected="false">次に作りたい</button>
+</div>
+<main class="wall" id="wall"></main>
+<footer>写真は自動で小さくしてから保存します。</footer>
+<button class="fab" id="fab" data-a="new">＋ 作ったものを置く</button>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const CATS=[["leather","👜","レザー"],["camp","⛺","キャンプギア"],["wood","🪚","木工"],["cook","🍳","料理・食"],["other","✨","その他"]];
+const catOf=id=>CATS.find(c=>c[0]===id)||CATS[4];
+const KEY="tana-v1";
+let S={works:{},wants:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j}}catch(e){}
+let db=null,assets=null,q=Promise.resolve();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tt;function toast(t){document.querySelectorAll(".toast").forEach(n=>n.remove());const n=document.createElement("div");n.className="toast";n.textContent=t;document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(()=>n.remove(),2400)}
+const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末の保存がいっぱいです")}};
+const put=(col,id,val)=>{if(val==null)delete S[col][id];else S[col][id]=val;render();if(db){q=q.then(()=>val==null?db.doc(col+"/"+id).delete():db.doc(col+"/"+id).set(val)).catch(()=>toast("保存できませんでした"));return q}saveLocal();return Promise.resolve()};
+async function connect(){
+  const use=window.claude&&window.claude.use;if(!use)return;
+  try{assets=await use("assets")}catch(e){}
+  let d=null;try{d=await use("db")}catch(e){}if(!d)return;
+  db=d;S={works:{},wants:{}};$("sync").textContent="同期中…";render();let n=0;
+  for(const col of["works","wants"])db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;if(!s.metadata.fromCache&&++n===2)$("sync").textContent="保存済み";render()},()=>{$("sync").textContent="同期できませんでした"});
+}
+const imgSrc=w=>w.photo?(w.photo.startsWith("data:")?w.photo:"/_blob/"+w.photo):"";
+
+/* 写真を縮めてから保存 */
+function shrink(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,url:c.toDataURL("image/jpeg",.8)}):rej(),"image/jpeg",.85)};im.onerror=rej;im.src=u})}
+
+/* ---------- 描画 ---------- */
+let tab="made",cat="all";
+function render(){
+  const W=Object.values(S.works).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||0)-(a.at||0));
+  const hrs=W.reduce((a,w)=>a+(+w.hours||0),0),yen=W.reduce((a,w)=>a+(+w.cost||0),0);
+  $("stats").innerHTML=`<div class="stat"><b>${W.length}</b><span>作った</span></div><div class="stat"><b>${Math.round(hrs*10)/10}</b><span>時間</span></div><div class="stat"><b>${yen.toLocaleString()}</b><span>円</span></div><div class="stat"><b>${Object.keys(S.wants).length}</b><span>作りたい</span></div>`;
+  document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.id===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+  $("fab").hidden=tab!=="made";
+  if(tab==="made"){
+    const used=CATS.filter(c=>W.some(w=>w.cat===c[0]));
+    const L=cat==="all"?W:W.filter(w=>w.cat===cat);
+    let h=used.length>1?`<div class="chips"><button class="chip${cat==="all"?" on":""}" data-a="cat" data-id="all">ぜんぶ</button>${used.map(c=>`<button class="chip${cat===c[0]?" on":""}" data-a="cat" data-id="${c[0]}">${c[1]} ${c[2]}</button>`).join("")}</div>`:"";
+    if(!L.length)h+=`<div class="shelf"><div></div><div class="empty" style="padding:10px 0"><span class="big">🧰</span></div><div></div></div><p class="empty">まだ棚は空っぽ。<br>最近作ったものを1つ置いてみよう。</p>`;
+    for(let i=0;i<L.length;i+=3)h+=`<div class="shelf">${L.slice(i,i+3).map((w,j)=>`<button class="item${w.id===dropId?" drop":""}" data-a="open" data-id="${esc(w.id)}" style="--r:${[-2,1.5,-1,2,-1.5,1][(i+j)%6]}deg"><div class="ph">${w.photo?`<img src="${esc(imgSrc(w))}" alt="" loading="lazy">`:`<div class="noimg">${catOf(w.cat)[1]}</div>`}</div><b>${esc(w.title)}</b></button>`).join("")}</div>`;
+    $("wall").innerHTML=h;
+  }else{
+    const L=Object.values(S.wants).sort((a,b)=>(b.at||0)-(a.at||0));
+    $("wall").innerHTML=`<form class="wadd" id="wantf"><input id="wn" maxlength="40" placeholder="作りたいもの（例：レザーのコースター）" aria-label="作りたいもの"><button class="btn">追加</button></form>`+
+     (L.length?L.map(w=>`<div class="want"><div><b>${esc(w.title)}</b><small>${new Date(w.at).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"})}に思いついた</small></div><div class="act"><button class="btn" data-a="made" data-id="${esc(w.id)}">作った！</button><button class="btn sub" data-a="delw" data-id="${esc(w.id)}" aria-label="消す">×</button></div></div>`).join(""):`<p class="empty"><span class="big">💭</span>作ってみたいものをメモしておこう。<br>作ったら「作った！」で棚に並べられます。</p>`);
+  }
+  dropId=null;
+}
+let dropId=null;
+
+/* ---------- シート ---------- */
+const SH=$("sheet"),PN=$("panel");
+const close=()=>{SH.hidden=true;pending=null};
+let pending=null; /* {blob,url} */
+function form(w={},fromWant){
+  pending=null;const today=new Date().toISOString().slice(0,10);
+  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><h2>${w.id?"編集する":"棚に置く"}</h2>
+  <form class="f" id="workf" data-id="${esc(w.id||"")}" data-want="${esc(fromWant||"")}">
+   <div class="pick" id="pick">${w.photo?`<img src="${esc(imgSrc(w))}" alt="">`:`<div>📷<br>写真をえらぶ</div>`}<input type="file" accept="image/*" id="ph" aria-label="写真"></div>
+   <label>なにを作った？<input id="ti" maxlength="40" required value="${esc(w.title||"")}" placeholder="例：二つ折り財布"></label>
+   <div><div style="font-weight:700;font-size:14px;color:var(--sub);margin-bottom:4px">ジャンル</div><div class="cats" id="cats">${CATS.map(c=>`<button type="button" class="chip${(w.cat||"leather")===c[0]?" on":""}" data-a="pickcat" data-id="${c[0]}">${c[1]} ${c[2]}</button>`).join("")}</div></div>
+   <div class="row2"><label>完成した日<input type="date" id="dt" value="${esc(w.date||today)}"></label><label>かかった時間<select id="hr">${[0,.5,1,2,3,4,5,6,8,10,15,20,30,50].map(v=>`<option value="${v}"${(+w.hours||0)===v?" selected":""}>${v?v+"時間":"—"}</option>`).join("")}</select></label></div>
+   <div class="row2"><label>材料費（円）<input id="co" inputmode="numeric" pattern="[0-9]*" value="${esc(w.cost||"")}" placeholder="0"></label><label>材料<input id="ma" maxlength="60" value="${esc(w.mat||"")}" placeholder="例：栃木レザー"></label></div>
+   <label>ひとこと<textarea id="no" maxlength="400" placeholder="うまくいったこと、次はこうしたい、など">${esc(w.note||"")}</textarea></label>
+   <button class="save" id="sv">${w.id?"保存する":"棚に置く"}</button>
+  </form>`;
+  SH.hidden=false;PN.scrollTop=0;
+}
+function detail(w){
+  const c=catOf(w.cat);
+  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><div class="det"><h2>${esc(w.title)}</h2>
+   ${w.photo?`<img src="${esc(imgSrc(w))}" alt="${esc(w.title)}">`:""}
+   <div class="meta"><div><small>ジャンル</small><b>${c[1]} ${c[2]}</b></div><div><small>時間</small><b>${w.hours?w.hours+"h":"—"}</b></div><div><small>材料費</small><b>${w.cost?(+w.cost).toLocaleString()+"円":"—"}</b></div></div>
+   ${w.date?`<div class="lbl">完成した日</div><p>${new Date(w.date).toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric"})}</p>`:""}
+   ${w.mat?`<div class="lbl">材料</div><p>${esc(w.mat)}</p>`:""}
+   ${w.note?`<div class="lbl">ひとこと</div><p>${esc(w.note)}</p>`:""}
+   <div class="acts"><button class="btn sub" data-a="edit" data-id="${esc(w.id)}">編集</button><button class="btn sub" data-a="del" data-id="${esc(w.id)}">棚から下ろす</button></div></div>`;
+  SH.hidden=false;PN.scrollTop=0;
+}
+
+/* ---------- 操作 ---------- */
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+  if(a==="tab"){tab=id;render();scrollTo({top:0})}
+  else if(a==="cat"){cat=id;render()}
+  else if(a==="new")form();
+  else if(a==="close")close();
+  else if(a==="open"){const w=S.works[id];if(w)detail(w)}
+  else if(a==="edit"){const w=S.works[id];if(w)form(w)}
+  else if(a==="pickcat"){document.querySelectorAll("#cats .chip").forEach(b=>b.classList.toggle("on",b===el))}
+  else if(a==="del"){if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="本当に下ろす？";return}const w=S.works[id];close();await put("works",id,null);if(w&&w.photo&&assets&&!w.photo.startsWith("data:")){try{await assets.delete(w.photo)}catch(e){}}toast("棚から下ろしました")}
+  else if(a==="made"){const w=S.wants[id];if(w){form({title:w.title},id)}}
+  else if(a==="delw"){await put("wants",id,null)}
+});
+document.addEventListener("change",async e=>{
+  if(e.target.id!=="ph")return;const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{pending=await shrink(f,assets?1600:500);$("pick").querySelector("div,img").outerHTML=`<img src="${pending.url}" alt="">`}catch(err){toast("この写真は読み込めませんでした")}
+});
+document.addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(e.target.id==="wantf"){const n=$("wn").value.trim();if(!n)return;const id="w-"+newId();await put("wants",id,{id,title:n,at:Date.now()});return}
+  if(e.target.id!=="workf")return;
+  const fm=e.target,id=fm.dataset.id||("m-"+newId()),old=S.works[id]||{};
+  const title=$("ti").value.trim();if(!title){$("ti").focus();return}
+  const sv=$("sv");sv.disabled=true;sv.textContent="置いています…";
+  let photo=old.photo||"";
+  if(pending){
+    if(assets){try{const r=await assets.upload(pending.blob);photo=r.id}catch(err){toast("写真を保存できませんでした");sv.disabled=false;sv.textContent="もう一度";return}}
+    else photo=pending.url;
+  }
+  const cat0=(document.querySelector("#cats .chip.on")||{}).dataset;
+  const w={id,title,cat:cat0?cat0.id:"other",date:$("dt").value,hours:+$("hr").value||0,cost:Math.max(0,parseInt(($("co").value||"").replace(/[^0-9]/g,""))||0),mat:$("ma").value.trim(),note:$("no").value.trim(),photo,at:old.at||Date.now()};
+  const want=fm.dataset.want;close();tab="made";cat="all";dropId=old.id?null:id;
+  await put("works",id,w);if(want)await put("wants",want,null);
+  toast(old.id?"保存しました":"棚に置きました");scrollTo({top:0,behavior:"smooth"});
+});
+SH.addEventListener("click",e=>{if(e.target===SH)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!SH.hidden)close()});
+
+const hot=window.claude&&window.claude.hot;
+function start(){render();connect()}
+hot&&hot.ready?hot.ready(start):start();
+}
+</script>
+</body>
+</html>
