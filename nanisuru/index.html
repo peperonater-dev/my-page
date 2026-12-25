@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日なにする？</title>
+<meta name="claude:search" content="二人で使う、やりたいことリストとデート案ガチャのアプリ。時間・場所・予算を選んでガチャを回すと、今日やることが1枚出てくる。やったことには写真とひとことが残る。カップルのバケットリスト、デートアイデア集、カプセルトイのような画面。">
+<meta name="theme-color" content="#ffd23f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf0,#17142a);--ink:light-dark(#1d1a2f,#f4f1ff);--sub:light-dark(#6b6580,#b6afcc);
+--sun:#ffd23f;--coral:#ff5a5f;--navy:#1d1a2f;--card:light-dark(#ffffff,#221e3a);--line:light-dark(#efe6d2,#332d52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+h1,h2,h3{font-weight:900;line-height:1.1;margin:0}
+.top{background:var(--sun);color:var(--navy);padding:14px 16px 0}
+.top .in,.wrap{max-width:720px;margin:0 auto}
+.wrap{padding:0 16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar h1{font-size:30px}
+.sync{font-size:13px;font-weight:700;opacity:.75}
+.machine{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:14px 16px;align-items:center;padding-top:4px}
+.machine .lead{font-weight:900;font-size:22px;line-height:1.35}
+.machine .lead small{display:block;font-size:14px;font-weight:700;opacity:.75;margin-top:6px}
+.filters{grid-column:1/-1}
+.machine svg{width:100%;height:auto;display:block}
+.knob{transform-origin:75px 167px;transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.spin .knob{transform:rotate(360deg)}
+.caps circle{transition:transform .7s}
+.spin .caps{animation:shake .7s}
+@keyframes shake{25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,2px)}}
+.filters{display:grid;gap:8px;padding-bottom:16px}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.frow b{font-size:13px;width:2.6em;flex:none}
+.chip{border:2px solid var(--navy);background:transparent;color:var(--navy);border-radius:99px;padding:0 12px;min-height:38px;font-weight:700;font-size:14px}
+.chip[aria-pressed=true]{background:var(--navy);color:var(--sun)}
+.go{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:18px;background:var(--coral);color:#fff;font-weight:900;font-size:21px;min-height:58px;box-shadow:0 5px 0 #c43a3f;margin-top:4px}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #c43a3f}
+.result{margin:-4px auto 0;max-width:720px;padding:0 16px}
+.ticket{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(29,26,47,.15);border:3px solid var(--navy);animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+.ticket h2{font-size:26px;margin:8px 0 6px}
+.ticket p{margin:0;color:var(--sub)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px;background:var(--line);color:var(--ink)}
+.tag.c{color:#fff}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.acts button,.btn{border:2px solid var(--line);background:var(--bg);border-radius:14px;min-height:46px;font-weight:900;font-size:15px}
+.acts .main{background:var(--navy);color:var(--sun);border-color:var(--navy)}
+.tabs{display:flex;gap:6px;margin:26px 0 12px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tabs button{flex:1;border:0;border-radius:12px;background:var(--line);min-height:44px;font-weight:900;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--navy);color:var(--sun)}
+.tabs small{font-weight:700;opacity:.7;margin-left:3px}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:12px 12px 12px 14px;border:1px solid var(--line)}
+.item b{display:block;font-size:16px;line-height:1.35}
+.item .tags{margin-top:5px}
+.row{display:flex;gap:6px}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:var(--line);font-weight:900;font-size:18px;display:grid;place-items:center}
+.ib[aria-pressed=true]{background:var(--sun);color:var(--navy)}
+.ib.done{background:var(--coral);color:#fff;font-size:14px;width:auto;padding:0 12px}
+.empty{color:var(--sub);text-align:center;padding:24px 8px}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mem{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.mem img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.mem .noimg{aspect-ratio:1;display:grid;place-items:center;background:var(--sun);color:var(--navy);font-weight:900;font-size:40px}
+.mem div{padding:10px 12px 12px;font-size:14px}
+.mem b{display:block;font-size:15px;line-height:1.35}
+.mem small{color:var(--sub)}
+.add{display:flex;gap:8px;margin:14px 0 6px}
+.add input{flex:1;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;font-size:16px}
+.add button{border:0;background:var(--navy);color:var(--sun);border-radius:14px;padding:0 16px;font-weight:900;min-height:48px}
+.count{display:flex;gap:10px;margin:4px 0 0}
+.count div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.count b{display:block;font-size:26px;line-height:1.1}
+.count span{font-size:13px;color:var(--sub)}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(15,12,30,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.panel h2{font-size:24px;margin-bottom:6px}
+label.f{display:block;font-weight:900;font-size:15px;margin:16px 0 6px}
+.panel input[type=text],.panel input[type=date]{width:100%;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;font-size:16px}
+.prev{width:100%;max-height:260px;object-fit:cover;border-radius:14px;display:block;margin-top:8px}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:16px;background:var(--coral);color:#fff;font-weight:900;font-size:18px;min-height:54px;margin-top:18px;box-shadow:0 4px 0 #c43a3f}
+.cta.sec{background:var(--line);color:var(--ink);box-shadow:none;font-size:15px;min-height:46px;margin-top:10px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--navy);color:var(--sun);padding:11px 18px;border-radius:14px;font-weight:900;z-index:60;max-width:92vw;width:max-content;animation:pop .3s}
+footer{color:var(--sub);font-size:13px;text-align:center;padding:30px 16px 40px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <div class="bar"><h1>今日なにする？</h1><span class="sync" id="sync"></span></div>
+ <div class="machine" id="machine">
+  <svg viewBox="0 0 150 200" aria-hidden="true">
+   <rect x="22" y="128" width="106" height="66" rx="10" fill="#ff5a5f"/>
+   <rect x="22" y="128" width="106" height="10" fill="#c43a3f"/>
+   <circle cx="75" cy="72" r="58" fill="#ffffff" opacity=".85"/>
+   <g class="caps">
+    <circle cx="52" cy="88" r="14" fill="#2ec4b6"/><circle cx="80" cy="96" r="14" fill="#ff5a5f"/><circle cx="104" cy="84" r="13" fill="#5b6cff"/>
+    <circle cx="64" cy="62" r="13" fill="#ffd23f" stroke="#1d1a2f" stroke-width="1.5"/><circle cx="92" cy="58" r="13" fill="#ff9f1c"/><circle cx="74" cy="36" r="12" fill="#c77dff"/>
+    <circle cx="44" cy="58" r="11" fill="#ff9f1c"/><circle cx="108" cy="110" r="10" fill="#2ec4b6"/><circle cx="46" cy="112" r="10" fill="#c77dff"/>
+   </g>
+   <circle cx="75" cy="72" r="58" fill="none" stroke="#1d1a2f" stroke-width="5"/>
+   <path d="M40 40a42 42 0 0 1 30-18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+   <rect x="22" y="128" width="106" height="66" rx="10" fill="none" stroke="#1d1a2f" stroke-width="5"/>
+   <g class="knob"><circle cx="75" cy="167" r="17" fill="#ffd23f" stroke="#1d1a2f" stroke-width="5"/><rect x="71" y="152" width="8" height="30" rx="4" fill="#1d1a2f"/></g>
+   <rect x="102" y="158" width="18" height="20" rx="4" fill="#1d1a2f"/>
+  </svg>
+  <div class="lead">迷ったら、<br>回すだけ。<small>ふたりのやりたいことから、今日の1枚を引きます。</small></div>
+  <div class="filters" id="filters"></div>
+ </div>
+</div></header>
+<div class="result" id="result"></div>
+<main class="wrap">
+ <div class="tabs" role="tablist" id="tabs"></div>
+ <div id="list"></div>
+</main>
+<footer>ふたりのやりたいことリスト</footer>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
+<input type="file" id="pick" accept="image/*" hidden>
+
+<script>
+{
+/* [やること, ジャンル, 時間 1:2時間 2:半日 3:1日 4:泊まり, 場所 h:家 n:近所 f:遠出, 予算 1:〜千円 2:〜5千円 3:それ以上, 季節の月] */
+const P=[
+["スパイスから本気のカレーを作る","ごはん",2,"h",1],["ホットプレートで餃子パーティー","ごはん",1,"h",1],["一から生地をこねてパンを焼く","つくる",2,"h",1],["家で映画3本立て（交互に選ぶ）","おうち",2,"h",1],
+["ベランダでキャンプ飯","おうち",1,"h",1],["レザーで名前入りキーホルダーを作り合う","つくる",2,"h",2],["次のキャンプ用にウッドテーブルを作る","つくる",3,"h",2],["プリンをバケツサイズで作る","ごはん",2,"h",1],
+["お互いの好きな曲を10曲ずつ紹介し合う","おうち",1,"h",1],["ボードゲームを1つ買って遊び倒す","おうち",2,"h",2],["家具の配置を変えて部屋を模様替え","おうち",2,"h",1],["何もしない日。昼寝と出前","おうち",3,"h",2],
+["相手の似顔絵を描いて見せ合う","つくる",1,"h",1],["写真を見返して、去年のベスト10を決める","おうち",1,"h",1],["朝ごはんをホテル風にがんばる","ごはん",1,"h",1],["手巻き寿司で具材の新作を考える","ごはん",1,"h",2],
+["星川から天王町まで高架下さんぽ","近所",1,"n",1],["入ったことのないお店に1軒だけ入る","近所",1,"n",1],["コンビニスイーツを3つずつ買ってレビュー","近所",1,"n",1],["パン屋をはしごして朝ごはん","近所",1,"n",1],
+["保土ケ谷公園で芝生ピクニック","近所",2,"n",1,[3,4,5,9,10,11]],["夕焼けが見える高台まで歩く","近所",1,"n",1],["ひと駅分、知らない道で歩いて帰る","近所",1,"n",1],["銭湯に行って帰りに牛乳","近所",1,"n",1],
+["ホームセンターで次に作るものを決める","近所",1,"n",1],["本屋でお互いに1冊ずつ選んでプレゼント","近所",1,"n",2],["100均の材料だけで何か作る","つくる",2,"n",1],["夜の散歩で星を数える","近所",1,"n",1],
+["居酒屋で知らないメニューだけ頼む","ごはん",1,"n",2],["イオンで知らない店を3軒開拓","近所",2,"n",1],["バッティングセンターで勝負","あそぶ",1,"n",1],["カラオケで相手の十八番を歌う","あそぶ",1,"n",2],
+["中華街で一人一品ずつ食べ歩き","ごはん",2,"f",2],["夜の大さん橋で港を眺める","ドライブ",1,"f",1],["川崎の工場夜景ドライブ","ドライブ",1,"f",1],["海ほたるで夕日を見る","ドライブ",2,"f",2],
+["城ヶ島で夜明けを見る","ドライブ",2,"f",1],["三崎港でまぐろの朝ごはん","ごはん",2,"f",2],["荒崎の磯で生き物探し","アウトドア",2,"f",1,[4,5,6,7,8,9]],["森戸海岸で夕日と富士山","ドライブ",2,"f",1],
+["朝の鎌倉で路地さんぽとモーニング","おでかけ",2,"f",2],["江の島の裏側の岩屋まで歩く","おでかけ",2,"f",2],["フェリーで東京湾を渡ってみる","ドライブ",3,"f",3],["鋸山の地獄のぞき","アウトドア",3,"f",2],
+["大山に登って海を見下ろす","アウトドア",3,"f",1],["塔ノ岳の山頂でラーメンを作る","アウトドア",3,"f",1,[4,5,6,9,10,11]],["宮ヶ瀬湖でクリスマスツリーを見る","ドライブ",2,"f",1,[11,12]],["相模湖で手漕ぎボート","アウトドア",2,"f",2],
+["箱根旧街道の石畳を歩いて茶屋で甘酒","おでかけ",3,"f",2],["芦ノ湖から富士山を見るドライブ","ドライブ",3,"f",2,[11,12,1,2]],["箱根の日帰り温泉でとろける","おでかけ",2,"f",2],["小田原でみかん狩り","おでかけ",2,"f",2,[10,11,12]],
+["真鶴の港でランチと岬さんぽ","おでかけ",3,"f",2],["河口湖を自転車で一周","アウトドア",3,"f",2,[4,5,10,11]],["行き先を決めずに1時間ドライブ","ドライブ",2,"f",1],["道の駅を3つはしごする","ドライブ",3,"f",2],
+["道志のキャンプ場でデイキャンプ","キャンプ",3,"f",2],["道志で1泊キャンプ、焚き火で夕飯","キャンプ",4,"f",3,[4,5,6,9,10,11]],["朝霧高原で冬キャンプと星空","キャンプ",4,"f",3,[11,12,1,2,3]],["キャンプで燻製に挑戦","キャンプ",3,"f",2],
+["キャンプで朝までコーヒーを淹れ合う","キャンプ",4,"f",3],["星がきれいな場所で寝転がる","アウトドア",2,"f",1],["かぐらで春まで滑る","スノボ",4,"f",3,[12,1,2,3,4]],["大雪の翌朝、新雪を滑りに行く","スノボ",3,"f",3,[12,1,2,3]],
+["滑ったあと雪国の温泉に入る","スノボ",4,"f",3,[12,1,2,3]],["シーズン前にボードのワックスを塗る","スノボ",1,"h",1,[10,11,12]],["ナイターで夜のゲレンデを滑る","スノボ",3,"f",3,[12,1,2,3]],["新しいトリックを1つ決めて練習する","スノボ",3,"f",3,[12,1,2,3]],
+["舞岡公園でホタルを探す","季節",1,"f",1,[6]],["北鎌倉であじさいを見る","季節",2,"f",2,[6]],["海の公園で潮干狩り","季節",2,"f",1,[4,5,6]],["花火大会に浴衣で行く","季節",2,"f",2,[7,8]],
+["紅葉の山をドライブ","季節",3,"f",2,[11]],["初日の出を見に行く","季節",2,"f",1,[1]],["桜の下でお弁当","季節",2,"n",1,[3,4]],["イルミネーションを見に行く","季節",1,"f",1,[11,12,1,2]],
+["新しい趣味の体験教室に行く","あそぶ",2,"f",3],["プラネタリウムでぼーっとする","あそぶ",1,"f",2],["水族館でお気に入りの魚を決める","あそぶ",2,"f",3],["温泉旅館に1泊する","おでかけ",4,"f",3]
+];
+const CC={"ごはん":"#ff9f1c","つくる":"#8a5a2b","おうち":"#5b6cff","近所":"#2ec4b6","あそぶ":"#c77dff","ドライブ":"#1d1a2f","おでかけ":"#ff5a5f","アウトドア":"#3a8d5c","キャンプ":"#d1495b","スノボ":"#3f88c5","季節":"#e07a5f","ふたりの案":"#ff5a5f"};
+const TL=["","2時間","半日","1日","泊まり"],PL={h:"家",n:"近所",f:"遠出"},CL=["","〜1,000円","〜5,000円","それ以上"];
+const SEED=P.map((r,i)=>({id:"p"+i,t:r[0],c:r[1],tm:r[2],pl:r[3],co:r[4],m:r[5]||null}));
+const MONTH=new Date().getMonth()+1;
+
+/* ---------- 保存（共有データベース、無ければこの端末） ---------- */
+const KEY="nanisuru-v1";
+let S={st:{},custom:{},done:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j}}catch(e){}
+let db=null,assets=null,q=Promise.resolve();
+const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末に保存できませんでした")}};
+const put=(col,id,val)=>{if(val==null)delete S[col][id];else S[col][id]=val;render();if(db){q=q.then(()=>val==null?db.doc(col+"/"+id).delete():db.doc(col+"/"+id).set(val)).catch(()=>toast("保存できませんでした"));return q}saveLocal();return Promise.resolve()};
+const setSync=t=>{document.getElementById("sync").textContent=t};
+async function connect(){
+  const use=window.claude&&window.claude.use;if(!use)return;
+  let d=null;try{d=await use("db")}catch(e){}if(!d)return;
+  db=d;try{assets=await use("assets")}catch(e){assets=null}
+  S={st:{},custom:{},done:{}};setSync("同期中…");render();
+  let n=0;const ok=s=>{if(!s.metadata.fromCache&&++n>=3)setSync("ふたりで共有中")};
+  for(const col of["st","custom","done"])db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;ok(s);render()},()=>setSync("同期できませんでした"));
+}
+
+/* ---------- 状態 ---------- */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const all=()=>SEED.concat(Object.values(S.custom).filter(x=>x&&x.t)).filter(x=>!(S.st[x.id]&&S.st[x.id].hide));
+const st=id=>S.st[id]||{};
+const doneOf=id=>Object.values(S.done).filter(d=>d.idea===id);
+const inSeason=x=>!x.m||x.m.includes(MONTH);
+let F={tm:0,pl:"",co:0},view="want",pickT=null,lastPick=[],tmpPhoto=null,doneFor=null;
+
+/* ---------- ガチャ ---------- */
+function filters(){
+  const g=(k,list)=>list.map(([v,l])=>`<button class="chip" data-a="f" data-k="${k}" data-v="${v}" aria-pressed="${F[k]===v}">${l}</button>`).join("");
+  document.getElementById("filters").innerHTML=
+   `<div class="frow"><b>時間</b>${g("tm",[[0,"なんでも"],[1,"2時間"],[2,"半日"],[3,"1日"],[4,"泊まり"]])}</div>
+    <div class="frow"><b>場所</b>${g("pl",[["","なんでも"],["h","家"],["n","近所"],["f","遠出"]])}</div>
+    <div class="frow"><b>予算</b>${g("co",[[0,"なんでも"],[1,"〜千円"],[2,"〜5千円"]])}</div>
+    <button class="go" data-a="spin">ガチャを回す</button>`;
+}
+function pool(){return all().filter(x=>!st(x.id).plan&&inSeason(x)&&(!F.tm||x.tm<=F.tm&&(F.tm<4||x.tm>=3))&&(!F.pl||!x.pl||x.pl===F.pl)&&(!F.co||x.co<=F.co))}
+function spin(){
+  let L=pool().filter(x=>!lastPick.includes(x.id));
+  if(!L.length)L=pool();
+  if(!L.length){document.getElementById("result").innerHTML=`<div class="ticket"><h2>条件に合うものがありません</h2><p>条件をゆるめるか、下のリストにやりたいことを足してみてください。</p></div>`;return}
+  const w=L.map(x=>(st(x.id).fav?3:1)*(doneOf(x.id).length?.5:1)*(x.m?1.6:1));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0),pick=L[L.length-1];
+  for(let i=0;i<L.length;i++){r-=w[i];if(r<=0){pick=L[i];break}}
+  lastPick=[pick.id,...lastPick].slice(0,5);
+  const m=document.getElementById("machine");m.classList.remove("spin");void m.offsetWidth;m.classList.add("spin");
+  setTimeout(()=>{pickT=pick.id;renderResult();document.getElementById("result").scrollIntoView({behavior:"smooth",block:"nearest"})},650);
+}
+const tags=x=>`<div class="tags"><span class="tag c" style="background:${CC[x.c]||"#6b6580"}">${esc(x.c)}</span>${[TL[x.tm],PL[x.pl],CL[x.co]].filter(Boolean).map(v=>`<span class="tag">${v}</span>`).join("")}${x.m?`<span class="tag">今が旬</span>`:""}</div>`;
+function renderResult(){
+  const el=document.getElementById("result");const x=all().find(y=>y.id===pickT);
+  if(!x){el.innerHTML="";return}
+  const n=doneOf(x.id).length;
+  el.innerHTML=`<div class="ticket">${tags(x)}<h2>${esc(x.t)}</h2><p>${n?`これまでに${n}回やりました`:"まだやったことがありません"}</p>
+   <div class="acts"><button class="main" data-a="plan" data-id="${x.id}">${st(x.id).plan?"予定に入ってる":"これにする"}</button><button data-a="spin">もう1回</button><button data-a="fav" data-id="${x.id}">${st(x.id).fav?"★ 推し中":"☆ 推し"}</button></div></div>`;
+}
+
+/* ---------- リスト ---------- */
+function renderList(){
+  const A=all(),plan=A.filter(x=>st(x.id).plan),want=A.filter(x=>!st(x.id).plan),D=Object.values(S.done).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  document.getElementById("tabs").innerHTML=[["plan","予定",plan.length],["want","やりたい",want.length],["done","やった",D.length]].map(([k,l,n])=>`<button role="tab" data-a="tab" data-v="${k}" aria-selected="${view===k}">${l}<small>${n}</small></button>`).join("");
+  const row=x=>{const s=st(x.id),n=doneOf(x.id).length;return`<div class="item"><div><b>${esc(x.t)}</b>${tags(x)}</div><div class="row">
+   <button class="ib" data-a="fav" data-id="${x.id}" aria-pressed="${!!s.fav}" aria-label="推し">${s.fav?"★":"☆"}</button>
+   ${view==="plan"?`<button class="ib done" data-a="did" data-id="${x.id}">やった！</button>`:`<button class="ib" data-a="plan" data-id="${x.id}" aria-label="予定に入れる">＋</button>`}</div></div>`};
+  let h="";
+  if(view==="plan")h=plan.length?`<div class="list">${plan.map(row).join("")}</div>`:`<p class="empty">まだ予定はありません。ガチャを回すか、「やりたい」から＋で入れてください。</p>`;
+  else if(view==="want"){
+    const fav=want.filter(x=>st(x.id).fav),rest=want.filter(x=>!st(x.id).fav).sort((a,b)=>(inSeason(b)&&b.m?1:0)-(inSeason(a)&&a.m?1:0));
+    h=`<form class="add" id="addf"><input id="addt" maxlength="40" placeholder="やりたいことを追加（例：熱気球に乗る）" aria-label="やりたいことを追加"><button>追加</button></form>
+     <div class="list">${fav.concat(rest).map(row).join("")}</div>`;
+  } else {
+    const cats=new Set(D.map(d=>{const x=all().find(y=>y.id===d.idea)||SEED.find(y=>y.id===d.idea);return x&&x.c}).filter(Boolean));
+    h=`<div class="count"><div><b>${D.length}</b><span>やったこと</span></div><div><b>${new Set(D.map(d=>d.idea)).size}</b><span>種類</span></div><div><b>${cats.size}</b><span>ジャンル</span></div></div>
+     ${D.length?`<div class="gal" style="margin-top:12px">${D.map(d=>{const src=d.photo&&d.photo.id?"/_blob/"+encodeURIComponent(d.photo.id):d.photo&&typeof d.photo.u==="string"&&d.photo.u.startsWith("data:image/")?d.photo.u:"";return`<div class="mem">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<div class="noimg">✓</div>`}<div><b>${esc(d.t)}</b><small>${esc(d.date||"")}</small>${d.note?`<br>${esc(d.note)}`:""}</div></div>`}).join("")}</div>`:`<p class="empty">「予定」の「やった！」を押すと、写真と一緒にここに並びます。</p>`}`;
+  }
+  document.getElementById("list").innerHTML=h;
+}
+function render(){filters();renderResult();renderList()}
+
+/* ---------- やった！ ---------- */
+const SH=document.getElementById("sheet"),PN=document.getElementById("panel");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function openDid(id){const x=all().find(y=>y.id===id);if(!x)return;doneFor=x;tmpPhoto=null;
+  PN.innerHTML=`<h2>おつかれさま！</h2><p style="margin:0;color:var(--sub)">${esc(x.t)}</p>
+  <label class="f">写真（1枚）</label><button class="cta sec" data-a="photo" style="margin-top:0">写真を選ぶ</button><div id="pv"></div>
+  <label class="f" for="dn">ひとこと（なくてもOK）</label><input type="text" id="dn" maxlength="80" placeholder="例：思ったより寒かったけど最高">
+  <label class="f" for="dd">日付</label><input type="date" id="dd" value="${today()}">
+  <button class="cta" data-a="save">記録する</button><button class="cta sec" data-a="close">やめる</button>`;SH.hidden=false}
+async function shrink(file,max,type){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=url});const r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return type==="url"?c.toDataURL("image/jpeg",.72):await new Promise(ok=>c.toBlob(ok,"image/jpeg",.82))}finally{URL.revokeObjectURL(url)}}
+document.getElementById("pick").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{toast("写真を準備中…");if(db){if(!assets)throw new Error("この表示では写真を保存できません");const r=await assets.upload(await shrink(f,1400,"blob"));tmpPhoto={id:r.id}}else tmpPhoto={u:await shrink(f,480,"url")};
+   const src=tmpPhoto.id?"/_blob/"+encodeURIComponent(tmpPhoto.id):tmpPhoto.u;const pv=document.getElementById("pv");if(pv)pv.innerHTML=`<img class="prev" src="${esc(src)}" alt="">`}
+  catch(err){toast(err&&err.message?String(err.message):"写真を読み込めませんでした")}});
+
+/* ---------- 操作 ---------- */
+let tt;function toast(t){document.querySelectorAll(".toast").forEach(n=>n.remove());const n=document.createElement("div");n.className="toast";n.textContent=t;document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(()=>n.remove(),3000)}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+  if(a==="f"){const k=el.dataset.k;F[k]=k==="pl"?el.dataset.v:Number(el.dataset.v);filters()}
+  else if(a==="spin")spin();
+  else if(a==="tab"){view=el.dataset.v;renderList()}
+  else if(a==="fav"){const s=st(id);await put("st",id,{...s,fav:!s.fav})}
+  else if(a==="plan"){const s=st(id);if(s.plan){view="plan";renderList();return}await put("st",id,{...s,plan:true});toast("予定に入れました");}
+  else if(a==="did")openDid(id);
+  else if(a==="photo")document.getElementById("pick").click();
+  else if(a==="close"){SH.hidden=true}
+  else if(a==="save"){const x=doneFor;if(!x)return;const did="d-"+newId();let date=document.getElementById("dd").value||today();
+    SH.hidden=true;await put("done",did,{id:did,idea:x.id,t:x.t,date,note:document.getElementById("dn").value.trim(),photo:tmpPhoto});
+    const s=st(x.id);await put("st",x.id,{...s,plan:false});view="done";renderList();toast("「"+x.t+"」やった！");doneFor=null}
+});
+document.addEventListener("submit",async e=>{if(e.target.id!=="addf")return;e.preventDefault();const t=document.getElementById("addt").value.trim();if(!t)return;
+  const id="c-"+newId();await put("custom",id,{id,t,c:"ふたりの案",tm:0,pl:"",co:0});toast("リストに追加しました")});
+SH.addEventListener("click",e=>{if(e.target===SH)SH.hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")SH.hidden=true});
+
+const hot=window.claude&&window.claude.hot;
+function start(d){if(d&&d.view)view=d.view;if(d&&d.F)F=d.F;render();connect()}
+if(hot)hot.snapshot(()=>({view,F}));
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});
+}
+</script>
+</body>
+</html>
