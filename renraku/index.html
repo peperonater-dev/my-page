@@ -6,6 +6,13 @@
 <title>大事な人に連絡しよう</title>
 <meta name="claude:search" content="家族や友だちと疎遠にならないための連絡リマインダー。人ごとに連絡したい間隔を決めておくと、そろそろ連絡する人と近づいた誕生日を教えてくれる。話したいことのメモつき。キープインタッチ、友人関係、パーソナルCRM。">
 <meta name="theme-color" content="#ff7a59">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="連絡しよう">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -195,5 +202,6 @@ function start(){render();connect()}
 hot&&hot.ready?hot.ready(start):start();
 }
 </script>
+<script>/* ホーム画面アプリとして開いたときだけ、オフライン用の仕組みを入れる */if("serviceWorker"in navigator&&!window.claude&&window.top===window&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})}</script>
 </body>
 </html>

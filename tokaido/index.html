@@ -6,6 +6,13 @@
 <title>歩いて旅する東海道すごろく</title>
 <meta name="claude:search" content="毎日の歩数を入れると、日本橋から京都三条大橋まで東海道五十三次を進むすごろく。宿場町に着くたびに名物カードが手に入り、全55枚を集める。ウォーキング、歩数計、散歩のモチベーション、バーチャル旅行、スタンプラリー。">
 <meta name="theme-color" content="#1f3a68">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="東海道すごろく">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -270,5 +277,6 @@ function start(){render();connect()}
 hot&&hot.ready?hot.ready(start):start();
 }
 </script>
+<script>/* ホーム画面アプリとして開いたときだけ、オフライン用の仕組みを入れる */if("serviceWorker"in navigator&&!window.claude&&window.top===window&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})}</script>
 </body>
 </html>

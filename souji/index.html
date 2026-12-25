@@ -6,6 +6,13 @@
 <title>部屋の汚れメーター</title>
 <meta name="claude:search" content="部屋の間取り図で、場所ごとの汚れ具合が色とメーターで見える掃除アプリ。掃除をすると満タンに戻り、時間とともに少しずつ減っていく。今日やるべき掃除を3つ提案してくれる。掃除ルーティン、家事トラッカー、ハウスキーピングの管理表のような画面。">
 <meta name="theme-color" content="#2457ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="汚れメーター">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -364,5 +371,6 @@ function start(){render();connect()}
 hot&&hot.ready?hot.ready(start):start();
 }
 </script>
+<script>/* ホーム画面アプリとして開いたときだけ、オフライン用の仕組みを入れる */if("serviceWorker"in navigator&&!window.claude&&window.top===window&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})}</script>
 </body>
 </html>

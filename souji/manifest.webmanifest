@@ -1,0 +1,31 @@
+{
+ "name": "部屋の汚れメーター",
+ "short_name": "汚れメーター",
+ "description": "ホコリが増える間取り図で、次の掃除がひと目でわかる",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "lang": "ja",
+ "background_color": "#ffffff",
+ "theme_color": "#2457ff",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

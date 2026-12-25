@@ -1,0 +1,31 @@
+{
+ "name": "大事な人に連絡しよう",
+ "short_name": "連絡しよう",
+ "description": "そろそろ連絡したい人と、近づいた誕生日がわかる",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "lang": "ja",
+ "background_color": "#fff8f3",
+ "theme_color": "#ff7a59",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
