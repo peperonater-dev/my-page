@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大事な人に連絡しよう</title>
+<meta name="claude:search" content="家族や友だちと疎遠にならないための連絡リマインダー。人ごとに連絡したい間隔を決めておくと、そろそろ連絡する人と近づいた誕生日を教えてくれる。話したいことのメモつき。キープインタッチ、友人関係、パーソナルCRM。">
+<meta name="theme-color" content="#ff7a59">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="連絡しよう">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8f3,#1a1412);--ink:light-dark(#2a1d18,#f6ece6);--sub:light-dark(#8a7068,#b9a59c);--card:light-dark(#ffffff,#26201d);--line:light-dark(#f1e2d8,#3a302b);
+--c:#ff7a59;--due:#ff7a59;--soon:#f2b53a;--ok:#56b38a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:900}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 110px}
+.head{display:flex;justify-content:space-between;align-items:center;padding:16px 0 6px}
+.head h1{font-size:24px}
+.sync{font-size:12px;color:var(--sub);font-weight:700}
+.lead{margin:2px 0 0;color:var(--sub);font-weight:700}
+.bday{margin-top:14px;background:linear-gradient(135deg,#ffd6e0,#ffe9c7);color:#5a2d1e;border-radius:20px;padding:12px 16px;display:grid;gap:4px}
+.bday b{font-size:17px}
+h2{font-size:19px;margin:24px 0 10px;display:flex;align-items:center;gap:8px}
+h2 .n{background:var(--due);color:#fff;border-radius:999px;font-size:13px;padding:1px 10px}
+.list{display:grid;gap:8px}
+.p{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:12px 12px 12px 12px;box-shadow:0 2px 0 var(--line)}
+.av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--line);position:relative;border:0;padding:0}
+.av svg{position:absolute;inset:-4px;width:58px;height:58px}
+.p .nm{border:0;background:none;padding:0;text-align:left}
+.p b{font-size:17px;display:block;line-height:1.3}
+.p small{color:var(--sub);font-size:13px;display:block;line-height:1.45}
+.p .topic{color:var(--ink);font-size:13px;background:var(--line);border-radius:8px;padding:2px 8px;display:inline-block;margin-top:4px}
+.done{border:0;border-radius:14px;background:var(--c);color:#fff;font-weight:900;min-height:48px;padding:0 14px;font-size:15px}
+.p.ok .done{background:var(--line);color:var(--sub)}
+.empty{text-align:center;color:var(--sub);padding:30px 10px}
+.empty .big{font-size:60px;display:block}
+.fab{position:fixed;right:max(16px,calc(50vw - 304px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;border:0;background:var(--ink);color:var(--bg);border-radius:999px;min-height:58px;padding:0 22px;font-weight:900;font-size:16px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(40,20,10,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.x{float:right;border:0;background:var(--line);width:44px;height:44px;border-radius:12px;font-size:20px;font-weight:900}
+.panel h3{font-size:24px;margin:4px 0 14px}
+.f{display:grid;gap:12px}
+.f label,.lbl{display:grid;gap:4px;font-weight:700;font-size:14px;color:var(--sub)}
+.f input,.f select,.f textarea{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;color:var(--ink)}
+.f textarea{min-height:64px;resize:vertical}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.emos{display:flex;gap:6px;flex-wrap:wrap}
+.emos button,.hows button,.chips button{border:2px solid var(--line);background:var(--card);border-radius:12px;min-width:46px;min-height:46px;font-size:22px}
+.emos button.on,.chips button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--card))}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font-size:14px;font-weight:700;padding:0 12px}
+.hows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hows button{min-height:72px;display:grid;place-items:center;font-size:28px;line-height:1.1;border-radius:16px}
+.hows button span{font-size:13px;font-weight:900;color:var(--ink)}
+.save{border:0;background:var(--c);color:#fff;border-radius:14px;min-height:54px;font-weight:900;font-size:17px}
+.sub{background:var(--line);color:var(--ink)}
+.hist{display:grid;gap:4px;margin-top:6px}
+.hist div{display:flex;justify-content:space-between;background:var(--card);border-radius:10px;padding:6px 12px;font-size:14px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:900;z-index:90;max-width:92vw;width:max-content}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>💌 連絡しよう</h1><span class="sync" id="sync"></span></div>
+ <p class="lead" id="lead"></p>
+ <div id="bday"></div>
+ <div id="lists"></div>
+</div>
+<button class="fab" data-a="new">＋ 人を追加</button>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const EMO=["👵","👴","👩","👨","🧑","👧","👦","🧓","👫","🐶","🎸","⚽","🏂","💼","🍻","🎮"];
+const EVERY=[[7,"毎週"],[14,"2週間ごと"],[30,"月1回"],[60,"2か月ごと"],[90,"3か月ごと"],[180,"半年ごと"],[365,"年1回"]];
+const HOW=[["line","💬","LINE"],["call","📞","電話"],["meet","☕","会った"],["other","✉️","その他"]];
+const GROUP=[["family","家族"],["friend","友だち"],["work","仕事"],["other","その他"]];
+const DAY=864e5;
+const KEY="renraku-v1";
+let S={people:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j}}catch(e){}
+let db=null,q=Promise.resolve();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tt;function toast(t){document.querySelectorAll(".toast").forEach(n=>n.remove());const n=document.createElement("div");n.className="toast";n.textContent=t;document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(()=>n.remove(),2400)}
+const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末に保存できませんでした")}};
+const put=(col,id,val)=>{if(val==null)delete S[col][id];else S[col][id]=val;render();if(db){q=q.then(()=>val==null?db.doc(col+"/"+id).delete():db.doc(col+"/"+id).set(val)).catch(()=>toast("保存できませんでした"));return q}saveLocal();return Promise.resolve()};
+async function connect(){
+  const use=window.claude&&window.claude.use;if(!use)return;
+  let d=null;try{d=await use("db")}catch(e){}if(!d)return;
+  db=d;S={people:{}};$("sync").textContent="同期中…";render();
+  db.collection("people").onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S.people=o;if(!s.metadata.fromCache)$("sync").textContent="保存済み";render()},()=>{$("sync").textContent="同期できませんでした"});
+}
+
+/* ---------- 計算 ---------- */
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const last=p=>(p.hist&&p.hist.length)?p.hist[0].at:(p.at||Date.now());
+const daysSince=p=>Math.floor((today()-new Date(new Date(last(p)).toDateString()).getTime())/DAY);
+const ratio=p=>daysSince(p)/(p.every||30);
+const state=p=>ratio(p)>=1?"due":ratio(p)>=.75?"soon":"ok";
+function bdayIn(p){if(!p.bday)return null;const [m,d]=p.bday.split("-").map(Number);if(!m||!d)return null;const t=new Date(today());let b=new Date(t.getFullYear(),m-1,d);if(b<t)b=new Date(t.getFullYear()+1,m-1,d);return Math.round((b-t)/DAY)}
+const agoTxt=n=>n<=0?"今日":n===1?"昨日":n<30?`${n}日前`:n<365?`${Math.floor(n/30)}か月前`:`${Math.floor(n/365)}年以上前`;
+const everyTxt=v=>(EVERY.find(e=>e[0]===v)||[0,v+"日ごと"])[1];
+
+/* ---------- 描画 ---------- */
+function ringSvg(p){const r=Math.min(1,ratio(p)),st=state(p),col=st==="due"?"var(--due)":st==="soon"?"var(--soon)":"var(--ok)";const C=2*Math.PI*26;
+  return`<svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="26" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="29" cy="29" r="26" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*r} ${C}" transform="rotate(-90 29 29)"/></svg>`}
+function card(p){
+  const st=state(p),n=daysSince(p),bd=bdayIn(p);
+  return`<div class="p ${st}"><button class="av" data-a="open" data-id="${esc(p.id)}" aria-label="${esc(p.name)}の詳細">${ringSvg(p)}${p.emo||"🧑"}</button>
+   <button class="nm" data-a="open" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><small>${p.hist&&p.hist.length?`最後は${p.hist[0].guess?"だいたい":""}${agoTxt(n)}${p.hist[0].guess?"":`（${(HOW.find(h=>h[0]===p.hist[0].how)||HOW[3])[1]}）`}`:"まだ記録なし"}・${everyTxt(p.every)}${bd!=null&&bd<=30?`・🎂あと${bd}日`:""}</small>${p.topic?`<span class="topic">💭 ${esc(p.topic)}</span>`:""}</button>
+   <button class="done" data-a="did" data-id="${esc(p.id)}">連絡した</button></div>`;
+}
+function render(){
+  const P=Object.values(S.people);
+  const due=P.filter(p=>state(p)==="due").sort((a,b)=>ratio(b)-ratio(a)),soon=P.filter(p=>state(p)==="soon").sort((a,b)=>ratio(b)-ratio(a)),ok=P.filter(p=>state(p)==="ok").sort((a,b)=>ratio(b)-ratio(a));
+  $("lead").textContent=!P.length?"":due.length?`${due.length}人に、そろそろ連絡してみよう。`:soon.length?"みんなと、いい感じにつながってます。":"全員とちゃんとつながってます。えらい。";
+  const B=P.map(p=>[p,bdayIn(p)]).filter(([,d])=>d!=null&&d<=14).sort((a,b)=>a[1]-b[1]);
+  $("bday").innerHTML=B.length?`<div class="bday">${B.map(([p,d])=>`<div>🎂 <b>${esc(p.name)}</b> の誕生日まで ${d===0?"<b>今日！</b>":`あと${d}日`}</div>`).join("")}</div>`:"";
+  if(!P.length){$("lists").innerHTML=`<div class="empty"><span class="big">💌</span>家族や友だちを追加しよう。<br>「月1回」「3か月ごと」など、連絡したい間隔を決めておくと、<br>そろそろの人をここで教えてくれます。</div>`;return}
+  $("lists").innerHTML=(due.length?`<h2>そろそろ連絡 <span class="n">${due.length}</span></h2><div class="list">${due.map(card).join("")}</div>`:"")+
+    (soon.length?`<h2>もうすぐ</h2><div class="list">${soon.map(card).join("")}</div>`:"")+
+    (ok.length?`<h2>最近つながった</h2><div class="list">${ok.map(card).join("")}</div>`:"");
+}
+
+/* ---------- シート ---------- */
+const SH=$("sheet"),PN=$("panel");const close=()=>{SH.hidden=true};
+function form(p={}){
+  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><h3>${p.id?"編集":"人を追加"}</h3>
+  <form class="f" id="pf" data-id="${esc(p.id||"")}">
+   <label>名前<input id="nm" maxlength="20" required value="${esc(p.name||"")}" placeholder="例：母、ゆうた"></label>
+   <div class="lbl">アイコン<div class="emos" id="emos">${EMO.map(e=>`<button type="button" class="${(p.emo||"🧑")===e?"on":""}" data-a="emo" data-id="${e}" aria-label="${e}">${e}</button>`).join("")}</div></div>
+   <div class="lbl">関係<div class="chips" id="grp">${GROUP.map(g=>`<button type="button" class="${(p.grp||"friend")===g[0]?"on":""}" data-a="grp" data-id="${g[0]}">${g[1]}</button>`).join("")}</div></div>
+   <div class="row2"><label>連絡したい間隔<select id="ev">${EVERY.map(e=>`<option value="${e[0]}"${(p.every||30)===e[0]?" selected":""}>${e[1]}</option>`).join("")}</select></label>
+   <label>誕生日（任意）<input id="bd" type="text" inputmode="numeric" placeholder="例：3-14" value="${esc(p.bday||"")}"></label></div>
+   ${p.id?"":`<label>最後に連絡したのは<select id="la"><option value="0">今日・最近</option><option value="14">2週間くらい前</option><option value="30">1か月くらい前</option><option value="90">3か月くらい前</option><option value="180">半年くらい前</option><option value="365">1年以上前</option></select></label>`}
+   <label>次に話したいこと（任意）<textarea id="tp" maxlength="80" placeholder="例：転職どうなったか聞く、旅行のおみやげ渡す">${esc(p.topic||"")}</textarea></label>
+   <button class="save">${p.id?"保存":"追加する"}</button>
+   ${p.id?`<button type="button" class="save sub" data-a="del" data-id="${esc(p.id)}">この人を消す</button>`:""}
+  </form>`;
+  SH.hidden=false;PN.scrollTop=0;
+}
+function didSheet(p){
+  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><h3>${p.emo||"🧑"} ${esc(p.name)} に連絡した</h3>
+   <div class="hows">${HOW.map(h=>`<button data-a="how" data-id="${esc(p.id)}" data-h="${h[0]}">${h[1]}<span>${h[2]}</span></button>`).join("")}</div>
+   ${p.topic?`<p style="color:var(--sub);font-size:14px;margin:14px 0 0">💭 「${esc(p.topic)}」は話せた？ 記録するとメモは消えます。</p>`:""}`;
+  SH.hidden=false;
+}
+function detail(p){
+  const bd=bdayIn(p);
+  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><h3>${p.emo||"🧑"} ${esc(p.name)}</h3>
+   <p style="margin:0;color:var(--sub)">${(GROUP.find(g=>g[0]===p.grp)||GROUP[1])[1]}・${everyTxt(p.every)}${p.bday?`・誕生日 ${esc(p.bday.replace("-","月"))}日${bd!=null?`（あと${bd}日）`:""}`:""}</p>
+   ${p.topic?`<p class="topic" style="background:var(--line);border-radius:10px;padding:8px 12px;margin:12px 0 0">💭 ${esc(p.topic)}</p>`:""}
+   <div class="lbl" style="margin-top:16px">これまでの連絡（${(p.hist||[]).length}回）</div>
+   <div class="hist">${(p.hist||[]).slice(0,12).map(h=>`<div><span>${h.guess?"（追加したときの目安）":(HOW.find(x=>x[0]===h.how)||HOW[3]).slice(1).join(" ")}</span><span>${new Date(h.at).toLocaleDateString("ja-JP")}</span></div>`).join("")||`<div><span style="color:var(--sub)">まだありません</span></div>`}</div>
+   <div class="row2" style="margin-top:16px"><button class="save sub" data-a="edit" data-id="${esc(p.id)}">編集</button><button class="save" data-a="did" data-id="${esc(p.id)}">連絡した</button></div>`;
+  SH.hidden=false;PN.scrollTop=0;
+}
+
+/* ---------- 操作 ---------- */
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,id=el.dataset.id,p=S.people[id];
+  if(a==="new")form();
+  else if(a==="close")close();
+  else if(a==="emo"||a==="grp")el.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===el));
+  else if(a==="open"&&p)detail(p);
+  else if(a==="edit"&&p)form(p);
+  else if(a==="did"&&p)didSheet(p);
+  else if(a==="how"&&p){const hist=[{at:Date.now(),how:el.dataset.h},...(p.hist||[])].slice(0,30);close();await put("people",id,{...p,hist,topic:""});toast(`${p.name}とつながった！ 次は${everyTxt(p.every).replace("ごと","後").replace("毎週","1週間後").replace("月1回","1か月後").replace("年1回","1年後")}くらいに`)}
+  else if(a==="del"&&p){if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="本当に消す？";return}close();await put("people",id,null);toast("消しました")}
+});
+document.addEventListener("submit",async e=>{
+  if(e.target.id!=="pf")return;e.preventDefault();
+  const id=e.target.dataset.id||"p-"+newId(),old=S.people[id]||{};const name=$("nm").value.trim();if(!name)return;
+  let bd=$("bd").value.trim().replace(/[月/／.]/g,"-").replace(/日/g,"");const m=bd.match(/^(\d{1,2})-(\d{1,2})$/);bd=m&&+m[1]>=1&&+m[1]<=12&&+m[2]>=1&&+m[2]<=31?`${+m[1]}-${+m[2]}`:"";
+  if($("bd").value.trim()&&!bd){toast("誕生日は 3-14 のように入れてください");return}
+  const hist=old.hist||[];if(!old.id){const la=+$("la").value;hist.push({at:Date.now()-la*DAY,how:"other",guess:true})}
+  const v={id,name,emo:(document.querySelector("#emos .on")||{}).dataset?.id||"🧑",grp:(document.querySelector("#grp .on")||{}).dataset?.id||"friend",every:+$("ev").value,bday:bd,topic:$("tp").value.trim(),hist,at:old.at||Date.now()};
+  close();await put("people",id,v);toast(old.id?"保存しました":"追加しました");
+});
+SH.addEventListener("click",e=>{if(e.target===SH)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+
+const hot=window.claude&&window.claude.hot;
+function start(){render();connect()}
+hot&&hot.ready?hot.ready(start):start();
+}
+</script>
+<script>/* ホーム画面アプリとして開いたときだけ、オフライン用の仕組みを入れる */if("serviceWorker"in navigator&&!window.claude&&window.top===window&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})}</script>
+</body>
+</html>

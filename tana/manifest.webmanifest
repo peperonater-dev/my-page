@@ -1,0 +1,31 @@
+{
+ "name": "作ったもの棚",
+ "short_name": "作ったもの棚",
+ "description": "作ったものを写真つきで木の棚に並べる",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "lang": "ja",
+ "background_color": "#f7f1e8",
+ "theme_color": "#7a4724",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

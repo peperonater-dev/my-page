@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ふたりのアプリ箱</title>
+<meta name="theme-color" content="#1d1a3a">
+<link rel="icon" href="../souji/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#141416);--ink:light-dark(#1d1a1a,#f1efea);--sub:light-dark(#6f6a62,#a9a49b);--card:light-dark(#fff,#1f1f23);--line:light-dark(#e8e3d8,#33333a);--c:#ff7a59}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:30px;font-weight:900;margin:0;line-height:1.2}
+.lead{color:var(--sub);font-weight:700;margin:6px 0 20px}
+.apps{display:grid;gap:10px}
+.app{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:12px 14px;color:inherit;text-decoration:none;box-shadow:0 2px 0 var(--line)}
+.app img{border-radius:15px;display:block}
+.app b{display:block;font-size:17px;line-height:1.3}
+.app small{color:var(--sub);font-size:13px;display:block;line-height:1.45}
+.app:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+h2{font-size:20px;font-weight:900;margin:30px 0 10px}
+.how{background:var(--card);border-radius:20px;padding:14px 18px}
+.how h3{margin:0 0 6px;font-size:17px}
+.how ol{margin:0;padding-left:1.3em}
+.how li{margin:4px 0}
+.note{background:light-dark(#fff4d6,#3a3220);border-radius:16px;padding:12px 16px;font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>📦 ふたりのアプリ箱</h1>
+ <p class="lead">使いたいアプリを開いて、ホーム画面に追加してください。</p>
+ <div class="apps">
+  <a class="app" href="../adventure/"><img src="../adventure/icon-192.png" alt="" width="64" height="64"><span><b>休日の冒険図鑑</b><small>近場から遠出まで、休日の行き先を開拓していく図鑑</small></span></a>
+  <a class="app" href="../nanisuru/"><img src="../nanisuru/icon-192.png" alt="" width="64" height="64"><span><b>今日なにする？</b><small>迷ったらガチャ。ふたりのやりたいことリスト</small></span></a>
+  <a class="app" href="../souji/"><img src="../souji/icon-192.png" alt="" width="64" height="64"><span><b>部屋の汚れメーター</b><small>ホコリが増える間取り図で、次の掃除がひと目でわかる</small></span></a>
+  <a class="app" href="../tana/"><img src="../tana/icon-192.png" alt="" width="64" height="64"><span><b>作ったもの棚</b><small>作ったものを写真つきで木の棚に並べる</small></span></a>
+  <a class="app" href="../tokaido/"><img src="../tokaido/icon-192.png" alt="" width="64" height="64"><span><b>歩いて旅する東海道すごろく</b><small>歩数で日本橋から京都へ。名物カード集め</small></span></a>
+  <a class="app" href="../kisetsu/"><img src="../kisetsu/icon-192.png" alt="" width="64" height="64"><span><b>季節のたより</b><small>七十二候で、いまの季節とやりたいことを知らせる</small></span></a>
+  <a class="app" href="../renraku/"><img src="../renraku/icon-192.png" alt="" width="64" height="64"><span><b>大事な人に連絡しよう</b><small>そろそろ連絡したい人と、近づいた誕生日がわかる</small></span></a>
+  <a class="app" href="../tanoshimi/"><img src="../tanoshimi/icon-192.png" alt="" width="64" height="64"><span><b>楽しみの待ち時間</b><small>先の楽しみまでのカウントダウンと準備リスト</small></span></a>
+ </div>
+ <h2>ホーム画面に追加する</h2>
+ <div class="how"><h3>iPhone（Safari）</h3><ol><li>アプリを開く</li><li>下の <b>共有ボタン</b>（□に↑）をタップ</li><li><b>「ホーム画面に追加」</b>→「追加」</li></ol></div>
+ <div class="how" style="margin-top:10px"><h3>Android（Chrome）</h3><ol><li>アプリを開く</li><li>右上の <b>︙</b> をタップ</li><li><b>「アプリをインストール」</b>または「ホーム画面に追加」</li></ol></div>
+ <div class="note">💡 記録はそのスマホの中に保存されます。ホーム画面のアイコンから開いて使ってください（Safariで入れた記録と、ホーム画面アプリの記録は別になります）。一度開けば、電波がなくても使えます。</div>
+</div>
+</body>
+</html>

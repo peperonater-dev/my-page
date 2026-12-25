@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部屋の汚れメーター</title>
+<meta name="claude:search" content="部屋の間取り図で、場所ごとの汚れ具合が色とメーターで見える掃除アプリ。掃除をすると満タンに戻り、時間とともに少しずつ減っていく。今日やるべき掃除を3つ提案してくれる。掃除ルーティン、家事トラッカー、ハウスキーピングの管理表のような画面。">
+<meta name="theme-color" content="#2457ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="汚れメーター">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1530);--ink:light-dark(#141a33,#eef1ff);--sub:light-dark(#5d6583,#a8b0d0);
+--blue:#2457ff;--lemon:#ffe14d;--red:#ff6b4a;--card:light-dark(#f3f6ff,#18214a);--line:light-dark(#e2e8fb,#28336a);
+--ok:light-dark(#d6e3ff,#24407f);--mid:light-dark(#fff0b3,#6b5a1d);--bad:light-dark(#ffc6b8,#7a3424)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+h1,h2,h3{font-weight:900;line-height:1.1;margin:0}
+.top{background:var(--blue);color:#fff;padding:14px 16px 18px}
+.in{max-width:720px;margin:0 auto}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar h1{font-size:26px}
+.sync{font-size:13px;font-weight:700;opacity:.8}
+.score{display:flex;align-items:baseline;gap:10px;margin-top:8px}
+.score{align-items:center}
+.score b{font-size:34px;font-weight:900;line-height:1.1;display:block}
+.score span{font-weight:700;opacity:.92;display:block}
+.dusts{display:flex;gap:2px;align-items:center;flex-wrap:wrap;margin-top:6px;min-height:20px}
+.dusts svg{width:18px;height:18px}
+.emo{font-size:26px;line-height:1;margin-right:8px}
+.rbtn{display:flex;align-items:center;gap:4px}
+.rbtn b{display:block;font-size:15px}
+.rbtn .dusts{margin-top:2px}
+.sparkle{color:#e8b400;font-weight:900;font-size:14px}
+.plan{background:#fff;border-radius:20px;padding:8px;margin-top:12px;box-shadow:0 10px 30px rgba(0,0,40,.25)}
+:root[data-theme=dark] .plan{background:#0b1230}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .plan{background:#0b1230}}
+.plan svg{display:block;width:100%;height:auto}
+.room{cursor:pointer}
+.room rect.f{stroke:var(--ink);stroke-width:3;transition:fill .4s}
+.room text{font-family:"Zen Maru Gothic";font-weight:900;fill:var(--ink);pointer-events:none}
+.room:hover rect.f,.room:focus rect.f{stroke:var(--blue);stroke-width:5}
+.room:focus{outline:none}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+h2{font-size:22px;margin:26px 0 10px}
+.today{display:grid;gap:8px}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:12px 12px 12px 14px}
+.task b{display:block;line-height:1.35}
+.task small{color:var(--sub);font-size:13px}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.did{border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:900;min-height:46px;padding:0 16px}
+.did.done{background:var(--line);color:var(--sub)}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rbtn{border:0;text-align:left;background:var(--card);border-radius:16px;padding:12px 14px}
+.rbtn b{display:flex;justify-content:space-between;font-size:16px}
+.week{display:flex;gap:6px;margin-top:4px}
+.week div{flex:1;text-align:center;font-size:12px;color:var(--sub)}
+.week i{display:block;height:46px;border-radius:10px;background:var(--line);margin-bottom:4px;position:relative;overflow:hidden}
+.week i span{position:absolute;left:0;right:0;bottom:0;background:var(--blue);border-radius:10px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,14,40,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:720px;max-height:90vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.panel h2{margin:0 0 4px;font-size:26px}
+.x{float:right;border:0;background:var(--card);width:44px;height:44px;border-radius:12px;font-size:20px;font-weight:900}
+.list{display:grid;gap:8px;margin-top:14px}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-top:4px}
+.edit select{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;font-size:15px}
+.mini{border:0;background:var(--line);border-radius:10px;min-height:36px;padding:0 10px;font-size:13px;font-weight:700}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 6.5em auto;gap:8px;margin-top:14px}
+.add input,.add select{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-size:16px}
+.add button{border:0;background:var(--blue);color:#fff;border-radius:12px;font-weight:900;padding:0 14px;min-height:48px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--lemon);color:#141a33;padding:11px 18px;border-radius:14px;font-weight:900;z-index:60;max-width:92vw;width:max-content;animation:pop .35s}
+@keyframes pop{from{transform:translate(-50%,-10px) scale(.9);opacity:0}}
+.spark{animation:spark .9s ease-out}
+@keyframes spark{40%{filter:brightness(1.4)}}
+.who{display:flex;align-items:center;gap:6px;margin-top:18px;flex-wrap:wrap}
+.who>span{font-weight:700;color:var(--sub);font-size:14px;margin-right:2px}
+.who button{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:0 16px;font-weight:900}
+.who button.on.A{background:var(--blue);border-color:var(--blue);color:#fff}
+.who button.on.B{background:var(--red);border-color:var(--red);color:#fff}
+.who .pen{padding:0 12px;font-weight:700;color:var(--sub)}
+.duo{display:flex;height:16px;border-radius:9px;overflow:hidden;background:var(--line);margin:4px 0 6px}
+.duo i{display:block;height:100%}
+.duoL{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.week i span.b{background:var(--red)}
+.zk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.zc{border:0;background:var(--card);border-radius:14px;padding:8px 4px 8px;text-align:center}
+.zc svg{width:100%;max-width:64px;height:auto;display:block;margin:0 auto}
+.zc b{display:block;font-size:11px;line-height:1.3;margin-top:2px}
+.zc small{display:block;font-size:10px;color:var(--sub);line-height:1.3}
+.zc.no b{color:var(--sub)}
+h2 small{font-size:15px;color:var(--sub);font-weight:700;margin-left:6px}
+.fly{position:fixed;z-index:70;pointer-events:none}
+.swirl{position:fixed;z-index:71;pointer-events:none;font-size:38px;line-height:1;transform:translate(-50%,-50%)}
+.catch{position:fixed;inset:0;z-index:80;background:rgba(10,14,40,.6);display:grid;place-items:center;padding:20px}
+.catch[hidden]{display:none}
+.catch .card{background:var(--bg);border-radius:24px;padding:22px 20px;text-align:center;max-width:320px;width:100%;animation:pop .35s}
+.catch svg{width:140px;height:140px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(4deg)}}
+.catch h3{font-size:24px;margin:6px 0}
+.catch p{margin:0 0 14px;color:var(--sub);font-size:14px}
+.catch button{border:0;background:var(--blue);color:#fff;border-radius:14px;min-height:48px;width:100%;font-weight:900}
+.names{display:grid;gap:10px;margin-top:14px}
+.names label{font-weight:700;font-size:14px;color:var(--sub)}
+.names input{width:100%;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-size:16px}
+.names button{border:0;background:var(--blue);color:#fff;border-radius:12px;min-height:48px;font-weight:900}
+footer{color:var(--sub);font-size:13px;text-align:center;padding:30px 16px 40px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <div class="bar"><h1>部屋の汚れメーター</h1><span class="sync" id="sync"></span></div>
+ <div class="score"><svg width="56" height="56" viewBox="-12 -12 24 24" aria-hidden="true" id="mascot"></svg><div><b id="total">--</b><span id="totalMsg"></span></div></div>
+ <div class="plan"><svg id="plan" viewBox="0 0 360 260" role="img" aria-label="間取り図"></svg></div>
+</div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="gdefs"></defs></svg>
+<main class="wrap">
+ <div class="who" id="who"></div>
+ <h2>今日の3つ</h2><div class="today" id="today"></div>
+ <h2>場所ごと</h2><div class="rooms" id="rooms"></div>
+ <h2>この1週間</h2><div id="duo"></div><div class="week" id="week"></div>
+ <h2>ホコリ図鑑<small id="zkc"></small></h2><div class="zk" id="zk"></div>
+</main>
+<div class="catch" id="catch" hidden><div class="card" id="catchCard" role="dialog" aria-modal="true"></div></div>
+<footer>ホコリは掃除した日から少しずつ増えていきます。ためすぎた部屋を掃除すると、めずらしいホコリが吸い取れるかも。</footer>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
+
+<script>
+{
+/* 間取り：[id, 名前, x, y, w, h] */
+const ROOMS=[["genkan","玄関",8,190,150,62],["toilet","トイレ",8,108,70,78],["senmen","洗面所",82,108,76,78],["bath","お風呂",82,8,76,96],["kitchen","キッチン",8,8,70,96],["living","リビング",162,8,190,140],["bed","寝室",162,152,120,100],["veranda","ベランダ",286,152,66,100]];
+const EMO={genkan:"👟",toilet:"🚽",senmen:"🪥",bath:"🛁",kitchen:"🍳",living:"🛋️",bed:"🛏️",veranda:"🪴"};
+const FLOOR={genkan:"stone",toilet:"tile",senmen:"tile",bath:"tile",kitchen:"tile",living:"wood",bed:"wood",veranda:"stone"};
+const WET={bath:"mold",senmen:"mold",toilet:"mold",kitchen:"oil"};
+/* [場所, 掃除, 間隔(日), 分] */
+const T0=[
+["kitchen","シンクを洗う",2,5],["kitchen","コンロを拭く",4,5],["kitchen","電子レンジの中を拭く",14,5],["kitchen","冷蔵庫の中を整理",30,15],["kitchen","換気扇のフィルター",60,20],["kitchen","排水口のネット交換",7,3],
+["bath","浴槽を洗う",2,10],["bath","排水口の髪の毛",4,3],["bath","カビ取り",30,20],["bath","鏡のウロコ取り",30,10],
+["toilet","便器をこする",3,5],["toilet","床と壁を拭く",7,5],["toilet","タンクの上を拭く",30,5],
+["senmen","洗面台を拭く",3,3],["senmen","洗濯機のゴミ取り",14,5],["senmen","洗濯槽クリーナー",45,10],
+["living","掃除機をかける",3,15],["living","テーブルを拭く",2,2],["living","棚のほこり取り",14,10],["living","窓を拭く",60,20],["living","エアコンのフィルター",30,15],
+["bed","シーツを洗う",7,10],["bed","掃除機をかける",4,10],["bed","布団を干す",14,5],
+["genkan","靴をそろえて床を掃く",4,5],["genkan","靴箱を整理",60,15],
+["veranda","床を掃く",30,10],["veranda","排水口の落ち葉",60,5]
+];
+const SEED=T0.map((r,i)=>({id:"t"+i,room:r[0],name:r[1],days:r[2],mins:r[3]}));
+const DAY=864e5,now=()=>Date.now();
+
+/* ---------- 保存 ---------- */
+const KEY="souji-v1";
+let S={tasks:{},log:{},zukan:{},meta:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j}}catch(e){}
+let db=null,q=Promise.resolve();
+const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末に保存できませんでした")}};
+const put=(col,id,val)=>{S[col]=S[col]||{};if(val==null)delete S[col][id];else S[col][id]=val;render();if(db){q=q.then(()=>val==null?db.doc(col+"/"+id).delete():db.doc(col+"/"+id).set(val)).catch(()=>toast("保存できませんでした"));return q}saveLocal();return Promise.resolve()};
+async function connect(){
+  const use=window.claude&&window.claude.use;if(!use)return;
+  let d=null;try{d=await use("db")}catch(e){}if(!d)return;
+  db=d;S={tasks:{},log:{},zukan:{},meta:{}};document.getElementById("sync").textContent="同期中…";render();
+  let n=0;
+  for(const col of["tasks","log","zukan","meta"])db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;if(!s.metadata.fromCache&&++n===4)document.getElementById("sync").textContent="保存済み";render()},()=>{document.getElementById("sync").textContent="同期できませんでした"});
+}
+
+/* ---------- 計算 ---------- */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* はじめて開いたときは、全部を「ちょっと前に掃除した」ことにして、ばらけた状態から始める */
+const START=(()=>{let v=null;try{v=Number(localStorage.getItem(KEY+"-start"))||null}catch(e){}if(!v){v=now();try{localStorage.setItem(KEY+"-start",String(v))}catch(e){}}return v})();
+function tasks(){
+  const custom=Object.values(S.tasks).filter(t=>t&&t.custom&&t.name);
+  return SEED.map(t=>({...t,...(S.tasks[t.id]||{})})).concat(custom).filter(t=>!t.hide);
+}
+function lastOf(t){if(t.last)return t.last;const h=[...t.id].reduce((a,c)=>a+c.charCodeAt(0),0);return START-(h%10)/16*t.days*DAY}
+const level=t=>Math.max(0,Math.min(1,1-(now()-lastOf(t))/(t.days*DAY)));
+const roomLevel=r=>{const L=tasks().filter(t=>t.room===r);if(!L.length)return 1;const w=L.map(t=>1/Math.sqrt(t.days));return L.reduce((a,t,i)=>a+level(t)*w[i],0)/w.reduce((a,b)=>a+b,0)};
+const col=v=>v>=.6?"var(--ok)":v>=.3?"var(--mid)":"var(--bad)";
+const bar=v=>v>=.6?"var(--blue)":v>=.3?"#e8b400":"var(--red)";
+const ago=t=>{const d=Math.floor((now()-lastOf(t))/DAY);return t.last?(d<=0?"今日やった":d+"日前"):"記録なし"};
+const left=t=>{const d=Math.ceil((lastOf(t)+t.days*DAY-now())/DAY);return d>0?`あと${d}日`:d===0?"今日まで":`${-d}日すぎてる`};
+
+/* ---------- ふたり ---------- */
+let me="A";try{me=localStorage.getItem("souji-me")||"A"}catch(e){}
+const names=()=>({A:"じぶん",B:"あいて",...((S.meta.names)||{})});
+const byOf=l=>l.by==="B"?"B":"A";
+
+/* ---------- ホコリ図鑑 ---------- */
+const SP=[
+ {id:"futsu",n:"ふつうホコリ",h:"たまった所を掃除する",c:"#a39b8f",t:c=>c.td>.4},
+ {id:"medama",n:"めだまホコリ",h:"ホコリ6こ以上の部屋を掃除",c:"#9e958a",e:"big",t:c=>c.cnt>=6},
+ {id:"kumo",n:"クモの巣じいさん",h:"クモの巣が張った部屋を掃除",c:"#b5b0a8",x:"beard",t:c=>c.d>.6},
+ {id:"oyabun",n:"わたぼこ親分",h:"ホコリだらけの部屋を掃除",c:"#8f8579",x:"crown",s:1.15,t:c=>c.d>.85},
+ {id:"kabi",n:"カビ大王",h:"カビだらけの水回りを掃除",c:"#5f7258",x:"crown",e:"angry",t:c=>WET[c.room]==="mold"&&c.d>.65},
+ {id:"abura",n:"ギトギト油ボコリ",h:"油はねだらけのキッチンを掃除",c:"#c99a3c",x:"shine",t:c=>c.room==="kitchen"&&c.d>.6},
+ {id:"awa",n:"あわボコリ",h:"汚れたお風呂を掃除",c:"#9fc4d6",x:"bubble",t:c=>c.room==="bath"&&c.d>.5},
+ {id:"suna",n:"すなボコリ",h:"汚れた玄関を掃除",c:"#c7b08a",t:c=>c.room==="genkan"&&c.d>.5},
+ {id:"makura",n:"まくらボコリ",h:"汚れた寝室を掃除",c:"#b9aecb",e:"sleep",x:"cap",t:c=>c.room==="bed"&&c.d>.5},
+ {id:"ochiba",n:"おちばボコリ",h:"汚れたベランダを掃除",c:"#a8a27e",x:"leaf",t:c=>c.room==="veranda"&&c.d>.5},
+ {id:"asa",n:"あさやけボコリ",h:"朝8時までに掃除する",c:"#f0a99a",x:"sun",t:c=>c.hour>=4&&c.hour<8},
+ {id:"yoru",n:"よふかしボコリ",h:"夜11時すぎに掃除する",c:"#5d6496",e:"sleep",x:"moon",t:c=>c.hour>=23||c.hour<4},
+ {id:"mainichi",n:"まいにちボコリ",h:"3日つづけて掃除する",c:"#9aa6b8",x:"cal",t:c=>c.streak>=3},
+ {id:"naka",n:"なかよしボコリ",h:"同じ日にふたりとも掃除",c:"#e59ab3",x:"heart",t:c=>c.both},
+ {id:"pika",n:"ピカピカの精",h:"部屋のホコリを0こにする",c:"#ffe27a",x:"spark",t:c=>c.after===0&&c.cnt>0},
+ {id:"kami",n:"大そうじの神",h:"1日に60分以上掃除する",c:"#f4f1e8",x:"halo",s:1.1,t:c=>c.todayMins>=60}
+];
+function art(sp,known=true){
+  const col=known?sp.c:"var(--line)",k=sp.s||1;
+  let e="";
+  if(known){
+    if(sp.e==="sleep")e=`<path d="M-5 0q1.6 1.6 3.2 0M1.8 0q1.6 1.6 3.2 0" stroke="#141a33" stroke-width="1" fill="none"/>`;
+    else if(sp.e==="big")e=`<circle cx="-3.4" cy="-.5" r="3" fill="#fff"/><circle cx="3.4" cy="-.5" r="3" fill="#fff"/><circle cx="-2.8" cy="0" r="1.5" fill="#141a33"/><circle cx="4" cy="0" r="1.5" fill="#141a33"/>`;
+    else e=EYES+(sp.e==="angry"?`<path d="M-5.5 -3.5l4 1.5M5.5 -3.5l-4 1.5" stroke="#141a33" stroke-width="1"/>`:"");
+    e+=sp.e==="angry"?`<path d="M-2.5 5q2.5-2 5 0" stroke="#141a33" stroke-width=".9" fill="none"/>`:`<path d="M-2 4q2 1.8 4 0" stroke="#141a33" stroke-width=".9" fill="none"/>`;
+  }
+  const X={crown:`<path d="M-5 -9l1.6-4 1.8 2.4L0-14l1.6 3.4L3.4-13l1.6 4z" fill="#ffd21f" stroke="#141a33" stroke-width=".6"/>`,
+   beard:`<path d="M-4 5q4 7 8 0q-1 3-4 3.4Q-3 8-4 5z" fill="#fff" stroke="#8d8a86" stroke-width=".5"/><path d="M-11 -11L-6 -6M-11 -6L-6 -11M-11 -8.5h5M-8.5 -11v5" stroke="#8d8a86" stroke-width=".5"/>`,
+   shine:`<ellipse cx="-4" cy="-5" rx="2" ry="1" fill="#fff" opacity=".7"/><path d="M8 6q1 2.4 0 3.4q-1-1 0-3.4z" fill="#d19a2a"/>`,
+   bubble:`<circle cx="8" cy="-8" r="2.4" fill="none" stroke="#5aa7c9" stroke-width=".7"/><circle cx="10.5" cy="-3.5" r="1.4" fill="none" stroke="#5aa7c9" stroke-width=".7"/><circle cx="-9" cy="-7" r="1.6" fill="none" stroke="#5aa7c9" stroke-width=".7"/>`,
+   cap:`<path d="M-6 -7q6-8 12 0z" fill="#5d6aa8"/><circle cx="7.5" cy="-11" r="1.6" fill="#fff"/><path d="M5 -9q2-1 2.5-2" stroke="#5d6aa8" stroke-width="1.6" fill="none"/>`,
+   leaf:`<path d="M2 -9q5-5 8-1q-4 3-8 1z" fill="#6ba34a"/><path d="M2 -9l6-1" stroke="#3d6b29" stroke-width=".5"/>`,
+   sun:`<circle cx="8" cy="-8" r="2.6" fill="#ff8a3d"/>`,
+   moon:`<path d="M9 -11a3.4 3.4 0 1 0 1.8 6a2.7 2.7 0 1 1 -1.8 -6z" fill="#ffe14d"/>`,
+   cal:`<rect x="5" y="-12" width="6.5" height="6" rx="1" fill="#fff" stroke="#141a33" stroke-width=".5"/><path d="M5 -10.2h6.5" stroke="#ff6b4a" stroke-width="1.2"/>`,
+   heart:`<path d="M8 -6c-1.6-1.6-4-.2-2.6 1.6L8 -2l2.6-2.4C12 -6.2 9.6-7.6 8 -6z" fill="#ff4d7d"/>`,
+   spark:`<path d="M9 -12l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#fff" stroke="#e8b400" stroke-width=".5"/><path d="M-9 -9l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#fff" stroke="#e8b400" stroke-width=".4"/>`,
+   halo:`<ellipse cx="0" cy="-12" rx="5.5" ry="1.6" fill="none" stroke="#ffd21f" stroke-width="1.2"/>`};
+  return`<svg viewBox="-14 -16 28 30" aria-hidden="true"><g transform="scale(${k})"><path d="${FUZZ}" fill="${col}"/>${known?`<path d="${FUZZ}" fill="#fff" opacity=".22" transform="scale(.62) translate(-1.5 -1.5)"/>`:""}${e}${known&&sp.x?X[sp.x]:""}</g>${known?"":`<text x="0" y="3" text-anchor="middle" font-size="9" font-weight="900" fill="var(--sub)">？</text>`}</svg>`;
+}
+function dayKey(t){const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()}
+function streak(){const ks=new Set(Object.values(S.log).map(l=>dayKey(l.at)));let n=0;const d=new Date();while(ks.has(dayKey(d.getTime()))){n++;d.setDate(d.getDate()-1)}return n}
+
+/* ---------- 吸い込み演出 ---------- */
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DSVG=()=>`<svg viewBox="-12 -12 24 24" width="100%" height="100%"><path d="${FUZZ}" fill="#a39b8f"/><path d="${FUZZ}" fill="#bdb5a8" transform="scale(.62) translate(-1.5 -1.5)"/></svg>`;
+function grab(els){return [...els].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.bottom>0&&r.top<innerHeight)}
+function suck(rects,tx,ty){
+  if(reduce||!rects.length)return;
+  const sw=document.createElement("div");sw.className="swirl";sw.textContent="🌀";sw.style.left=tx+"px";sw.style.top=ty+"px";document.body.appendChild(sw);
+  sw.animate([{transform:"translate(-50%,-50%) scale(.2) rotate(0)",opacity:0},{transform:"translate(-50%,-50%) scale(1.1) rotate(-360deg)",opacity:1,offset:.25},{transform:"translate(-50%,-50%) scale(1) rotate(-900deg)",opacity:1,offset:.8},{transform:"translate(-50%,-50%) scale(.2) rotate(-1100deg)",opacity:0}],{duration:1100,easing:"linear"}).onfinish=()=>sw.remove();
+  rects.slice(0,40).forEach((r,i)=>{const n=document.createElement("div");n.className="fly";n.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;n.innerHTML=DSVG();document.body.appendChild(n);
+    const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2);
+    n.animate([{transform:"translate(0,0) rotate(0) scale(1)"},{transform:`translate(${dx*.15}px,${dy*.15-8}px) rotate(60deg) scale(1.1)`,offset:.3},{transform:`translate(${dx}px,${dy}px) rotate(720deg) scale(.05)`,opacity:.3}],{duration:650,delay:120+i*25,easing:"cubic-bezier(.6,0,.95,.5)",fill:"backwards"}).onfinish=()=>n.remove()})
+}
+const CT=document.getElementById("catch"),CC=document.getElementById("catchCard");
+let catchQ=[];
+function showCatch(){if(!catchQ.length||!CT.hidden)return;const sp=catchQ.shift();CC.innerHTML=`${art(sp)}<h3>${sp.n}</h3><p>新しいホコリを吸い取った！<br>図鑑に登録しました（${Object.keys(S.zukan).length}/${SP.length}）</p><button data-a="catchOk">やったね</button>`;CT.hidden=false;CC.querySelector("button").focus()}
+
+/* ---------- 描画 ---------- */
+const rnd=seed=>{let x=[...seed].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619),2166136261)>>>0;return()=>{x=(x+0x6D2B79F5)|0;let t=Math.imul(x^x>>>15,1|x);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const FUZZ=(()=>{const R=rnd("fuzz");let d="";for(let i=0;i<22;i++){const a=i/22*Math.PI*2,r=i%2?7.2+R()*1.2:9.6+R()*1.6;d+=(i?"L":"M")+(Math.cos(a)*r).toFixed(1)+" "+(Math.sin(a)*r).toFixed(1)}return d+"Z"})();
+const DUSTDEF=`<symbol id="dust" viewBox="-12 -12 24 24" overflow="visible"><path d="${FUZZ}" fill="#a39b8f"/><path d="${FUZZ}" fill="#bdb5a8" transform="scale(.62) translate(-1.5 -1.5)"/></symbol>
+<symbol id="dustE" viewBox="-12 -12 24 24" overflow="visible"><use href="#dust"/><circle cx="-3.2" cy="-.5" r="2" fill="#fff"/><circle cx="3.2" cy="-.5" r="2" fill="#fff"/><circle cx="-2.8" cy="0" r="1" fill="#141a33"/><circle cx="3.6" cy="0" r="1" fill="#141a33"/></symbol>
+<pattern id="wood" width="40" height="12" patternUnits="userSpaceOnUse"><rect width="40" height="12" fill="#f3dfbf"/><path d="M0 12h40M20 0v12" stroke="#e2c79f" stroke-width="1.2"/></pattern>
+<pattern id="tile" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#e3f1f7"/><path d="M0 14h14M14 0v14" stroke="#c4dde8" stroke-width="1.2"/></pattern>
+<pattern id="stone" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#e7e4de"/><path d="M0 18h18M9 0v9M0 9h18" stroke="#d3cec5" stroke-width="1"/></pattern>`;
+const EYES=`<circle cx="-3.2" cy="-.5" r="2.2" fill="#fff"/><circle cx="3.2" cy="-.5" r="2.2" fill="#fff"/><circle cx="-2.8" cy="0" r="1.1" fill="#141a33"/><circle cx="3.6" cy="0" r="1.1" fill="#141a33"/>`;
+const dustCount=v=>{const d=1-v;return Math.round(d*d*16+d*4)};
+const mini=n=>n?[...Array(Math.min(n,8))].map((_,i)=>`<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${FUZZ}" fill="#a39b8f"/><path d="${FUZZ}" fill="#bdb5a8" transform="scale(.62) translate(-1.5 -1.5)"/>${i===0&&n>=5?EYES:""}</svg>`).join("")+(n>8?`<small style="color:var(--sub);font-weight:700">+${n-8}</small>`:""):`<span class="sparkle">✦ ピカピカ</span>`;
+function drawPlan(){
+  const out=ROOMS.map(([id,n,x,y,w,h])=>{const v=roomLevel(id),d=1-v,R=rnd(id),cnt=dustCount(v);let g="";
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="url(#${FLOOR[id]})"/>`;
+    if(d>.35)g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#7d6a52" opacity="${((d-.35)*.45).toFixed(2)}"/>`;
+    if(WET[id]==="mold"&&d>.45)for(let i=0;i<Math.round((d-.45)*18);i++){const cx=x+6+R()*(w-12),cy=y+6+R()*(h-12);g+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(1+R()*2.2).toFixed(1)}" fill="#3e4a3a" opacity=".55"/><circle cx="${(cx+3).toFixed(1)}" cy="${(cy+2).toFixed(1)}" r="1" fill="#3e4a3a" opacity=".45"/>`}
+    if(WET[id]==="oil"&&d>.4)for(let i=0;i<Math.round((d-.4)*14);i++){g+=`<ellipse cx="${(x+6+R()*(w-12)).toFixed(1)}" cy="${(y+6+R()*(h-12)).toFixed(1)}" rx="${(2+R()*3).toFixed(1)}" ry="${(1.5+R()*2).toFixed(1)}" fill="#d19a2a" opacity=".5"/>`}
+    if(d>.55){const s=Math.min(w,h)*.42*(d-.3);g+=`<g stroke="#8d8a86" stroke-width=".9" fill="none" opacity=".8"><path d="M${x+2} ${y+2+s}L${x+2} ${y+2}L${x+2+s} ${y+2}"/><path d="M${x+2} ${y+2}L${x+2+s*.75} ${y+2+s*.75}"/><path d="M${x+2+s*.3} ${y+2}Q${x+2+s*.32} ${y+2+s*.32} ${x+2} ${y+2+s*.3}"/><path d="M${x+2+s*.62} ${y+2}Q${x+2+s*.6} ${y+2+s*.6} ${x+2} ${y+2+s*.62}"/></g>`}
+    const R2=rnd(id+"d");const pts=[];for(let i=0;i<20;i++)pts.push([x+9+R2()*(w-18),y+9+R2()*(h-18),5+R2()*6]);
+    pts.slice(0,cnt).forEach(([px,py,sz],i)=>{const big=i<2&&cnt>=6;const z=big?sz+4:sz;g+=`<use href="#${big?"dustE":"dust"}" x="${(px-z).toFixed(1)}" y="${(py-z).toFixed(1)}" width="${(z*2).toFixed(1)}" height="${(z*2).toFixed(1)}"/>`});
+    if(cnt===0)g+=[[.78,.22,7],[.22,.75,5],[.85,.8,4]].map(([fx,fy,r])=>{const cx=x+w*fx,cy=y+h*fy;return`<path d="M${cx} ${cy-r}l${r*.3} ${r*.7} ${r*.7} ${r*.3} -${r*.7} ${r*.3} -${r*.3} ${r*.7} -${r*.3} -${r*.7} -${r*.7} -${r*.3} ${r*.7} -${r*.3}z" fill="#ffd21f" stroke="#fff" stroke-width=".8"/>`}).join("");
+    g+=`<rect class="f" x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none"/>`;
+    g+=`<text x="${x+w/2}" y="${y+h/2+ (w<80?9:11)}" text-anchor="middle" font-size="${w<80?26:34}">${EMO[id]}</text>`;
+    return`<g class="room" tabindex="0" role="button" data-a="room" data-id="${id}" aria-label="${n}、ホコリ${cnt}こ">${g}</g>`}).join("");
+  document.getElementById("plan").innerHTML=out;
+}
+function render(){
+  const gd=document.getElementById('gdefs');if(!gd.innerHTML)gd.innerHTML=DUSTDEF;
+  const T=tasks();
+  const tot=ROOMS.reduce((a,r)=>a+dustCount(roomLevel(r[0])),0);
+  document.getElementById("total").textContent=tot?`ホコリ ${tot}こ`:"ホコリ 0こ";
+  document.getElementById("totalMsg").textContent=tot<=5?"ピカピカ。このままいこう":tot<=20?"いい感じ。気になる所だけ":tot<=45?"ホコリが住みつきはじめた":"ホコリの大群が来てる…";
+  document.getElementById("mascot").innerHTML=tot<=5?`<path d="M0 -10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffe14d"/>`:`<path d="${FUZZ}" fill="#cfc8bc"/><circle cx="-3.2" cy="-.5" r="2.2" fill="#fff"/><circle cx="3.2" cy="-.5" r="2.2" fill="#fff"/><circle cx="-2.8" cy="0" r="1.1" fill="#141a33"/><circle cx="3.6" cy="0" r="1.1" fill="#141a33"/>${tot>45?`<path d="M-3 5q3-3 6 0" stroke="#141a33" stroke-width="1" fill="none"/>`:`<path d="M-3 4q3 3 6 0" stroke="#141a33" stroke-width="1" fill="none"/>`}`;
+  drawPlan();
+  const td=T.slice().sort((a,b)=>(level(a)-level(b))||(a.mins-b.mins)).slice(0,3);
+  document.getElementById("today").innerHTML=td.map(row).join("");
+  document.getElementById("rooms").innerHTML=ROOMS.map(([id,n])=>{const v=roomLevel(id);return`<button class="rbtn" data-a="room" data-id="${id}"><span class="emo" aria-hidden="true">${EMO[id]}</span><span><b>${n}</b><span class="dusts">${mini(dustCount(v))}</span></span></button>`}).join("");
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-6+i);return d});
+  const dl=days.map(d=>Object.values(S.log).filter(l=>l.at>=d.getTime()&&l.at<d.getTime()+DAY));
+  const ca=dl.map(L=>L.filter(l=>byOf(l)==="A").reduce((a,l)=>a+(l.mins||5),0)),cb=dl.map(L=>L.filter(l=>byOf(l)==="B").reduce((a,l)=>a+(l.mins||5),0));
+  const mx=Math.max(30,...ca.map((v,i)=>v+cb[i]));
+  document.getElementById("week").innerHTML=days.map((d,i)=>`<div><i><span class="b" style="height:${(ca[i]+cb[i])/mx*100}%"></span><span style="height:${ca[i]/mx*100}%"></span></i>${"日月火水木金土"[d.getDay()]}<br>${ca[i]+cb[i]?ca[i]+cb[i]+"分":""}</div>`).join("");
+  const nm=names();
+  document.getElementById("who").innerHTML=`<span>やったのは</span>${["A","B"].map(k=>`<button class="${k}${me===k?" on":""}" data-a="me" data-id="${k}" aria-pressed="${me===k}">${esc(nm[k])}</button>`).join("")}<button class="pen" data-a="names" aria-label="名前を変える">✎ 名前</button>`;
+  const wk=now()-7*DAY,wl=Object.values(S.log).filter(l=>l.at>=wk);const ma=wl.filter(l=>byOf(l)==="A").reduce((a,l)=>a+(l.mins||5),0),mb=wl.filter(l=>byOf(l)==="B").reduce((a,l)=>a+(l.mins||5),0);
+  document.getElementById("duo").innerHTML=ma+mb?`<div class="duoL"><span style="color:var(--blue)">${esc(nm.A)} ${ma}分</span><span style="color:var(--red)">${mb}分 ${esc(nm.B)}</span></div><div class="duo"><i style="width:${ma/(ma+mb)*100}%;background:var(--blue)"></i><i style="width:${mb/(ma+mb)*100}%;background:var(--red)"></i></div>`:"";
+  const got=SP.filter(sp=>S.zukan[sp.id]).length;
+  document.getElementById("zkc").textContent=`${got} / ${SP.length}`;
+  document.getElementById("zk").innerHTML=SP.map(sp=>{const z=S.zukan[sp.id];return`<div class="zc${z?"":" no"}">${art(sp,!!z)}<b>${z?sp.n:"？？？"}</b><small>${z?`${z.n||1}回 吸い取った`:sp.h}</small></div>`}).join("");
+  if(openRoom)renderRoom();
+}
+function row(t){const v=level(t),room=ROOMS.find(r=>r[0]===t.room);const fresh=t.last&&now()-t.last<6e4;
+  return`<div class="task"><div><b>${EMO[t.room]||""} ${esc(t.name)}</b><small>${ago(t)}・${left(t)}・約${t.mins}分</small><div class="dusts">${mini(Math.round((1-v)*(1-v)*6+(1-v)*2))}</div></div><button class="did${fresh?" done":""}" data-a="did" data-id="${esc(t.id)}">${fresh?"やった":"やった！"}</button></div>`}
+
+/* ---------- 部屋の詳細 ---------- */
+const SH=document.getElementById("sheet"),PN=document.getElementById("panel");
+let openRoom=null,editMode=false;
+function renderRoom(){
+  const r=ROOMS.find(x=>x[0]===openRoom);if(!r)return;const v=roomLevel(r[0]);
+  const L=tasks().filter(t=>t.room===r[0]).sort((a,b)=>level(a)-level(b));
+  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><h2>${EMO[r[0]]} ${r[1]}</h2><div class="dusts">${mini(dustCount(v))}</div>
+   <div class="list">${L.map(t=>row(t)+(editMode?`<div class="edit"><small style="color:var(--sub)">間隔</small><select data-a="days" data-id="${esc(t.id)}" aria-label="${esc(t.name)}の間隔">${[1,2,3,4,5,7,10,14,21,30,45,60,90,180].map(d=>`<option value="${d}"${d===t.days?" selected":""}>${d}日ごと</option>`).join("")}</select><button class="mini" data-a="hide" data-id="${esc(t.id)}">消す</button></div>`:"")).join("")}</div>
+   ${editMode?`<form class="add" id="addf"><input id="an" maxlength="30" placeholder="掃除を追加（例：照明のほこり）" aria-label="掃除の名前"><select id="ad" aria-label="間隔">${[1,2,3,7,14,30,60,90].map(d=>`<option value="${d}"${d===7?" selected":""}>${d}日ごと</option>`).join("")}</select><button>追加</button></form>`:""}
+   <button class="mini" data-a="edit" style="margin-top:14px;min-height:44px;width:100%">${editMode?"編集を終わる":"掃除の項目や間隔を変える"}</button>`;
+}
+
+/* ---------- 操作 ---------- */
+let tt;function toast(t){document.querySelectorAll(".toast").forEach(n=>n.remove());const n=document.createElement("div");n.className="toast";n.textContent=t;document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(()=>n.remove(),2600)}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const PRAISE=["ピカピカ！","えらい！","すっきり！","ナイス掃除！","気持ちいい！"];
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+  if(a==="room"){openRoom=id;editMode=false;SH.hidden=false;renderRoom();PN.scrollTop=0}
+  else if(a==="close"){SH.hidden=true;openRoom=null}
+  else if(a==="edit"){editMode=!editMode;renderRoom()}
+  else if(a==="did"){const t=tasks().find(x=>x.id===id);if(!t)return;
+    if(t.last&&now()-t.last<6e4){const prev=S.tasks[id]&&S.tasks[id].prev;await put("tasks",id,{...(S.tasks[id]||{}),...(t.custom?t:{}),last:prev||null});const lg=Object.values(S.log).filter(l=>l.task===id).sort((x,y)=>y.at-x.at)[0];if(lg)await put("log",lg.id,null);toast("取り消しました");return}
+    /* 掃除する前の状態を覚えておく */
+    const rv=roomLevel(t.room),ctx={room:t.room,d:1-rv,cnt:dustCount(rv),td:1-level(t),hour:new Date().getHours()};
+    const br=el.getBoundingClientRect(),rowEl=el.closest(".task");
+    const fromRow=rowEl?grab(rowEl.querySelectorAll(".dusts svg")):[];
+    const g=document.querySelector(`.room[data-id="${t.room}"]`);const gr=g&&SH.hidden?g.getBoundingClientRect():null;
+    const fromPlan=g&&SH.hidden?grab(g.querySelectorAll("use")):[];
+    const lid="l-"+newId();
+    S.tasks[id]={...(S.tasks[id]||{}),...(t.custom?t:{}),prev:t.last||null,last:now()};S.log[lid]={id:lid,task:id,at:now(),mins:t.mins,by:me};
+    suck(fromRow,br.left+br.width/2,br.top+br.height/2);
+    if(gr)suck(fromPlan,gr.left+gr.width/2,gr.top+gr.height/2);
+    await new Promise(r=>setTimeout(r,reduce?0:Math.min(900,350+Math.max(fromRow.length,fromPlan.length)*25)));
+    put("tasks",id,S.tasks[id]);put("log",lid,S.log[lid]);
+    if(g){const g2=document.querySelector(`.room[data-id="${t.room}"]`);if(g2){g2.classList.remove("spark");void g2.getBBox();g2.classList.add("spark")}}
+    /* 図鑑 */
+    const today=Object.values(S.log).filter(l=>dayKey(l.at)===dayKey(now()));
+    Object.assign(ctx,{after:dustCount(roomLevel(t.room)),streak:streak(),todayMins:today.reduce((a,l)=>a+(l.mins||5),0),both:today.some(l=>byOf(l)==="A")&&today.some(l=>byOf(l)==="B")});
+    const hit=SP.filter(sp=>sp.t(ctx));
+    for(const sp of hit){const z=S.zukan[sp.id];if(!z)catchQ.push(sp);put("zukan",sp.id,{id:sp.id,at:z?z.at:now(),by:z?z.by:me,n:(z&&z.n||0)+1})}
+    toast("ズボボッ！ "+PRAISE[Math.floor(Math.random()*PRAISE.length)]+"　"+t.name);
+    setTimeout(showCatch,reduce?0:500)}
+  else if(a==="catchOk"){CT.hidden=true;setTimeout(showCatch,250)}
+  else if(a==="me"){me=id;try{localStorage.setItem("souji-me",id)}catch(e){}render()}
+  else if(a==="names"){const nm=names();openRoom=null;PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><h2>ふたりの名前</h2><form class="names" id="namef"><label>青の人<input id="nA" maxlength="10" value="${esc(nm.A)}"></label><label>赤の人<input id="nB" maxlength="10" value="${esc(nm.B)}"></label><button>保存</button></form>`;SH.hidden=false}
+  else if(a==="hide"){const t=tasks().find(x=>x.id===id);if(!t)return;if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="本当に？";return}await put("tasks",id,t.custom?null:{...(S.tasks[id]||{}),hide:true})}
+});
+document.addEventListener("change",async e=>{const el=e.target;if(el.dataset.a!=="days")return;const id=el.dataset.id,t=tasks().find(x=>x.id===id);if(!t)return;await put("tasks",id,{...(S.tasks[id]||{}),...(t.custom?t:{}),days:Number(el.value)})});
+document.addEventListener("submit",async e=>{if(e.target.id==="namef"){e.preventDefault();const A=document.getElementById("nA").value.trim()||"じぶん",B=document.getElementById("nB").value.trim()||"あいて";SH.hidden=true;await put("meta","names",{A,B});toast("名前を変えました");return}if(e.target.id!=="addf")return;e.preventDefault();const n=document.getElementById("an").value.trim();if(!n)return;const id="c-"+newId();await put("tasks",id,{id,custom:true,room:openRoom,name:n,days:Number(document.getElementById("ad").value),mins:10,last:now()});toast("追加しました")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){SH.hidden=true;openRoom=null}if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("room")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+SH.addEventListener("click",e=>{if(e.target===SH){SH.hidden=true;openRoom=null}});
+setInterval(render,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+
+const hot=window.claude&&window.claude.hot;
+function start(){render();connect()}
+hot&&hot.ready?hot.ready(start):start();
+}
+</script>
+<script>/* ホーム画面アプリとして開いたときだけ、オフライン用の仕組みを入れる */if("serviceWorker"in navigator&&!window.claude&&window.top===window&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})}</script>
+</body>
+</html>

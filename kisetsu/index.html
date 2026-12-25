@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>季節のたより</title>
+<meta name="claude:search" content="七十二候で今の季節を知らせる暮らしのアプリ。約5日ごとに季節の名前、旬の食べ物、その季節にやりたい小さな行事を提案し、やったら写真とひとことを残す。1年で72の季節を集める。二十四節気、歳時記、季節の行事、丁寧な暮らし。">
+<meta name="theme-color" content="#2f4a3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="季節のたより">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f4ec,#14171a);--ink:light-dark(#22261f,#eceee8);--sub:light-dark(#6d7066,#a9aea3);--card:light-dark(#fffdf8,#1e2227);--line:light-dark(#e6e1d3,#30363c);
+--spring:#e58aa0;--summer:#3f9a6b;--autumn:#d27a2c;--winter:#4f7fb8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c,#d27a2c);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.2}
+.m{font-family:"Shippori Mincho",serif;font-weight:800}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+.head{display:flex;justify-content:space-between;align-items:center;padding:14px 0 4px}
+.head h1{font-size:18px;color:var(--sub)}
+.sync{font-size:12px;color:var(--sub);font-weight:700}
+.hero{position:relative;border-radius:26px;padding:22px 20px 20px;color:#fff;background:var(--c);overflow:hidden;margin-top:6px}
+.hero::before{content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero::after{content:"";position:absolute;right:30px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.09)}
+.hero>*{position:relative;z-index:1}
+.sekki{font-weight:700;font-size:14px;opacity:.92}
+.hero h2{font-size:42px;letter-spacing:.06em;margin:6px 0 0;line-height:1.15}
+.yomi{font-weight:700;font-size:15px;opacity:.95}
+.when{font-size:13px;opacity:.85;margin-top:2px}
+.emo{position:absolute;right:18px;top:16px;font-size:54px;z-index:1}
+.boxes{display:grid;gap:8px;margin-top:16px}
+.box{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 14px}
+.box small{display:block;font-weight:700;font-size:12px;opacity:.9}
+.box b{font-size:18px;line-height:1.4}
+.did{margin-top:14px;width:100%;border:0;border-radius:16px;min-height:56px;background:#fff;color:var(--c);font-weight:900;font-size:17px}
+.done{margin-top:14px;background:rgba(255,255,255,.18);border-radius:16px;padding:10px;display:flex;gap:12px;align-items:center}
+.done img{width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none}
+.done p{margin:0;font-size:14px}
+.done button{margin-left:auto;border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;flex:none}
+h3.sec{font-size:20px;margin:28px 0 10px}
+.next{display:grid;gap:8px}
+.nx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:12px 14px;border-left:6px solid var(--c);text-align:left;border-top:0;border-right:0;border-bottom:0}
+.nx .e{font-size:30px}
+.nx b{display:block;font-size:17px}
+.nx small{color:var(--sub);font-size:13px;display:block;line-height:1.5}
+.ringW{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;background:var(--card);border-radius:24px;padding:16px}
+.ringW svg{width:100%;max-width:340px;height:auto}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--sub);font-weight:700;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.memo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mm{border:0;padding:0;background:var(--card);border-radius:14px;overflow:hidden;text-align:left}
+.mm img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.mm .ph{aspect-ratio:1;display:grid;place-items:center;font-size:36px;background:var(--line)}
+.mm b{display:block;font-size:12px;padding:5px 8px 7px;line-height:1.35}
+.empty{color:var(--sub);text-align:center;font-size:14px;padding:16px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(15,18,15,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:680px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.x{float:right;border:0;background:var(--line);width:44px;height:44px;border-radius:12px;font-size:20px;font-weight:900}
+.panel h2{font-size:26px;margin:4px 0 2px}
+.panel .yomi{color:var(--sub)}
+.pick{border:3px dashed var(--line);background:var(--card);border-radius:16px;min-height:140px;display:grid;place-items:center;text-align:center;color:var(--sub);font-weight:700;overflow:hidden;position:relative;margin-top:14px}
+.pick img{width:100%;max-height:300px;object-fit:cover;display:block}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+textarea{width:100%;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;min-height:80px;margin-top:10px;resize:vertical}
+.save{width:100%;border:0;background:var(--c);color:#fff;border-radius:14px;min-height:54px;font-weight:900;font-size:17px;margin-top:12px}
+.dinfo .boxes .box{background:var(--card);color:var(--ink)}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:900;z-index:90;max-width:92vw;width:max-content}
+footer{color:var(--sub);font-size:12px;text-align:center;padding:24px 16px 40px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>季節のたより</h1><span class="sync" id="sync"></span></div>
+ <section class="hero" id="hero"></section>
+ <h3 class="sec">もうすぐの季節</h3><div class="next" id="next"></div>
+ <h3 class="sec" id="ringT">今年の七十二候</h3><div class="ringW" id="ring"></div>
+ <h3 class="sec">季節の思い出</h3><div class="memo" id="memo"></div>
+</div>
+<footer>七十二候の日付は年によって1日ほど前後します。立春から始まり、1年で72の季節がめぐります。</footer>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+/* [候, よみ, 月, 日, 旬, やること, 絵文字] 立春から */
+const K=[
+["東風解凍","はるかぜこおりをとく",2,4,"ふきのとう","立春の朝、窓を開けて春の風を入れる","🌬️"],
+["黄鶯睍睆","うぐいすなく",2,9,"菜の花","梅を見に行く（大倉山の梅林など）","🌼"],
+["魚上氷","うおこおりをいずる",2,14,"わかさぎ","わかさぎを天ぷらで食べる","🐟"],
+["土脉潤起","つちのしょううるおいおこる",2,19,"春キャベツ","ベランダの土を入れ替えて、春の種まきの準備","🌱"],
+["霞始靆","かすみはじめてたなびく",2,24,"新玉ねぎ","高台へ散歩して、春霞の景色を見る","🌫️"],
+["草木萌動","そうもくめばえいずる",3,1,"はまぐり","ひな祭りに、ちらし寿司とはまぐりのお吸い物","🎎"],
+["蟄虫啓戸","すごもりむしとをひらく",3,6,"菜の花","冬物をしまって、春の服を出す","🐛"],
+["桃始笑","ももはじめてさく",3,11,"新わかめ","桃の花を一枝、部屋に飾る","🍑"],
+["菜虫化蝶","なむしちょうとなる",3,16,"新じゃが","公園でちょうちょを探して散歩","🦋"],
+["雀始巣","すずめはじめてすくう",3,21,"木の芽","春のお彼岸に、ぼたもちを食べる","🐦"],
+["桜始開","さくらはじめてひらく",3,26,"桜餅","お花見に行く（大岡川、三ツ池公園など）","🌸"],
+["雷乃発声","かみなりすなわちこえをはっす",3,31,"たけのこ","夜桜を見に行く","⚡"],
+["玄鳥至","つばめきたる",4,5,"さわら","軒先のつばめの巣を探してみる","🐦"],
+["鴻雁北","こうがんかえる",4,10,"アスパラ","潮干狩りの計画を立てる（海の公園）","🦢"],
+["虹始見","にじはじめてあらわる",4,15,"初がつお","雨上がりに虹を探す。初がつおのたたき","🌈"],
+["葭始生","あしはじめてしょうず",4,20,"うど","春の山菜を天ぷらにする","🌾"],
+["霜止出苗","しもやんでなえいずる",4,25,"そら豆","トマトやバジルの苗を買って育てる","🌱"],
+["牡丹華","ぼたんはなさく",4,30,"新茶","八十八夜。新茶をていねいに淹れて飲む","🍵"],
+["蛙始鳴","かわずはじめてなく",5,5,"柏餅","こどもの日に柏餅と菖蒲湯","🐸"],
+["蚯蚓出","みみずいずる",5,10,"あさり","海の公園で潮干狩り","🐚"],
+["竹笋生","たけのこしょうず",5,15,"たけのこ","たけのこご飯を炊く","🎋"],
+["蚕起食桑","かいこおきてくわをはむ",5,21,"さやえんどう","新緑の山へハイキング（大山・丹沢）","🌿"],
+["紅花栄","べにばなさかう",5,26,"らっきょう","バラを見に行く（港の見える丘公園、山下公園）","🌹"],
+["麦秋至","むぎのときいたる",5,31,"びわ","ビールを冷やして、初夏の夕涼み","🍺"],
+["蟷螂生","かまきりしょうず",6,5,"青梅","梅シロップか梅酒を仕込む","🫙"],
+["腐草為螢","くされたるくさほたるとなる",6,10,"あじ","ホタルを見に行く（6月中旬が見ごろ）","✨"],
+["梅子黄","うめのみきばむ",6,16,"梅","あじさいを見に行く（鎌倉の明月院など）","☔"],
+["乃東枯","なつかれくさかるる",6,21,"さくらんぼ","夏至の夜、電気を消してキャンドルで過ごす","🕯️"],
+["菖蒲華","あやめはなさく",6,26,"とうもろこし","花菖蒲を見に行く","💜"],
+["半夏生","はんげしょうず",7,1,"たこ","半夏生にたこを食べる（関西の風習）","🐙"],
+["温風至","あつかぜいたる",7,7,"すいか","七夕。短冊にふたりの願いごとを書く","🎋"],
+["蓮始開","はすはじめてひらく",7,12,"枝豆","朝早く、蓮の花を見に行く（三溪園）","🪷"],
+["鷹乃学習","たかすなわちわざをならう",7,17,"トマト","海へ行く。夏のキャンプの計画も","🏖️"],
+["桐始結花","きりはじめてはなをむすぶ",7,23,"うなぎ","土用の丑の日にうなぎ","🍱"],
+["土潤溽暑","つちうるおうてむしあつし",7,28,"すいか","夏祭りか花火大会へ","🎆"],
+["大雨時行","たいうときどきふる",8,2,"とうもろこし","かき氷を食べに行く","🍧"],
+["涼風至","すずかぜいたる",8,7,"桃","夜、ベランダで夏の星座を探す","🌌"],
+["寒蝉鳴","ひぐらしなく",8,12,"なす","ペルセウス座流星群を見る（8月12日ごろ）","🌠"],
+["蒙霧升降","ふかききりまとう",8,17,"ぶどう","お盆。実家に顔を出すか、電話する","🏮"],
+["綿柎開","わたのはなしべひらく",8,23,"梨","夏の写真を選んで、アルバムにまとめる","📷"],
+["天地始粛","てんちはじめてさむし",8,28,"いちじく","防災の日（9月1日）。防災グッズを点検","🔦"],
+["禾乃登","こくものすなわちみのる",9,2,"新米","新米を炊いて、ごはんのお供を食べ比べ","🍚"],
+["草露白","くさのつゆしろし",9,7,"さんま","さんまを焼く","🐟"],
+["鶺鴒鳴","せきれいなく",9,12,"ぶどう","ぶどう狩りに行く（山梨）","🍇"],
+["玄鳥去","つばめさる",9,17,"栗","お月見。団子を用意して月を見る","🎑"],
+["雷乃収声","かみなりすなわちこえをおさむ",9,23,"栗","秋のお彼岸に、おはぎ。栗ご飯も","🌰"],
+["蟄虫坏戸","むしかくれてとをふさぐ",9,28,"さつまいも","秋キャンプへ。虫が減って快適な季節","⛺"],
+["水始涸","みずはじめてかるる",10,3,"新そば","新そばを食べに行く","🍜"],
+["鴻雁来","こうがんきたる",10,8,"きのこ","きのこたっぷりの鍋か炊き込みご飯","🍄"],
+["菊花開","きくのはなひらく",10,13,"柿","読書の秋。それぞれ1冊読んで紹介しあう","📚"],
+["蟋蟀在戸","きりぎりすとにあり",10,18,"かぼちゃ","虫の声を聞きながら夜の散歩","🦗"],
+["霜始降","しもはじめてふる",10,23,"りんご","紅葉の見ごろを調べて、行く日を決める","🍎"],
+["霎時施","こさめときどきふる",10,28,"さつまいも","焼き芋をつくる。ハロウィンも","🎃"],
+["楓蔦黄","もみじつたきばむ",11,2,"柿","紅葉狩り（箱根、高尾山など）","🍁"],
+["山茶始開","つばきはじめてひらく",11,7,"ぎんなん","冬キャンプとスノボの道具を点検","🏕️"],
+["地始凍","ちはじめてこおる",11,12,"白菜","こたつと鍋の季節。鍋パーティー","🍲"],
+["金盞香","きんせんかさく",11,17,"みかん","ボジョレー解禁（11月第3木曜）にワイン","🍷"],
+["虹蔵不見","にじかくれてみえず",11,22,"ゆず","街のイルミネーションを見に行く","✨"],
+["朔風払葉","きたかぜこのはをはらう",11,27,"大根","落ち葉の公園を散歩。おでんを煮る","🍂"],
+["橘始黄","たちばなはじめてきばむ",12,2,"みかん","クリスマスマーケットへ（赤レンガ倉庫）","🎄"],
+["閉塞成冬","そらさむくふゆとなる",12,7,"ぶり","スキー場のオープンを調べて、初滑りへ","🏂"],
+["熊蟄穴","くまあなにこもる",12,12,"牡蠣","年賀状を書く。大掃除の段取りを決める","🐻"],
+["鱖魚群","さけのうおむらがる",12,16,"鮭","ふたりの「今年の10大ニュース」を決める","📝"],
+["乃東生","なつかれくさしょうず",12,21,"かぼちゃ","冬至にゆず湯とかぼちゃ。クリスマスも","🛁"],
+["麋角解","さわしかのつのおつる",12,26,"数の子","大掃除の仕上げと、お正月の準備","🦌"],
+["雪下出麦","ゆきわたりてむぎのびる",12,31,"そば","年越しそばを食べて、初詣へ","🎍"],
+["芹乃栄","せりすなわちさかう",1,5,"せり","七草がゆを食べる（1月7日）","🥣"],
+["水泉動","しみずあたたかをふくむ",1,10,"かぶ","鏡開き（1月11日）におしるこ","🍡"],
+["雉始雊","きじはじめてなく",1,15,"金柑","雪山へスノボに行く","🏂"],
+["款冬華","ふきのはなさく",1,20,"寒ぶり","大寒。雪見の温泉へ","♨️"],
+["水沢腹堅","さわみずこおりつめる",1,25,"白菜","空気の澄んだ夜に、冬の星を見る","🌟"],
+["鶏始乳","にわとりはじめてとやにつく",1,30,"大寒たまご","節分に豆まきと恵方巻（2月3日）","👹"]];
+const SEKKI=["立春","雨水","啓蟄","春分","清明","穀雨","立夏","小満","芒種","夏至","小暑","大暑","立秋","処暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至","小寒","大寒"];
+const SEASON=[["春","var(--spring)","#c9607a"],["夏","var(--summer)","#2f7f55"],["秋","var(--autumn)","#b0601a"],["冬","var(--winter)","#3d68a0"]];
+const seasonOf=i=>Math.floor(i/18);
+/* 立春を年のはじめとして、その年の各候の開始日 */
+const startOf=(cy,i)=>{const [, ,mo,d]=K[i];return new Date(mo<2||(mo===2&&d<4)?cy+1:cy,mo-1,d)};
+function where(t=new Date()){const day=new Date(t.getFullYear(),t.getMonth(),t.getDate());let cy=day.getFullYear();if(day<startOf(cy,0))cy--;let i=0;for(let k=0;k<72;k++)if(day>=startOf(cy,k))i=k;return{cy,i}}
+const endOf=(cy,i)=>i<71?new Date(startOf(cy,i+1)-864e5):new Date(startOf(cy+1,0)-864e5);
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+
+/* ---------- 保存 ---------- */
+const KEY="kisetsu-v1";
+let S={done:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j}}catch(e){}
+let db=null,assets=null,q=Promise.resolve();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tt;function toast(t){document.querySelectorAll(".toast").forEach(n=>n.remove());const n=document.createElement("div");n.className="toast";n.textContent=t;document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(()=>n.remove(),2400)}
+const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末の保存がいっぱいです")}};
+const put=(col,id,val)=>{if(val==null)delete S[col][id];else S[col][id]=val;render();if(db){q=q.then(()=>val==null?db.doc(col+"/"+id).delete():db.doc(col+"/"+id).set(val)).catch(()=>toast("保存できませんでした"));return q}saveLocal();return Promise.resolve()};
+async function connect(){
+  const use=window.claude&&window.claude.use;if(!use)return;
+  try{assets=await use("assets")}catch(e){}
+  let d=null;try{d=await use("db")}catch(e){}if(!d)return;
+  db=d;S={done:{}};$("sync").textContent="同期中…";render();
+  db.collection("done").onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S.done=o;if(!s.metadata.fromCache)$("sync").textContent="保存済み";render()},()=>{$("sync").textContent="同期できませんでした"});
+}
+const img=v=>v?(v.startsWith("data:")?v:"/_blob/"+v):"";
+function shrink(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,url:c.toDataURL("image/jpeg",.8)}):rej(),"image/jpeg",.85)};im.onerror=rej;im.src=u})}
+
+/* ---------- 描画 ---------- */
+const did=(cy,i)=>S.done[cy+"-"+i];
+function render(){
+  const {cy,i}=where(),k=K[i],se=SEASON[seasonOf(i)],dn=did(cy,i);
+  document.documentElement.style.setProperty("--c",se[2]);
+  document.querySelector('meta[name=theme-color]').content=se[2];
+  const left=Math.round((endOf(cy,i)-new Date(new Date().toDateString()))/864e5)+1;
+  $("hero").innerHTML=`<div class="emo" aria-hidden="true">${k[6]}</div><div class="sekki">${se[0]}・${SEKKI[Math.floor(i/3)]}　第${i+1}候</div><h2 class="m">${k[0]}</h2><div class="yomi">${k[1]}</div><div class="when">${md(startOf(cy,i))}〜${md(endOf(cy,i))}　あと${left}日</div>
+   <div class="boxes"><div class="box"><small>この季節にやりたいこと</small><b>${esc(k[5])}</b></div><div class="box"><small>旬の味</small><b>${esc(k[4])}</b></div></div>
+   ${dn?`<div class="done">${dn.photo?`<img src="${esc(img(dn.photo))}" alt="">`:""}<p>✓ やった！${dn.note?"<br>"+esc(dn.note):""}</p><button data-a="rec" data-id="${i}">編集</button></div>`:`<button class="did" data-a="rec" data-id="${i}">やった！ 思い出を残す</button>`}`;
+  $("next").innerHTML=[1,2,3].map(n=>{const j=(i+n)%72,c=j<i?cy+1:cy,s=SEASON[seasonOf(j)];return`<button class="nx" data-a="info" data-id="${j}" style="--c:${s[2]}"><span class="e" aria-hidden="true">${K[j][6]}</span><span><b>${K[j][0]}<small style="display:inline;margin-left:6px">${md(startOf(c,j))}〜</small></b><small>${esc(K[j][5])}</small></span></button>`}).join("");
+  $("ringT").textContent=`${cy}年の七十二候`;
+  $("ring").innerHTML=ring(cy,i);
+  const M=Object.values(S.done).sort((a,b)=>(b.at||0)-(a.at||0));
+  $("memo").innerHTML=M.length?M.map(m=>{const j=+m.k;return`<button class="mm" data-a="info" data-id="${j}" data-y="${m.y}">${m.photo?`<img src="${esc(img(m.photo))}" alt="" loading="lazy">`:`<div class="ph">${K[j][6]}</div>`}<b>${K[j][0]}<br><span style="color:var(--sub);font-weight:500">${m.y}年 ${md(startOf(m.y,j))}</span></b></button>`}).join(""):`<p class="empty" style="grid-column:1/-1">季節のやりたいことをしたら「やった！」で残そう。<br>写真とひとことが、ここに季節ごとに並びます。</p>`;
+}
+function ring(cy,cur){
+  const R=150,r=112,C=170;let g="";
+  for(let j=0;j<72;j++){const a0=(j/72)*Math.PI*2-Math.PI/2+0.006,a1=((j+1)/72)*Math.PI*2-Math.PI/2-0.006;
+    const p=(a,rad)=>`${(C+Math.cos(a)*rad).toFixed(1)} ${(C+Math.sin(a)*rad).toFixed(1)}`;
+    const s=SEASON[seasonOf(j)],d=did(cy,j),future=j>cur;
+    g+=`<path data-a="info" data-id="${j}" style="cursor:pointer" d="M${p(a0,r)}L${p(a0,R)}A${R} ${R} 0 0 1 ${p(a1,R)}L${p(a1,r)}A${r} ${r} 0 0 0 ${p(a0,r)}Z" fill="${s[1]}" opacity="${d?1:future?.16:.38}"${j===cur?` stroke="var(--ink)" stroke-width="2.5"`:""}><title>${K[j][0]}</title></path>`;
+    if(d){const am=(j+.5)/72*Math.PI*2-Math.PI/2;g+=`<circle cx="${C+Math.cos(am)*(R+9)}" cy="${C+Math.sin(am)*(R+9)}" r="3" fill="${s[2]}"/>`}}
+  ["春","夏","秋","冬"].forEach((t,n)=>{const am=(n*18+9)/72*Math.PI*2-Math.PI/2;g+=`<text x="${C+Math.cos(am)*90}" y="${C+Math.sin(am)*90+6}" text-anchor="middle" font-size="17" font-family="Shippori Mincho" font-weight="800" fill="${SEASON[n][2]}">${t}</text>`});
+  const cnt=Object.values(S.done).filter(m=>m.y===cy).length;
+  g+=`<text x="${C}" y="${C-4}" text-anchor="middle" font-size="40" font-weight="900" fill="var(--ink)" font-family="Zen Maru Gothic">${cnt}</text><text x="${C}" y="${C+20}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sub)" font-family="Zen Maru Gothic">/ 72 の季節</text>`;
+  return`<svg viewBox="0 0 340 340" role="img" aria-label="${cy}年 七十二候のうち${cnt}の季節を楽しんだ">${g}</svg><div class="legend"><span><i style="background:var(--ink)"></i>いまの季節（枠）</span><span><i style="background:var(--autumn)"></i>やった</span><span><i style="background:var(--autumn);opacity:.38"></i>すぎた</span></div>`;
+}
+
+/* ---------- シート ---------- */
+const SH=$("sheet"),PN=$("panel");let pending=null,recK=0,recY=0;
+const close=()=>{SH.hidden=true;pending=null};
+function info(j,y){
+  const {cy,i}=where();const c=y!=null?y:(j<i&&!did(cy,j)?cy+1:cy),k=K[j],s=SEASON[seasonOf(j)],dn=did(c,j);
+  PN.style.setProperty("--c",s[2]);
+  const canRec=(c<cy)||(c===cy&&j<=i);
+  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><div class="dinfo"><div class="sekki" style="color:${s[2]};font-weight:700;font-size:14px">${s[0]}・${SEKKI[Math.floor(j/3)]}　第${j+1}候</div><h2 class="m">${k[6]} ${k[0]}</h2><div class="yomi">${k[1]}　${md(startOf(c,j))}〜${md(endOf(c,j))}</div>
+   <div class="boxes" style="margin-top:12px"><div class="box"><small style="color:var(--sub)">この季節にやりたいこと</small><b>${esc(k[5])}</b></div><div class="box"><small style="color:var(--sub)">旬の味</small><b>${esc(k[4])}</b></div></div>
+   ${dn?`${dn.photo?`<img src="${esc(img(dn.photo))}" alt="" style="width:100%;border-radius:16px;margin-top:12px;display:block">`:""}${dn.note?`<p>${esc(dn.note)}</p>`:""}`:""}
+   ${canRec?`<button class="save" data-a="recY" data-id="${j}" data-y="${c}">${dn?"思い出を編集":"やった！ 思い出を残す"}</button>`:`<p style="color:var(--sub);font-size:14px;margin-top:14px">この季節になったら記録できます。</p>`}</div>`;
+  SH.hidden=false;PN.scrollTop=0;
+}
+function rec(j,y){
+  pending=null;recK=j;recY=y;const k=K[j],dn=did(y,j)||{},s=SEASON[seasonOf(j)];
+  PN.style.setProperty("--c",s[2]);
+  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><h2 class="m">${k[6]} ${k[0]}</h2><div class="yomi">${esc(k[5])}</div>
+  <form id="recf"><div class="pick" id="pick">${dn.photo?`<img src="${esc(img(dn.photo))}" alt="">`:`<div>📷<br>写真をえらぶ（なくてもOK）</div>`}<input type="file" accept="image/*" id="ph" aria-label="写真"></div>
+  <textarea id="note" maxlength="300" placeholder="ひとこと（どこで、だれと、どうだった？）">${esc(dn.note||"")}</textarea>
+  <button class="save" id="sv">残す</button>${dn.at?`<button type="button" class="save" data-a="undo" style="background:var(--line);color:var(--ink)">記録を消す</button>`:""}</form>`;
+  SH.hidden=false;PN.scrollTop=0;
+}
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,id=+el.dataset.id;
+  if(a==="close")close();
+  else if(a==="rec")rec(id,where().cy);
+  else if(a==="recY")rec(id,+el.dataset.y);
+  else if(a==="info")info(id,el.dataset.y!=null?+el.dataset.y:null);
+  else if(a==="undo"){if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="本当に消す？";return}close();await put("done",recY+"-"+recK,null);toast("消しました")}
+});
+document.addEventListener("change",async e=>{if(e.target.id!=="ph")return;const f=e.target.files&&e.target.files[0];if(!f)return;try{pending=await shrink(f,assets?1600:500);$("pick").querySelector("div,img").outerHTML=`<img src="${pending.url}" alt="">`}catch(err){toast("この写真は読み込めませんでした")}});
+document.addEventListener("submit",async e=>{
+  if(e.target.id!=="recf")return;e.preventDefault();
+  const id=recY+"-"+recK,old=S.done[id]||{};let photo=old.photo||"";const sv=$("sv");sv.disabled=true;sv.textContent="保存しています…";
+  if(pending){if(assets){try{photo=(await assets.upload(pending.blob)).id}catch(err){toast("写真を保存できませんでした");sv.disabled=false;sv.textContent="もう一度";return}}else photo=pending.url}
+  const v={id,k:recK,y:recY,note:$("note").value.trim(),photo,at:old.at||Date.now()};close();await put("done",id,v);toast(old.at?"保存しました":"季節をひとつ楽しみました");
+});
+SH.addEventListener("click",e=>{if(e.target===SH)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+
+const hot=window.claude&&window.claude.hot;
+function start(){render();connect()}
+hot&&hot.ready?hot.ready(start):start();
+}
+</script>
+<script>/* ホーム画面アプリとして開いたときだけ、オフライン用の仕組みを入れる */if("serviceWorker"in navigator&&!window.claude&&window.top===window&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})}</script>
+</body>
+</html>

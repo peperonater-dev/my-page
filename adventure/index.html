@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>休日の冒険図鑑</title>
+<meta name="claude:search" content="二人で使う週末の冒険マップのプロトタイプ。霧に覆われた神奈川周辺のイラスト地図を、出かけるたびに晴らしていく。毎週3枚のクエストパックを開けて二人で行き先を選び、行った場所には写真が残る。RPGのワールドマップと探索、カードパック開封のような体験。">
+<meta name="theme-color" content="#16204a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="冒険図鑑">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1428);--ink:light-dark(#1a1d29,#eef0f7);--sub:light-dark(#5b6275,#a9b0c6);
+--card:light-dark(#f2f5fc,#1a2142);--line:light-dark(#dfe5f2,#2a3360);
+--blue:#2a5bd7;--sun:#ffc83d;--coral:#ff6a4d;--gold:#e8a800;--night:#16204a;
+--land:light-dark(#e3d3a4,#3d3f5e);--sea:light-dark(#6fb0e6,#1c3a72);--fog:light-dark(#eef1f8,#141a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.r{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;font-weight:800;line-height:1.15;margin:0}
+h2{font-size:20px;margin:26px 0 12px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;max-width:720px;margin:0 auto}
+.top b{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:17px}
+.ib{border:0;background:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.sync{font-size:13px;color:var(--sub)}
+.lead{color:var(--sub);margin:6px 0 0}
+.note{font-size:13px;color:var(--sub);margin-top:20px}
+.row{display:flex;gap:10px;align-items:center}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--sun);color:#3a2a00}
+.tag.g{background:var(--card);color:var(--ink)}
+.tag.c{background:var(--coral);color:#fff}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;background:var(--blue);color:#fff;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:18px;min-height:54px;margin-top:14px;box-shadow:0 4px 0 #1a3d9c;text-decoration:none}
+.cta:active{transform:translateY(2px);box-shadow:0 2px 0 #1a3d9c}
+.cta.coral{background:var(--coral);box-shadow:0 4px 0 #c24229}
+.cta.sec{background:var(--card);color:var(--ink);box-shadow:none;font-size:16px;min-height:48px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:9px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:0 14px;min-height:44px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+/* map */
+.mapbox{position:relative;height:min(64vh,620px);min-height:380px;background:var(--sea);overflow:hidden;touch-action:none;user-select:none}
+#map{width:100%;height:100%;display:block}
+.mapctl{position:absolute;right:12px;bottom:12px;display:grid;gap:8px}
+.mapctl button{width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.2);font-size:22px;font-weight:800;display:grid;place-items:center}
+.banner{position:absolute;left:12px;right:12px;top:12px;border:0;text-align:left;background:var(--bg);border-radius:16px;padding:10px 14px;box-shadow:0 4px 18px rgba(10,20,60,.22);display:flex;gap:12px;align-items:center;max-width:520px}
+.banner small{display:block;color:var(--sub);font-size:13px;font-weight:700}
+.banner b{font-family:"M PLUS Rounded 1c";font-size:16px;line-height:1.3}
+.banner .go{margin-left:auto;flex:none;background:var(--coral);color:#fff;border-radius:10px;padding:6px 10px;font-weight:800;font-size:14px}
+.pin{cursor:pointer}
+.pin text{font-family:"M PLUS Rounded 1c";font-weight:800;pointer-events:none}
+.lbl{font-family:"M PLUS Rounded 1c";font-weight:800;paint-order:stroke;stroke:var(--bg);stroke-linejoin:round;fill:var(--ink);pointer-events:none}
+.rlbl{font-family:"M PLUS Rounded 1c";font-weight:800;fill:light-dark(#8a7a55,#8d8fae);pointer-events:none;letter-spacing:.1em}
+.fogc.new{animation:grow 1.6s ease-out}
+@keyframes grow{from{r:0}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--sub);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.regions{display:grid;gap:10px}
+.reg{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;padding:4px 0;min-height:36px}
+.reg b{font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stat{background:var(--card);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:"M PLUS Rounded 1c";font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--sub)}
+/* spot card */
+.art{border-radius:18px;overflow:hidden;aspect-ratio:400/220;background:var(--card)}
+.art svg,.art img{width:100%;height:100%;display:block;object-fit:cover}
+.facts{display:grid;gap:6px;margin:12px 0}
+.facts div{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;font-size:15px}
+.facts dt{color:var(--sub);font-weight:700;font-size:13px;padding-top:2px}
+.facts dd{margin:0}
+.stars{color:var(--gold);letter-spacing:1px}
+.photos{display:flex;gap:8px;overflow-x:auto}
+.photos img{width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none}
+/* pack */
+.packbox{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px}
+.pack{width:210px;height:290px;border:0;border-radius:22px;background:linear-gradient(160deg,#2a5bd7,#16204a 70%);color:#fff;box-shadow:0 18px 40px rgba(22,32,74,.45),inset 0 0 0 3px rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:float 3s ease-in-out infinite;position:relative;overflow:hidden}
+.pack::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);animation:shine 2.6s infinite;pointer-events:none}
+.pack b{font-family:"M PLUS Rounded 1c";font-size:24px}
+.pack small{opacity:.85;font-weight:700}
+@keyframes float{50%{transform:translateY(-8px) rotate(-1deg)}}
+@keyframes shine{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+.cards{display:grid;gap:14px;margin-top:14px}
+.qc{border-radius:20px;background:var(--bg);box-shadow:0 8px 26px rgba(20,30,80,.16);overflow:hidden;animation:deal .6s both}
+.qc:nth-child(2){animation-delay:.25s}.qc:nth-child(3){animation-delay:.5s}
+@keyframes deal{from{transform:translateY(40px) rotateY(80deg);opacity:0}}
+.qc .art{border-radius:0}
+.qc .body{padding:14px}
+.qc h3{font-size:20px;margin:6px 0 4px}
+.qc.myst .art{filter:grayscale(1) brightness(.45)}
+.likes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.likes button{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:800}
+.likes button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.match{outline:3px solid var(--coral)}
+/* memo */
+.mem{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:8px;margin-bottom:10px}
+.mem .d{font-size:13px;color:var(--sub);font-weight:700}
+.mem .photos img{width:120px;height:120px}
+.item{display:flex;gap:12px;align-items:center;border:0;text-align:left;background:var(--card);border-radius:14px;padding:12px;width:100%}
+.item small{display:block;color:var(--sub);font-size:13px}
+.thumb{width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none;background:var(--line)}
+.thumb svg,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{position:relative;border:0;background:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--sub)}
+nav button[aria-current=page]{color:var(--blue)}
+nav svg{width:24px;height:24px}
+nav .dot{position:absolute;top:10px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:var(--coral);border:2px solid var(--bg)}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,14,35,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.panel h2{margin:12px 0 4px;font-size:24px}
+.panel .x{float:right;margin:-6px -6px 0 0}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+label.f{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
+.chk{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}
+.chk input{width:22px;height:22px;accent-color:var(--blue)}
+.toast{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:60;width:max-content;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pop .3s}
+@keyframes pop{from{transform:translate(-50%,-16px) scale(.9);opacity:0}}
+.lvcard{border-radius:20px;padding:18px;color:#fff;background:linear-gradient(150deg,#2a5bd7,#16204a);margin-top:12px}
+.lvcard .lv{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:44px;line-height:1}
+.lvcard .ttl{font-family:"M PLUS Rounded 1c";font-weight:800;font-size:20px}
+.lvcard .bar{background:rgba(255,255,255,.25);margin-top:10px;height:10px}.lvcard .bar i{background:var(--sun)}
+.coin{display:inline-flex;align-items:center;gap:6px;font-family:"M PLUS Rounded 1c";font-weight:800}
+.coin::before{content:"";width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe27a,#e8a800);box-shadow:inset 0 0 0 2px #c98d00}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.it{border:0;padding:0;background:none;text-align:center;display:grid;gap:4px;font-size:13px;font-weight:700;line-height:1.3}
+.it .fr{aspect-ratio:1;border-radius:16px;overflow:hidden;position:relative;box-shadow:0 0 0 3px #c5cbd8}
+.it .fr svg{width:100%;height:100%;display:block}
+.it.R .fr{box-shadow:0 0 0 3px #4f8cff,0 0 14px rgba(79,140,255,.45)}
+.it.SR .fr{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(232,168,0,.6)}
+.it.SR .fr::after,.drop.SR .fr::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%);animation:shine 2.4s infinite}
+.it.none .fr{box-shadow:0 0 0 2px var(--line);background:var(--card)}
+.it.none .fr svg{filter:brightness(0) opacity(.18)}
+.it.none{color:var(--sub)}
+.rar{font-size:12px;font-weight:800;border-radius:6px;padding:0 6px;color:#fff;background:#8a93a8;justify-self:center}
+.rar.R{background:#4f8cff}.rar.SR{background:var(--gold)}.rar.SECRET{background:#9b5de5}
+.shop{display:grid;gap:8px}
+.shop .item b{display:block}
+.res-h{text-align:center;margin-top:6px}
+.res-h h2{font-size:30px;margin:0}
+.gain{display:flex;justify-content:center;gap:18px;margin-top:10px;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:22px}
+.lvup{border-radius:18px;padding:16px;text-align:center;background:linear-gradient(150deg,#ffcf4a,#ff8a4d);color:#3a1a00;margin-top:14px;animation:pop2 .6s .4s both}
+.lvup b{font-family:"M PLUS Rounded 1c";font-size:26px;display:block}
+@keyframes pop2{from{transform:scale(.6);opacity:0}}
+.drops{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.drop{width:140px;text-align:center;animation:flip .7s both}
+.drop:nth-child(2){animation-delay:.35s}.drop:nth-child(3){animation-delay:.7s}
+.drop .fr{aspect-ratio:1;border-radius:18px;overflow:hidden;position:relative;box-shadow:0 0 0 3px #c5cbd8}
+.drop.R .fr{box-shadow:0 0 0 3px #4f8cff,0 0 18px rgba(79,140,255,.5)}
+.drop.SR .fr,.drop.SECRET .fr{box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(232,168,0,.7)}
+.drop .fr svg{width:100%;height:100%;display:block}
+.drop b{display:block;font-size:14px;margin-top:6px;line-height:1.3}
+@keyframes flip{from{transform:rotateY(90deg) scale(.8);opacity:0}}
+.xpbar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--coral));border-radius:9px;transition:width 1.2s ease-out}
+.gold .pack,.pack.gold{background:linear-gradient(160deg,#ffd75e,#c98d00 70%)}
+a{color:var(--blue)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><b>休日の冒険図鑑</b><span class="row" style="gap:4px"><span class="sync" id="sync"></span><button class="chip" id="whochip" data-a="who" style="min-height:36px;padding:0 12px;font-size:13px" hidden></button><button class="ib" data-a="settings" aria-label="設定"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></span></div>
+<main id="v"><p class="wrap">読み込み中…</p></main>
+<nav><div class="in">
+<button data-go="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>マップ</button>
+<button data-go="pack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 8l1.5 3 3 .4-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.4z"/></svg>今週のパック<span class="dot" id="packdot" hidden></span></button>
+<button data-go="vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h16v11H4z"/><path d="M4 9l2-5h12l2 5M12 13v3"/></svg>宝物庫<span class="dot" id="vaultdot" hidden></span></button>
+<button data-go="memo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>思い出</button>
+</div></nav>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
+<input type="file" id="pick" accept="image/*" multiple hidden>
+
+<script>
+{
+/* ================= スポット（サンプル。目安の時間・費用は出発前に確認する前提） =================
+ r:エリア lat/lon cm:星川から車の目安(分) m:季節の月 lv:冒険度1-3 art:[空,背景,中景,前景] */
+const SPOTS=[
+{id:"hoshiten",t:"星天qlayで高架下さんぽ",p:"星天qlay（星川〜天王町）",r:"yoko",lat:35.4585,lon:139.5905,cm:5,car:"徒歩・自転車",cost:"無料〜",when:"いつでも",do:"高架下に並ぶお店をのぞく。入ったことのない店に1軒入るのがお題。",why:"家からいちばん近い冒険。体力ゼロの日でも霧が晴れる。",prep:[],lv:1,art:["day","city","town","people"]},
+{id:"aeon",t:"イオンで知らない店を3軒開拓",p:"イオン天王町",r:"yoko",lat:35.4542,lon:139.5968,cm:5,car:"徒歩・自転車",cost:"〜2,000円",when:"雨の日にも",do:"いつも素通りする店に3軒入る。フードコートは相手のメニューをじゃんけんで決める。",why:"いつもの場所も、お題があると新しい。",prep:[],lv:1,art:["day","city","town","none"]},
+{id:"hodogaya",t:"保土ケ谷公園で芝生ピクニック",p:"県立保土ケ谷公園",r:"yoko",lat:35.4535,lon:139.5832,cm:10,car:"車10分・徒歩圏",cost:"無料",m:[3,4,5,9,10,11],when:"春と秋の晴れた昼",do:"お弁当とレジャーシートで芝生へ。昼寝までがセット。",why:"近所で季節を感じられる。",prep:["レジャーシート","お弁当"],lv:1,art:["day","hills","field","people"]},
+{id:"sankeien",t:"三溪園で古い庭園さんぽ",p:"三溪園",r:"yoko",lat:35.4165,lon:139.6625,cm:25,car:"約25分",cost:"入園料あり（要確認）",when:"紅葉や梅の季節",do:"池のまわりを一周して、塔の見える場所で休憩。",why:"横浜とは思えない静けさ。",prep:[],lv:1,art:["day","hills","lake","pagoda"]},
+{id:"osanbashi",t:"夜の大さん橋で港を眺める",p:"大さん橋",r:"yoko",lat:35.4515,lon:139.6475,cm:20,car:"約20分",cost:"無料（駐車場代）",when:"夜",do:"屋上の芝生デッキを歩き、みなとみらいの夜景を正面から見る。",why:"仕事帰りでも行ける夜の冒険。",prep:[],lv:1,art:["night","city","sea","none"]},
+{id:"chukagai",t:"中華街で食べ歩き",p:"横浜中華街",r:"yoko",lat:35.4425,lon:139.6455,cm:20,car:"約20分",cost:"1人 2,000円〜",when:"いつでも",do:"一人一品ずつ、気になる屋台の食べ物を選んで交換する。",why:"雨でも楽しめる定番。",prep:[],lv:1,art:["day","city","town","lantern"]},
+{id:"nogeyama",t:"野毛山動物園をゆっくり",p:"野毛山動物園",r:"yoko",lat:35.4465,lon:139.6235,cm:15,car:"約15分",cost:"入園無料",when:"晴れた午前",do:"お気に入りの動物を一匹ずつ決めて、その前で写真を撮る。",why:"無料なのに、ちゃんと非日常。",prep:[],lv:1,art:["day","hills","forest","none"]},
+{id:"maioka",t:"舞岡公園でホタルを探す",p:"舞岡公園",r:"yoko",lat:35.3855,lon:139.5555,cm:20,car:"約20分",cost:"無料",m:[6],when:"6月の風がない蒸し暑い夜",do:"ライトを消して、田んぼのまわりで光を探す。",why:"6月だけ開く、近所の秘密のステージ。",prep:["虫よけ","暗い色の服"],lv:1,art:["night","hills","field","none"]},
+{id:"uminokoen",t:"海の公園で潮干狩り",p:"海の公園（金沢区）",r:"yoko",lat:35.3385,lon:139.6335,cm:30,car:"約30分",cost:"道具代程度",m:[4,5,6],when:"大潮の日の干潮前後",do:"熊手で砂を掘ってアサリを探す。夜はそのまま酒蒸しに。",why:"取った食材で夕飯。休日が一日つながる。",prep:["潮見表を確認","熊手","バケツ・クーラーボックス"],lv:1,art:["day","hills","sea","people"]},
+{id:"kojo",t:"川崎の工場夜景",p:"川崎の臨海部",r:"yoko",lat:35.505,lon:139.745,cm:30,car:"約30分",cost:"無料",when:"夜",do:"ドライブで工場地帯を回り、光る煙突を眺める。",why:"ゲームのダンジョンのような景色。",prep:[],lv:1,art:["night","factory","sea","none"]},
+{id:"jogashima",t:"城ヶ島で夜明けを見る",p:"城ヶ島",r:"miura",lat:35.1345,lon:139.6125,cm:75,car:"約75分",cost:"駐車場代程度",when:"日の出の30分前に到着",do:"暗いうちに出発して、灯台の近くで空の色が変わっていくのを見る。",why:"夜明け前に出発する冒険感。帰りに三崎で朝ごはん。",prep:["日の出時刻を確認","防寒着","温かい飲み物"],lv:2,art:["dawn","island","sea","lighthouse"]},
+{id:"misaki",t:"三崎港でまぐろ朝ごはん",p:"三崎港",r:"miura",lat:35.1425,lon:139.6205,cm:70,car:"約70分",cost:"1人 2,000〜3,000円目安",when:"朝（朝市の日は要確認）",do:"港の食堂でまぐろの朝ごはん。市場で夕飯の魚も買って帰る。",why:"城ヶ島の夜明けとセットにすると最強の朝。",prep:["現金"],lv:2,art:["dawn","hills","sea","boat"]},
+{id:"arasaki",t:"荒崎の磯で生き物探し",p:"荒崎公園",r:"miura",lat:35.1925,lon:139.6025,cm:60,car:"約60分",cost:"駐車場代程度",m:[4,5,6,7,8,9],when:"干潮の前後2時間",do:"岩場の潮だまりで、カニや小魚やヤドカリを探す。",why:"夢中になれる宝探し。気づいたら2時間たっている。",prep:["潮見表を確認","濡れていい靴","小さな網"],lv:2,art:["day","rock","sea","none"]},
+{id:"morito",t:"森戸海岸で夕日と富士山",p:"森戸海岸（葉山）",r:"miura",lat:35.2685,lon:139.5745,cm:45,car:"約45分",cost:"駐車場代程度",when:"日の入り前後。冬は富士山が見えやすい",do:"砂浜に座って、海の向こうに沈む夕日を見る。",why:"思い立ったら午後からでも行ける絶景。",prep:["日の入り時刻を確認"],lv:1,art:["sunset","fuji","sea","none"]},
+{id:"kurihama",t:"フェリーで東京湾を渡る",p:"久里浜港→金谷港",r:"miura",lat:35.2235,lon:139.7205,cm:60,car:"約60分＋船",cost:"車両運賃が必要（要確認）",when:"天気のいい日",do:"車ごとフェリーに乗って房総へ。甲板で風に当たる。",why:"船で別のエリアに渡る、RPGのような移動。",prep:["時刻表を確認"],lv:2,art:["day","hills","sea","ferry"]},
+{id:"kamakura",t:"朝の鎌倉で路地さんぽ",p:"鎌倉",r:"shonan",lat:35.3195,lon:139.5505,cm:40,car:"約40分",cost:"〜3,000円",when:"人の少ない朝8時前",do:"大通りを避けて路地を選んで歩く。気になる店でモーニング。",why:"混む前の鎌倉は別の町。",prep:[],lv:1,art:["day","hills","town","torii"]},
+{id:"meigetsuin",t:"北鎌倉のあじさいの寺",p:"明月院（北鎌倉）",r:"shonan",lat:35.336,lon:139.549,cm:40,car:"約40分",cost:"拝観料あり（要確認）",m:[6],when:"6月の雨上がり",do:"青いあじさいの参道をゆっくり歩く。",why:"雨の日こそ映える、6月だけの景色。",prep:[],lv:1,art:["day","hills","flower","torii"]},
+{id:"enoshima",t:"江の島の裏側・岩屋まで歩く",p:"江の島",r:"shonan",lat:35.2985,lon:139.4785,cm:45,car:"約45分",cost:"〜3,000円",when:"晴れた日",do:"参道を抜けて、島の裏側の岩場と洞窟まで歩く。",why:"有名な場所の、まだ知らない奥。",prep:["歩きやすい靴"],lv:1,art:["day","island","sea","none"]},
+{id:"oyama",t:"大山に登って海を見下ろす",p:"大山（伊勢原）",r:"tanzawa",lat:35.4405,lon:139.2315,cm:60,car:"約60分",cost:"ケーブルカー代（使う場合）",when:"朝早く出発",do:"ケーブルカーで神社まで行き、余力があれば山頂へ。相模湾が見える。",why:"身体を使った充実感。登山の入門編。",prep:["歩きやすい靴","水","行動食"],lv:2,art:["day","mtn","forest","torii"]},
+{id:"tonodake",t:"塔ノ岳で山頂ごはん",p:"塔ノ岳（大倉尾根）",r:"tanzawa",lat:35.4505,lon:139.1635,cm:60,car:"約60分",cost:"駐車場代程度",m:[4,5,6,9,10,11],when:"早朝スタート",do:"長い尾根を登り切って、山頂でバーナーを使ってラーメンを作る。",why:"スノボのように、数時間夢中になって身体が満たされる。",prep:["登山靴","雨具","バーナー","ヘッドライト"],lv:3,art:["day","mtn","forest","people"]},
+{id:"miyagase",t:"宮ヶ瀬湖のイルミネーション",p:"宮ヶ瀬湖",r:"tanzawa",lat:35.5435,lon:139.2485,cm:60,car:"約60分",cost:"無料（開催期間は要確認）",m:[11,12],when:"冬の夜",do:"湖畔の大きなツリーと光を見て、温かい飲み物で暖まる。",why:"冬の夜ドライブの目的地。",prep:["防寒着"],lv:1,art:["night","mtn","lake","lantern"]},
+{id:"doshi",t:"道志のキャンプ場で1泊",p:"道志村のキャンプ場",r:"tanzawa",lat:35.53,lon:139.05,cm:90,car:"約90分",cost:"サイト代（要確認）",m:[4,5,6,9,10,11],when:"金曜に予約、土曜の昼に出発",do:"川沿いにテントを張って、焚き火で夕飯。夜は星を見る。",why:"準備も含めて丸一日夢中になれる、二人のキャンプの拠点。",prep:["予約","テント・寝袋","焚き火台","食材"],lv:3,art:["sunset","mtn","forest","tent"]},
+{id:"sagamiko",t:"相模湖で手漕ぎボート",p:"相模湖",r:"tanzawa",lat:35.6125,lon:139.1925,cm:60,car:"約60分",cost:"ボート代（要確認）",when:"風の弱い晴れた日",do:"交代でオールを漕いで湖の真ん中へ。",why:"ふたりの息が合うか試される。",prep:[],lv:1,art:["day","mtn","lake","boat"]},
+{id:"kyukaido",t:"箱根旧街道の石畳と茶屋",p:"箱根旧街道",r:"hakone",lat:35.2035,lon:139.0435,cm:80,car:"約80分",cost:"〜2,000円",when:"晴れた日の午前",do:"苔むした石畳を歩き、茶屋で甘酒休憩。",why:"昔の旅人と同じ道を歩く冒険。",prep:["滑りにくい靴"],lv:2,art:["day","mtn","forest","none"]},
+{id:"ashinoko",t:"富士山を見に行く湖畔ドライブ",p:"芦ノ湖周辺",r:"hakone",lat:35.2335,lon:138.9935,cm:90,car:"約90分",cost:"有料道路代（要確認）",m:[11,12,1,2],when:"冬の晴れた朝",do:"展望できる道を走って、湖と富士山を一緒に見る。",why:"ドライブ好きの二人の王道。",prep:[],lv:1,art:["day","fuji","lake","none"]},
+{id:"manazuru",t:"真鶴半島で港ランチと岬さんぽ",p:"真鶴",r:"hakone",lat:35.1455,lon:139.1475,cm:70,car:"約70分",cost:"1人 2,000円〜",when:"晴れた日",do:"港で魚のランチ。岬の森を抜けて、海の岩場まで下りる。",why:"観光地っぽくない、静かな港町。",prep:[],lv:1,art:["day","rock","sea","boat"]},
+{id:"mikan",t:"小田原でみかん狩り",p:"小田原のみかん園",r:"hakone",lat:35.27,lon:139.13,cm:60,car:"約60分",cost:"入園料あり（要確認）",m:[10,11,12],when:"秋〜冬の晴れた日",do:"一番甘い木を見つける勝負。",why:"季節限定。帰りに温泉も寄れる。",prep:[],lv:1,art:["day","hills","field","none"]},
+{id:"yumoto",t:"箱根の日帰り温泉でとろける",p:"箱根湯本",r:"hakone",lat:35.233,lon:139.105,cm:70,car:"約70分",cost:"入浴料（要確認）",when:"遊んだあとの夕方",do:"山歩きやドライブのあとに、温泉で一日を締める。",why:"疲れた身体ごとご褒美になる。",prep:["タオル"],lv:1,art:["day","mtn","forest","steam"]},
+{id:"asagiri",t:"朝霧高原で冬キャンプと星空",p:"朝霧高原",r:"fuji",lat:35.415,lon:138.575,cm:120,car:"約2時間",cost:"サイト代（要確認）",m:[11,12,1,2,3],when:"晴れて風の弱い週末",do:"富士山の真下でキャンプ。夜は寒さに耐えて満天の星を見る。",why:"キャンプの上級クエスト。ここまで来たら一人前。",prep:["冬用寝袋","暖房器具","厚手の防寒着","予約"],lv:3,art:["night","fuji","field","tent"]},
+{id:"kawaguchiko",t:"河口湖を自転車で一周",p:"河口湖",r:"fuji",lat:35.5135,lon:138.7565,cm:110,car:"約110分",cost:"レンタサイクル代（要確認）",m:[4,5,10,11],when:"春と秋",do:"湖畔をぐるっと走り、富士山がきれいに見える場所で休憩。",why:"身体を動かしながら絶景を浴びる。",prep:[],lv:2,art:["day","fuji","lake","none"]},
+{id:"fujisan",t:"富士山に登る",p:"富士山",r:"fuji",lat:35.3605,lon:138.7275,cm:120,car:"約2時間＋",cost:"山小屋代など（要確認）",m:[7,8,9],when:"夏山シーズン。山小屋に1泊",do:"山小屋に泊まり、山頂近くでご来光を見る。",why:"このマップ最大のボス。",prep:["山小屋の予約","防寒着","ヘッドライト","雨具"],lv:3,art:["dawn","fuji","none","people"]},
+{id:"jogasaki",t:"城ヶ崎海岸の吊り橋",p:"城ヶ崎海岸（伊豆）",r:"izu",lat:34.897,lon:139.137,cm:120,car:"約2時間",cost:"駐車場代程度",when:"晴れた日",do:"断崖にかかる吊り橋を渡り、海沿いの遊歩道を歩く。",why:"足がすくむ絶景。伊豆への入り口。",prep:["歩きやすい靴"],lv:2,art:["day","rock","sea","bridge"]},
+{id:"nokogiri",t:"鋸山の地獄のぞき",p:"鋸山（千葉）",r:"boso",lat:35.16,lon:139.835,cm:80,car:"約80分（またはフェリー）",cost:"ロープウェイ代など（要確認）",when:"晴れた日",do:"切り立った岩の先端から、真下をのぞきこむ。",why:"フェリーで渡ってから登ると、冒険感が倍。",prep:["歩きやすい靴"],lv:2,art:["day","mtn","sea","none"]},
+{id:"umihotaru",t:"海の真ん中で休憩する",p:"海ほたる",r:"boso",lat:35.4645,lon:139.8755,cm:40,car:"約40分",cost:"通行料（要確認）",when:"夕方",do:"海の上のパーキングから、夕日と飛行機を眺める。",why:"思い立ってすぐ行ける、海の上の不思議な場所。",prep:[],lv:1,art:["sunset","none","sea","bridge"]},
+{id:"kagura",t:"かぐらで春まで滑る",p:"かぐらスキー場（湯沢）",r:"snow",portal:1,lat:36.85,lon:138.77,cm:150,car:"約2時間30分〜",cost:"リフト券・ガソリン（要確認）",m:[12,1,2,3,4],when:"雪のある週末。春はゆるい雪で一日セッション",do:"標高の高いゲレンデで、新雪から春雪までシーズン通して滑る。",why:"一番夢中になれる遊びの本拠地。",prep:["ウェアとゴーグルの点検","スタッドレス・チェーン","リフト券の割引を確認"],lv:3,art:["snowday","alps","snow","ski"]},
+{id:"kawaba",t:"川場で新雪を滑る",p:"川場スキー場（群馬）",r:"snow",portal:1,lat:36.72,lon:139.17,cm:150,car:"約2時間30分〜",cost:"リフト券・ガソリン（要確認）",m:[12,1,2,3],when:"大雪の翌朝",do:"朝一番のリフトに乗って、まだ誰も滑っていない斜面へ。",why:"パウダーの浮遊感は、他では味わえない。",prep:["天気と積雪を確認","前泊の宿"],lv:3,art:["snowday","alps","snow","ski"]},
+{id:"yuzawaonsen",t:"滑ったあと雪国の温泉へ",p:"越後湯沢",r:"snow",portal:1,lat:36.935,lon:138.81,cm:150,car:"約2時間30分〜",cost:"入浴料（要確認）",m:[12,1,2,3],when:"滑り終わった夕方",do:"雪を見ながら温泉で脚をほぐす。",why:"冬の遠征をきれいに締める。",prep:["タオル"],lv:2,art:["snowday","alps","snow","steam"]}
+];
+const HOMEQ=[
+{id:"h-leather",t:"レザー小物を作る",do:"キーケースやコインケースを、お互いの分ひとつずつ"},
+{id:"h-gear",t:"キャンプ道具を自作する",do:"ウッドテーブルやランタンスタンド。次のキャンプで使う"},
+{id:"h-bread",t:"パンを一から焼く",do:"発酵を待つ間に近所を散歩"},
+{id:"h-curry",t:"スパイスからカレーを作る",do:"二人で別々のスパイスを1つずつ選ぶ"},
+{id:"h-movie",t:"家で映画3本立て",do:"テーマを決めて交互に選ぶ"},
+{id:"h-balcony",t:"ベランダで小さなキャンプ飯",do:"雨の日のキャンプ練習にも"},
+{id:"h-rest",t:"何もしない回復の日",do:"これも立派な休日。昼寝と出前"}
+];
+const REG={yoko:["横浜",139.6,35.49],miura:["三浦半島",139.655,35.2],shonan:["湘南・鎌倉",139.47,35.36],tanzawa:["丹沢・道志",139.12,35.53],hakone:["箱根・西湘",139.02,35.17],fuji:["富士山麓",138.68,35.55],izu:["伊豆",139.0,34.93],boso:["房総",139.93,35.28],snow:["雪山（遠征）",0,0]};
+const ITEM={hoshiten:"高架下の切符",aeon:"開拓者のレシート",hodogaya:"芝生の四つ葉",sankeien:"古庭園の瓦",osanbashi:"港の夜灯",chukagai:"金色の肉まん",nogeyama:"動物園のどんぐり",maioka:"ホタルの小瓶",uminokoen:"アサリの貝殻",kojo:"工場夜景のネジ",jogashima:"夜明けの灯台のかけら",misaki:"まぐろの鱗",arasaki:"潮だまりの宝石",morito:"夕日のシーグラス",kurihama:"フェリーの乗船券",kamakura:"路地裏の鈴",meigetsuin:"青いあじさい",enoshima:"岩屋のろうそく",oyama:"山頂の小石",tonodake:"尾根のバッジ",miyagase:"冬の電球",doshi:"焚き火の炭",sagamiko:"湖のオール",kyukaido:"石畳の苔",ashinoko:"富士見の双眼鏡",manazuru:"港町の浮き",mikan:"いちばん甘いみかん",yumoto:"湯けむりの手ぬぐい",asagiri:"星空のランタン",kawaguchiko:"湖畔のベル",fujisan:"山頂の御来光",jogasaki:"吊り橋のロープ",nokogiri:"地獄のぞきの勇気",umihotaru:"海上のコンパス",kagura:"春雪のゴーグル",kawaba:"パウダーの結晶",yuzawaonsen:"雪国の湯札"};
+const RAR=["","N","R","SR"];
+/* シークレット：[id, 名前, 条件, 判定(p)=>bool, 絵] */
+const SECRETS=[
+["s-dawn","夜明けの羅針盤","夜明けのスポット（城ヶ島・三崎港・富士山）に行く",p=>["jogashima","misaki","fujisan"].some(i=>p.cnt[i]>0),["dawn","island","sea","lighthouse"]],
+["s-regular","常連の鍵","同じスポットに3回行く",p=>Object.values(p.cnt).some(n=>n>=3),["day","city","town","none"]],
+["s-season","季節の押し花","季節限定のスポットに、その季節のうちに3か所行く",p=>p.seasonal>=3,["day","hills","flower","none"]],
+["s-match","息ぴったりの指輪","パックや予定で決めた冒険を3回する",p=>p.planned>=3,["sunset","none","sea","people"]],
+["s-snow","雪山の通行証","雪山エリアに遠征する",p=>SPOTS.some(s=>s.portal&&p.cnt[s.id]>0),["snowday","alps","snow","ski"]],
+["s-home","わが家の灯り","サイドクエストを5回クリアする",p=>p.home>=5,["night","city","town","lantern"]],
+["s-flow","夢中のしるし","「時間を忘れた」を5回つける",p=>p.flow>=5,["sunset","mtn","forest","tent"]],
+["s-all","旅人の地図","すべてのエリアで1か所以上行く",p=>Object.keys(REG).every(r=>SPOTS.some(s=>s.r===r&&p.cnt[s.id]>0)),["day","fuji","lake","none"]]
+];
+const LV=[0,100,250,450,700,1000,1400,1900,2500,3200,4000];
+const TITLES=["","かけだし冒険者","週末の旅人","近所の探検家","霧払い","海と山の案内人","季節の狩人","地図職人","雪と焚き火の達人","伝説のふたり","伝説のふたり・極","伝説のふたり・極"];
+const LVPERK={3:"パックが4枚入りになる",5:"引き直しが週2回になる",7:"黄金パックが毎週1回ひける"};
+const SHOP0=[["ちょっといいスイーツを買う",100],["映画館で映画を観る",150],["ちょっといい焼肉に行く",300],["新しいギアをひとつ買う",500],["温泉旅館に泊まる",1200]];
+const OFFER0=[["マッサージ15分",40],["好きな夕飯を作る",50],["朝ごはんを作る",60],["家事をひとつ代わる",60],["好きな映画に付き合う",30],["次のデート先を決めていい",80]];
+const TAGS=["時間を忘れた","心地よく疲れた","めっちゃ笑った","のんびりした","新しい発見","また行きたい"];
+const HOME={lat:35.4585,lon:139.5905};
+const PORTAL={lon:139.25,lat:35.715};
+
+/* ================= 保存 ================= */
+const KEY="kyujitsu-adv-v2";
+let S={visits:{},marks:{},buys:{},offers:{},plan:null,pack:null,prefs:{a:"わたし",b:"パートナー",onboarded:false}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j,prefs:{...S.prefs,...(j.prefs||{})}}}catch(e){}
+let ME=null;try{ME=localStorage.getItem("kyujitsu-me")}catch(e){}
+const other=w=>w==="A"?"B":"A";const nm=w=>w==="A"?S.prefs.a:S.prefs.b;
+let db=null,assets=null,q=Promise.resolve(),loaded=false;
+const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末に保存できませんでした")}};
+const queue=fn=>{q=q.then(fn).catch(()=>toast("保存できませんでした。通信を確認してください"));return q};
+function putItem(col,id,val){if(val==null)delete S[col][id];else S[col][id]=val;render();if(db)return queue(()=>val==null?db.doc("v2"+col+"/"+id).delete():db.doc("v2"+col+"/"+id).set(val));saveLocal();return Promise.resolve()}
+function putMeta(name,val){S[name]=val;render();if(db)return queue(()=>db.doc("v2meta/"+name).set(val));saveLocal();return Promise.resolve()}
+const setSync=t=>{document.getElementById("sync").textContent=t};
+async function connect(){
+  const use=window.claude&&window.claude.use;if(!use){loaded=true;maybeOnboard();return}
+  let d=null;try{d=await use("db")}catch(e){}
+  if(!d){loaded=true;render();maybeOnboard();return}
+  db=d;try{assets=await use("assets")}catch(e){assets=null}
+  S={visits:{},marks:{},buys:{},offers:{},plan:null,pack:null,prefs:{...S.prefs,onboarded:true}};setSync("同期中…");render();
+  const timer=setTimeout(()=>setSync("つながるまで待っています"),10000);
+  const seen=new Set();const ok=(name,s)=>{if(!s.metadata.fromCache){seen.add(name);if(seen.size>=5&&!loaded){clearTimeout(timer);setSync("ふたりで共有中");loaded=true;maybeOnboard()}}};
+  const bad=()=>{clearTimeout(timer);setSync("同期できませんでした")};
+  for(const col of["visits","marks","buys","offers"])db.collection("v2"+col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;ok(col,s);render()},bad);
+  db.doc("v2meta/plan").onSnapshot(s=>{S.plan=s.exists?{...s.data()}:null;render()},bad);
+  db.doc("v2meta/pack").onSnapshot(s=>{S.pack=s.exists?{...s.data()}:null;render()},bad);
+  db.doc("v2meta/prefs").onSnapshot(s=>{S.prefs=s.exists?{...S.prefs,...s.data()}:{...S.prefs,onboarded:false};ok("prefs",s);render()},bad);
+}
+
+/* ================= 日付 ================= */
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=String(s).split("-").map(Number);return new Date(a,b-1,c)};
+const today=new Date(),MONTH=today.getMonth()+1,WD="日月火水木金土";
+const md=d=>(d.getMonth()+1)+"/"+d.getDate()+"("+WD[d.getDay()]+")";
+const WK=(()=>{const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()),w=d.getDay(),sat=new Date(d);sat.setDate(d.getDate()+(w===0?-1:6-w));const sun=new Date(sat);sun.setDate(sat.getDate()+1);return{key:ymd(sat),sat,sun}})();
+const inSeason=s=>!s.m||s.m.includes(MONTH);
+const mLabel=m=>m.length>1?m[0]+"〜"+m[m.length-1]+"月":m[0]+"月";
+
+/* ================= 地図の計算 ================= */
+const LON0=138.5,LAT1=35.75,KY=1000/0.9,COS=Math.cos(35.3*Math.PI/180),KX=KY*COS,MW=Math.round(1.55*KX),MH=1000,U=KY/111;
+const P=(lon,lat)=>[(lon-LON0)*KX,(LAT1-lat)*KY];
+const km=(a,b)=>Math.hypot((a.lon-b.lon)*111*COS,(a.lat-b.lat)*111);
+const SEA1=[[139.08,34.8],[139.1,34.97],[139.08,35.1],[139.14,35.15],[139.16,35.14],[139.16,35.25],[139.3,35.3],[139.4,35.32],[139.48,35.3],[139.55,35.31],[139.57,35.29],[139.58,35.26],[139.59,35.22],[139.6,35.19],[139.62,35.13],[139.68,35.135],[139.67,35.18],[139.72,35.22],[139.75,35.26],[139.67,35.29],[139.64,35.32],[139.63,35.34],[139.62,35.4],[139.67,35.42],[139.64,35.46],[139.69,35.49],[139.75,35.51],[139.78,35.55],[139.75,35.62],[139.78,35.65],[139.86,35.64],[139.98,35.68],[140.08,35.62],[140.08,35.55],[139.9,35.38],[139.78,35.31],[139.82,35.17],[139.84,35.13],[139.83,35.0],[139.75,34.97],[139.88,34.9],[140.08,35.05],[140.08,34.8]];
+const SEA2=[[138.45,35.12],[138.68,35.13],[138.86,35.08],[138.74,34.97],[138.77,34.9],[138.76,34.8],[138.45,34.8]];
+const LAKES=[[139.0,35.205,5,12],[138.765,35.51,8,4],[138.87,35.415,6,4],[138.585,35.46,4,4],[139.245,35.545,4,5],[139.19,35.61,6,2.5]];
+const pts=a=>a.map(([x,y])=>P(x,y).map(v=>v.toFixed(1)).join(",")).join(" ");
+function inPoly(lon,lat,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>lat)!==(yj>lat)&&lon<(xj-xi)*(lat-yi)/(yj-yi)+xi)c=!c}return c}
+const LANDPTS=[];for(let i=0;i<62;i++)for(let j=0;j<40;j++){const lon=LON0+(i+.5)/62*1.55,lat=LAT1-(j+.5)/40*.9;if(!inPoly(lon,lat,SEA1)&&!inPoly(lon,lat,SEA2))LANDPTS.push({lon,lat})}
+
+/* ================= 状態の判定 ================= */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const short=s=>s.p.replace(/（.*?）/g,"");
+const spot=id=>SPOTS.find(s=>s.id===id)||HOMEQ.find(s=>s.id===id);
+const visitsOf=id=>Object.values(S.visits).filter(v=>v.spot===id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+const visited=id=>Object.values(S.visits).some(v=>v.spot===id);
+function centers(){
+  const c=[{lat:HOME.lat,lon:HOME.lon,r:4.5,id:"home"}];
+  for(const v of Object.values(S.visits)){const s=SPOTS.find(x=>x.id===v.spot);if(s&&!s.portal)c.push({lat:s.lat,lon:s.lon,r:6,id:"v"+v.spot})}
+  for(const m of Object.values(S.marks))if(typeof m.lat==="number")c.push({lat:m.lat,lon:m.lon,r:4,id:"m"+m.id});
+  return c;
+}
+function planFor(){return S.plan&&S.plan.key===WK.key?S.plan:{key:WK.key}}
+const planned=id=>{const p=planFor();return!!((p.sat&&p.sat.spot===id)||(p.sun&&p.sun.spot===id))};
+function known(s,C){if(visited(s.id)||planned(s.id))return true;if(s.portal)return s.id==="kagura"||SPOTS.some(x=>x.portal&&visited(x.id));C=C||centers();return C.some(c=>km(c,s)<=c.r+11)}
+function explored(){const C=centers();let n=0;for(const p of LANDPTS)if(C.some(c=>km(c,p)<=c.r))n++;return Math.round(n/LANDPTS.length*1000)/10}
+function regionStat(r){const L=SPOTS.filter(s=>s.r===r);return{n:L.length,v:L.filter(s=>visited(s.id)).length}}
+const stars=n=>"★".repeat(n)+"☆".repeat(3-n);
+function photoOf(id){for(const v of visitsOf(id))if(v.photos&&v.photos.length)return v.photos[0];return null}
+const photoSrc=p=>p&&p.id?"/_blob/"+encodeURIComponent(p.id):p&&typeof p.u==="string"&&p.u.startsWith("data:image/")?p.u:"";
+
+/* ================= 報酬（記録からすべて計算） ================= */
+function progress(){
+  const V=Object.values(S.visits).filter(v=>spot(v.spot)).sort((a,b)=>((a.date||"0")+(a.id||"")).localeCompare((b.date||"0")+(b.id||"")));
+  let xp=0,coins=0,planned=0,flow=0,home=0,seasonal=0;const cnt={},items=new Set(),regions=new Set();
+  for(const v of V){const s=spot(v.spot);cnt[s.id]=(cnt[s.id]||0)+1;
+    if(!s.art){home++;xp+=30;coins+=5;continue}
+    if(v.past){xp+=20;items.add(s.id);continue}
+    const first=cnt[s.id]===1;
+    const fl=(v.tags||[]).some(t=>t==="時間を忘れた"||t==="心地よく疲れた");
+    xp+=40*s.lv+(first?60:0)+(fl?20:0)+(v.planned?30:0);coins+=10*s.lv+(first?10:0)+(v.planned?5:0);
+    if(first)items.add(s.id);if(v.planned)planned++;if((v.tags||[]).includes("時間を忘れた"))flow++;
+    if(s.m&&v.date&&s.m.includes(parse(v.date).getMonth()+1))seasonal++;}
+  for(const r of Object.keys(REG)){const L=SPOTS.filter(s=>s.r===r);if(L.every(s=>cnt[s.id]>0)){regions.add(r);xp+=200;coins+=100}}
+  const p={xp,cnt,items,regions,planned,flow,home,seasonal};
+  p.secrets=new Set(SECRETS.filter(x=>x[3](p)).map(x=>x[0]));
+  xp+=p.secrets.size*50;p.xp=xp;
+  let lv=1;while(lv<LV.length-1&&xp>=LV[lv])lv++;p.lv=lv;p.cur=xp-LV[lv-1];p.need=(LV[lv]||LV[lv-1]+1000)-LV[lv-1];
+  const spent=Object.values(S.buys).filter(b=>!b.wallet||b.wallet==="pair").reduce((a,b)=>a+(b.price||0),0);p.coinsTotal=coins;p.coins=coins-spent;
+  const pc={A:0,B:0};
+  for(const v of V){const s=spot(v.spot);if(v.past)continue;
+    if(!s.art){if(v.by)pc[v.by]+=5;continue}
+    pc.A+=5*s.lv;pc.B+=5*s.lv;
+    if(v.by&&((v.photos||[]).length||v.note))pc[v.by]+=10;
+    for(const k of["A","B"])pc[k]+=5*((v.prepBy||{})[k]||0);
+    if(v.follow)pc[v.follow]+=15;}
+  p.pcTotal={...pc};
+  for(const b of Object.values(S.buys))if(b.wallet==="A"||b.wallet==="B")pc[b.wallet]-=b.price||0;
+  p.pc=pc;
+  p.goldLeft=Math.max(0,(lv-1)-((S.prefs.goldUsed)||0));
+  return p;
+}
+const rarOf=s=>RAR[s.lv];
+
+/* ================= 風景イラスト ================= */
+let sceneN=0;
+function scene(a){
+  const[sky,back,mid,fg]=a;const uid="s"+(sceneN++);
+  const SK={dawn:["#1b2a6b","#d9708a","#ffc56b"],day:["#3f7be0","#8cc4ff","#cfe7ff"],sunset:["#2f4bb5","#f08a6a","#ffc070"],night:["#0b1240","#1d2766","#34408f"],snowday:["#5f98e2","#b7d6ff","#eef6ff"]}[sky];
+  const dark=sky==="night",warm=sky==="dawn"||sky==="sunset",snowy=sky==="snowday";
+  const hill=dark?"#1f2b5c":warm?"#6a4f8c":snowy?"#9db8e0":"#5aa36f",hill2=dark?"#16204a":warm?"#4a3a73":snowy?"#7f9fd0":"#3f8a58";
+  const mtn=dark?"#28336e":warm?"#5b4f9a":snowy?"#8aa6d6":"#5d7bb8";
+  let o=`<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SK[0]}"/><stop offset=".65" stop-color="${SK[1]}"/><stop offset="1" stop-color="${SK[2]}"/></linearGradient></defs><rect width="400" height="220" fill="url(#${uid})"/>`;
+  if(dark){for(let i=0;i<26;i++){o+=`<circle cx="${(i*73)%400}" cy="${(i*37)%110}" r="${i%4?1:1.7}" fill="#fff" opacity=".85"/>`}o+=`<circle cx="320" cy="42" r="14" fill="#fff5d6"/><circle cx="327" cy="37" r="12" fill="${SK[0]}"/>`}
+  else if(sky==="dawn")o+=`<circle cx="200" cy="150" r="30" fill="#ffd56b"/><circle cx="200" cy="150" r="48" fill="#ffd56b" opacity=".25"/>`;
+  else if(sky==="sunset")o+=`<circle cx="270" cy="138" r="26" fill="#ff9a4a"/><circle cx="270" cy="138" r="44" fill="#ffb36b" opacity=".3"/>`;
+  else o+=`<circle cx="330" cy="46" r="20" fill="#fff2b0"/><circle cx="330" cy="46" r="32" fill="#fff2b0" opacity=".3"/>`;
+  const B={
+    hills:`<path d="M0 150Q60 112 120 138T250 128T400 140V160H0z" fill="${hill}"/>`,
+    mtn:`<polygon points="0,150 60,92 100,124 160,70 220,140 270,100 330,130 400,96 400,160 0,160" fill="${mtn}"/>`,
+    fuji:`<polygon points="70,155 200,58 330,155" fill="${mtn}"/><polygon points="200,58 176,78 188,76 196,84 206,76 214,80 224,78" fill="#fff"/>`,
+    alps:`<polygon points="0,150 50,80 90,120 150,50 210,130 260,70 320,120 400,72 400,160 0,160" fill="${mtn}"/><polygon points="150,50 134,72 146,68 154,76 164,70" fill="#fff"/><polygon points="260,70 248,88 258,84 266,90 274,86" fill="#fff"/><polygon points="50,80 40,96 50,92 58,98" fill="#fff"/>`,
+    city:[...Array(14)].map((_,i)=>{const h=30+((i*53)%60),x=i*29;return`<rect x="${x}" y="${150-h}" width="24" height="${h+10}" fill="${dark?"#222d63":"#6d86b8"}"/>`+(dark?[0,1,2,3].map(k=>`<rect x="${x+5+(k%2)*9}" y="${158-h+Math.floor(k/2)*12}" width="4" height="5" fill="#ffd56b"/>`).join(""):"")}).join(""),
+    factory:`<rect x="20" y="100" width="90" height="60" fill="#222d63"/><rect x="40" y="60" width="10" height="45" fill="#2a3570"/><rect x="70" y="50" width="10" height="55" fill="#2a3570"/><rect x="150" y="90" width="120" height="70" fill="#1f2a5e"/><rect x="200" y="40" width="12" height="55" fill="#2a3570"/><rect x="300" y="110" width="90" height="50" fill="#222d63"/>`+[...Array(18)].map((_,i)=>`<circle cx="${25+i*20}" cy="${105+(i%3)*14}" r="2.2" fill="#ffd56b"/>`).join("")+`<circle cx="45" cy="58" r="3" fill="#ff6a4d"/><circle cx="75" cy="48" r="3" fill="#ff6a4d"/><circle cx="206" cy="38" r="3" fill="#ff6a4d"/>`,
+    island:`<path d="M120 152Q170 96 240 112Q290 120 310 152z" fill="${hill}"/><polygon points="180,112 186,96 192,112" fill="${hill2}"/><polygon points="200,108 207,90 214,108" fill="${hill2}"/>`,
+    rock:`<path d="M0 160L0 110L40 96L70 120L90 104L130 150z" fill="${dark?"#2b2f55":"#6f6a7f"}"/><path d="M280 160L300 120L340 106L370 124L400 100V160z" fill="${dark?"#2b2f55":"#7b7590"}"/>`,
+    none:""
+  };
+  o+=B[back]||"";
+  const water=dark?"#1b2a66":warm?"#7d6fb0":"#3f86d6";
+  const M={
+    sea:`<rect y="150" width="400" height="70" fill="${water}"/><path d="M20 168h40M110 178h50M220 166h36M300 184h60M60 196h50M170 204h40" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>${warm?`<path d="M${sky==="dawn"?185:255} 160h30M${sky==="dawn"?190:260} 172h20" stroke="#ffd56b" stroke-width="3" stroke-linecap="round" opacity=".8"/>`:""}`,
+    lake:`<rect y="152" width="400" height="68" fill="${hill2}"/><ellipse cx="200" cy="182" rx="190" ry="26" fill="${water}"/><path d="M80 182h50M220 190h60" stroke="#fff" stroke-width="2" opacity=".5" stroke-linecap="round"/>`,
+    snow:`<path d="M0 150Q120 140 220 160T400 150V220H0z" fill="#f4f8ff"/><path d="M40 190Q160 170 260 200" stroke="#d8e4f6" stroke-width="3" fill="none"/>`,
+    forest:`<rect y="150" width="400" height="70" fill="${hill2}"/>`+[...Array(16)].map((_,i)=>{const x=i*26+((i*7)%10),y=160+((i*13)%34);return`<polygon points="${x},${y+24} ${x+11},${y-8} ${x+22},${y+24}" fill="${i%2?hill:(dark?"#13204a":"#2e6e49")}"/>`}).join(""),
+    field:`<rect y="148" width="400" height="72" fill="${dark?"#1c2b4a":sky==="day"?"#8fcf6f":"#7a9e66"}"/><path d="M0 176Q200 164 400 180M0 200Q200 186 400 204" stroke="${dark?"#2a3d66":"#a8dc8a"}" stroke-width="3" fill="none"/>`+(dark&&back==="hills"?[...Array(14)].map((_,i)=>`<circle cx="${30+i*27}" cy="${160+(i*17)%50}" r="2.4" fill="#e9ff7a"/>`).join(""):""),
+    flower:`<rect y="148" width="400" height="72" fill="#4f8f5e"/>`+[...Array(40)].map((_,i)=>`<circle cx="${(i*41)%400}" cy="${156+(i*29)%60}" r="${5+(i%3)}" fill="${["#6d8cf0","#9b7cf0","#86b6ff","#c59af0"][i%4]}"/>`).join(""),
+    town:`<rect y="150" width="400" height="70" fill="${dark?"#1a2350":"#d8cfc0"}"/>`+[...Array(6)].map((_,i)=>`<rect x="${10+i*66}" y="132" width="48" height="30" fill="${dark?"#2a3570":"#f3ebdd"}"/><polygon points="${6+i*66},134 ${34+i*66},116 ${62+i*66},134" fill="${["#c0563a","#3f5c9a","#5b8a5a"][i%3]}"/>`).join(""),
+    none:`<rect y="155" width="400" height="65" fill="${hill2}"/>`
+  };
+  o+=M[mid]||"";
+  const F={
+    lighthouse:`<polygon points="296,152 304,96 316,96 324,152" fill="#fff"/><rect x="300" y="112" width="20" height="7" fill="#ff6a4d"/><rect x="302" y="84" width="16" height="12" fill="#ffd56b"/><polygon points="300,84 310,74 320,84" fill="#ff6a4d"/>`,
+    boat:`<path d="M90 172h70l-10 14h-50z" fill="#fff"/><rect x="118" y="148" width="4" height="24" fill="#fff"/><polygon points="122,150 146,168 122,168" fill="#ffd56b"/>`,
+    ferry:`<path d="M140 176h150l-14 18H150z" fill="#fff"/><rect x="170" y="158" width="90" height="18" fill="#f2f2f2"/><rect x="190" y="146" width="44" height="12" fill="#ff6a4d"/>`+[0,1,2,3,4].map(i=>`<rect x="${178+i*16}" y="163" width="9" height="6" fill="#3f86d6"/>`).join(""),
+    tent:`<circle cx="250" cy="200" r="34" fill="#ffb347" opacity=".25"/><polygon points="120,206 160,150 200,206" fill="#ff8a4d"/><polygon points="160,150 168,206 152,206" fill="#ffd27a"/><path d="M240 208l20-6M240 202l20 6" stroke="#6b3e22" stroke-width="4" stroke-linecap="round"/><path d="M250 176c6 8 9 14 6 22h-12c-3-8 0-14 6-22z" fill="#ff7a3d"/><path d="M250 186c3 4 4 8 2 12h-4c-2-4-1-8 2-12z" fill="#ffe066"/>`,
+    torii:`<rect x="168" y="120" width="8" height="46" fill="#d9442b"/><rect x="224" y="120" width="8" height="46" fill="#d9442b"/><rect x="156" y="112" width="88" height="8" rx="2" fill="#d9442b"/><rect x="164" y="126" width="72" height="5" fill="#d9442b"/>`,
+    pagoda:`<rect x="292" y="80" width="6" height="74" fill="#5a3a2a"/><g fill="#7a4a32"><polygon points="270,112 295,100 320,112"/><polygon points="272,126 295,114 318,126"/><polygon points="274,140 295,128 316,140"/></g>`,
+    lantern:[...Array(9)].map((_,i)=>`<circle cx="${30+i*42}" cy="${(70+Math.sin(i)*8).toFixed(1)}" r="7" fill="${dark?"#ffd56b":"#e0472b"}"/>`).join("")+`<path d="M20 68Q200 92 390 66" stroke="${dark?"#ffd56b":"#7a2a1a"}" stroke-width="1.5" fill="none" opacity=".7"/>`,
+    steam:`<ellipse cx="200" cy="196" rx="120" ry="16" fill="#9fd0e8"/><path d="M160 186c-8-12 8-18 0-30M200 184c-8-12 8-18 0-30M240 186c-8-12 8-18 0-30" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>`,
+    bridge:`<path d="M0 132Q200 172 400 132" stroke="#e9e2d0" stroke-width="5" fill="none"/><path d="M0 120Q200 150 400 120" stroke="#b9a98a" stroke-width="2" fill="none"/>`,
+    ski:`<g transform="rotate(-14 230 170)"><rect x="196" y="186" width="70" height="7" rx="3" fill="#ff6a4d"/><circle cx="232" cy="146" r="8" fill="#1a1d29"/><path d="M222 186l6-30h10l8 30" fill="#2a5bd7"/><path d="M226 162l-18 10M238 160l20-6" stroke="#2a5bd7" stroke-width="5" stroke-linecap="round"/></g><path d="M120 206q40-18 90-14" stroke="#fff" stroke-width="5" fill="none" opacity=".9"/>`,
+    people:`<g fill="#1a1d29"><circle cx="186" cy="158" r="6"/><rect x="180" y="164" width="12" height="20" rx="5"/><circle cx="212" cy="158" r="6"/><rect x="206" y="164" width="12" height="20" rx="5"/></g><rect x="180" y="168" width="12" height="10" fill="#ff6a4d"/><rect x="206" y="168" width="12" height="10" fill="#ffc83d"/>`,
+    none:""
+  };
+  return o+(F[fg]||"")+"</svg>";
+}
+
+/* ================= 地図の描画 ================= */
+let view="map",vb=null,mapEl=null,newCircle=null;
+function baseMap(){
+  const mt=(lon,lat,s,snow)=>{const[x,y]=P(lon,lat);return`<polygon points="${x-14*s},${y+10*s} ${x},${y-12*s} ${x+14*s},${y+10*s}" fill="light-dark(#a89874,#55557a)"/>${snow?`<polygon points="${x},${y-12*s} ${x-5*s},${y-4*s} ${x+5*s},${y-4*s}" fill="#fff"/>`:""}`};
+  const lab=(lon,lat,t,sz,st)=>{const[x,y]=P(lon,lat);return`<text class="rlbl" x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle" font-size="${sz}"${st?` style="${st}"`:""}>${t}</text>`};
+  return`<rect x="-600" y="-600" width="${MW+1200}" height="${MH+1200}" fill="var(--land)"/>
+<polygon points="${pts(SEA1)}" fill="var(--sea)"/><polygon points="${pts(SEA2)}" fill="var(--sea)"/>
+${LAKES.map(([lon,lat,rx,ry])=>{const[x,y]=P(lon,lat);return`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(rx*U/1.6).toFixed(1)}" ry="${(ry*U/1.6).toFixed(1)}" fill="var(--sea)"/>`}).join("")}
+<polyline points="${pts([[139.19,35.61],[139.3,35.55],[139.36,35.45],[139.37,35.32]])}" fill="none" stroke="var(--sea)" stroke-width="5"/>
+<polyline points="${pts([[139.46,35.5],[139.53,35.47],[139.59,35.46],[139.63,35.46]])}" fill="none" stroke="var(--sea)" stroke-width="3"/>
+${mt(138.7275,35.3605,4,1)}${mt(139.16,35.47,2)}${mt(139.1,35.49,1.6)}${mt(139.23,35.44,1.6)}${mt(139.02,35.24,1.8)}${mt(138.98,35.27,1.4)}${mt(139.835,35.16,1.1)}${mt(138.95,34.95,1.6)}
+${(()=>{const pr=progress();return Object.entries(REG).filter(([k])=>k!=="snow").map(([k,[n,lon,lat]])=>lab(lon,lat,(pr.regions.has(k)?"♛ ":"")+n,22,pr.regions.has(k)?"fill:#e8a800":"")).join("")})()}
+${lab(139.63,35.07,"相模湾",18,"fill:light-dark(#5d8fc0,#4f6fa8)")}${lab(139.8,35.47,"東京湾",16,"fill:light-dark(#5d8fc0,#4f6fa8)")}`;
+}
+function vMap(){
+  const p=planFor(),pk=packReady();
+  const nxt=p.sat||p.sun;const ns=nxt&&spot(nxt.spot);
+  const banner=ns?`<button class="banner" data-a="spot" data-id="${ns.id}"><span class="thumb" style="width:44px;height:44px">${scene(ns.art)}</span><span><small>今週末 ${md(p.sat?WK.sat:WK.sun)}</small><b>${esc(ns.t)}</b></span><span class="go">準備</span></button>`
+    :`<button class="banner" data-go="pack"><span><small>今週末 ${md(WK.sat)}・${md(WK.sun)}</small><b>${pk?"今週のクエストパックが届いています":"今週のパックから行き先を選ぼう"}</b></span><span class="go">${pk?"開ける":"見る"}</span></button>`;
+  const ex=explored();
+  const regs=Object.keys(REG).map(k=>{const r=regionStat(k);return`<div class="reg"><b>${REG[k][0]}</b><span class="bar"><i style="width:${r.v/r.n*100}%"></i></span><span>${r.v}/${r.n}</span></div>`}).join("");
+  const C=centers(),nv=SPOTS.filter(s=>visited(s.id)).length,nk=SPOTS.filter(s=>known(s,C)).length;
+  return`<div class="mapbox" id="mapbox"><svg id="map" role="img" aria-label="冒険マップ"><g id="base">${baseMap()}</g><defs><mask id="fm" maskUnits="userSpaceOnUse" x="-600" y="-600" width="${MW+1200}" height="${MH+1200}"><rect x="-600" y="-600" width="${MW+1200}" height="${MH+1200}" fill="#fff"/><g id="holes"></g></mask>
+<radialGradient id="hole"><stop offset=".62" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<pattern id="cloud" width="160" height="120" patternUnits="userSpaceOnUse"><rect width="160" height="120" fill="var(--fog)"/><circle cx="30" cy="40" r="26" fill="light-dark(#e6ebf5,#1c2449)"/><circle cx="110" cy="80" r="34" fill="light-dark(#e6ebf5,#1c2449)"/><circle cx="140" cy="20" r="18" fill="light-dark(#edf0f7,#19203f)"/></pattern></defs>
+<rect x="-600" y="-600" width="${MW+1200}" height="${MH+1200}" fill="url(#cloud)" opacity=".86" mask="url(#fm)"/><g id="outline" style="pointer-events:none"><polygon points="${pts(SEA1)}" fill="none" stroke="light-dark(#8aa2c8,#4a5a92)" stroke-width="2" stroke-dasharray="6 5"/><polygon points="${pts(SEA2)}" fill="none" stroke="light-dark(#8aa2c8,#4a5a92)" stroke-width="2" stroke-dasharray="6 5"/>${Object.entries(REG).filter(([k])=>k!=="snow").map(([k,[n,lon,lat]])=>{const[x,y]=P(lon,lat);return`<text class="rlbl" x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle" font-size="22" style="fill:light-dark(#9aa3bb,#5d6796)">${n}</text>`}).join("")}</g><g id="pins"></g></svg>
+${banner}<div class="mapctl"><button data-a="zin" aria-label="拡大">＋</button><button data-a="zout" aria-label="縮小">－</button><button data-a="zhome" aria-label="家に戻る"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 11l9-7 9 7v9H3z"/></svg></button></div></div>
+<div class="wrap"><div class="legend"><span><i style="background:var(--coral)"></i>行った場所</span><span><i style="background:#fff;border:3px solid var(--blue)"></i>見つけた場所</span><span><i style="background:#b8bfd0"></i>霧の中の？</span></div>
+<div class="stats"><div class="stat"><b>${ex}<small style="font-size:14px">%</small></b><span>探索度</span></div><div class="stat"><b>${nv}<small style="font-size:14px">/${SPOTS.length}</small></b><span>行った場所</span></div><div class="stat"><b>${nk-nv}</b><span>見つけた未踏の地</span></div></div>
+<h2>エリア</h2><div class="regions">${regs}</div>
+<p class="note">地図はイラストで、位置はおおよそです。時間や費用は目安なので、出かける前に確認してください。</p></div>`;
+}
+function drawMap(){
+  mapEl=document.getElementById("map");if(!mapEl)return;
+  const box=document.getElementById("mapbox");const ar=box.clientHeight/box.clientWidth||1;
+  if(!vb){const[hx,hy]=P(HOME.lon,HOME.lat);const w=520;vb={x:hx-w*.5,y:hy-w*ar*.45,w,h:w*ar}}
+  const C=centers();
+  document.getElementById("holes").innerHTML=C.map(c=>{const[x,y]=P(c.lon,c.lat);return`<circle class="fogc${newCircle&&newCircle.includes(c.id)?" new":""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(c.r*U*1.7).toFixed(1)}" fill="url(#hole)"/>`}).join("");
+  newCircle=null;setVB();
+}
+function setVB(){
+  if(!mapEl)return;const box=document.getElementById("mapbox");if(!box)return;
+  vb.w=Math.min(MW,Math.max(140,vb.w));vb.h=vb.w*(box.clientHeight/box.clientWidth);
+  vb.x=Math.min(MW-vb.w*.3,Math.max(-vb.w*.7,vb.x));vb.y=Math.min(MH-vb.h*.3,Math.max(-vb.h*.7,vb.y));
+  mapEl.setAttribute("viewBox",`${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);drawPins();
+}
+function drawPins(){
+  const g=document.getElementById("pins");if(!g)return;
+  const k=vb.w/(mapEl.clientWidth||400),C=centers(),showL=vb.w<620;
+  let o="";const[hx,hy]=P(HOME.lon,HOME.lat);
+  for(const s of SPOTS){if(s.portal)continue;const[x,y]=P(s.lon,s.lat);const v=visited(s.id),kn=known(s,C),src=v&&photoSrc(photoOf(s.id));
+    o+=`<g class="pin" data-a="spot" data-id="${s.id}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(3)})">`;
+    if(v){o+=src?`<clipPath id="cp-${s.id}"><circle r="15"/></clipPath><circle r="18" fill="var(--coral)"/><image href="${esc(src)}" x="-15" y="-15" width="30" height="30" clip-path="url(#cp-${s.id})" preserveAspectRatio="xMidYMid slice"/>`:`<circle r="15" fill="var(--coral)" stroke="#fff" stroke-width="3"/><path d="M-6 0l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+    else if(kn)o+=`<circle r="14" fill="#fff" stroke="var(--blue)" stroke-width="4"/><text y="5" text-anchor="middle" font-size="13" fill="var(--blue)">${s.lv===3?"★":s.lv===2?"◆":"●"}</text>`;
+    else o+=`<circle r="12" fill="#b8bfd0" stroke="#fff" stroke-width="2" opacity=".9"/><text y="5" text-anchor="middle" font-size="14" fill="#fff">?</text>`;
+    if(showL&&(v||kn))o+=`<text class="lbl" y="${v?34:30}" text-anchor="middle" font-size="12" stroke-width="4">${esc(short(s))}</text>`;
+    o+="</g>"}
+  o+=`<g class="pin" data-a="home" transform="translate(${hx.toFixed(1)},${hy.toFixed(1)}) scale(${k.toFixed(3)})"><circle r="17" fill="var(--blue)" stroke="#fff" stroke-width="3"/><path d="M-8 1l8-7 8 7v8h-16z" fill="#fff"/>${showL?`<text class="lbl" y="32" text-anchor="middle" font-size="13" stroke-width="4">わが家</text>`:""}</g>`;
+  const[px,py]=P(PORTAL.lon,PORTAL.lat);const sv=SPOTS.filter(s=>s.portal&&visited(s.id)).length;
+  o+=`<g class="pin" data-a="portal" transform="translate(${px.toFixed(1)},${py.toFixed(1)}) scale(${k.toFixed(3)})"><rect x="-62" y="-18" width="124" height="36" rx="18" fill="#16204a" stroke="#fff" stroke-width="2"/><text y="6" text-anchor="middle" font-size="14" fill="#fff">↑ 雪山へ ${sv}/3</text></g>`;
+  g.innerHTML=o;
+}
+let ptrs=new Map(),drag=null,moved=0;
+function bindMap(){
+  const svg=document.getElementById("map");if(!svg)return;
+  const toU=px=>px*vb.w/svg.clientWidth;
+  svg.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1)moved=0;drag={vb:{...vb},pts:new Map(ptrs)}});
+  svg.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId)||!drag)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...ptrs.values()],b=[...drag.pts.values()];
+    if(a.length===1&&b.length===1){const dx=a[0].x-b[0].x,dy=a[0].y-b[0].y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>6&&!svg.hasPointerCapture(e.pointerId))svg.setPointerCapture(e.pointerId);vb.x=drag.vb.x-toU(dx);vb.y=drag.vb.y-toU(dy);setVB()}
+    else if(a.length>=2&&b.length>=2){const d0=Math.hypot(b[0].x-b[1].x,b[0].y-b[1].y),d1=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;moved=99;const r=svg.getBoundingClientRect();const mx=((b[0].x+b[1].x)/2-r.left)/r.width,my=((b[0].y+b[1].y)/2-r.top)/r.height;const w=Math.min(MW,Math.max(140,drag.vb.w*d0/d1));vb.w=w;vb.x=drag.vb.x+(drag.vb.w-w)*mx;vb.y=drag.vb.y+(drag.vb.h-w*drag.vb.h/drag.vb.w)*my;setVB()}});
+  const up=e=>{ptrs.delete(e.pointerId);drag={vb:{...vb},pts:new Map(ptrs)}};
+  svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+  svg.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15,e)},{passive:false});
+}
+function zoom(f,e){const svg=document.getElementById("map");if(!svg)return;const r=svg.getBoundingClientRect();const mx=e&&e.clientX!=null?(e.clientX-r.left)/r.width:.5,my=e&&e.clientY!=null?(e.clientY-r.top)/r.height:.5;const w=Math.min(MW,Math.max(140,vb.w*f)),h=w*vb.h/vb.w;vb.x+=(vb.w-w)*mx;vb.y+=(vb.h-h)*my;vb.w=w;setVB()}
+function flyTo(lon,lat,w){if(!mapEl||!document.getElementById("mapbox"))return;const[x,y]=P(lon,lat);vb.w=w||vb.w;const box=document.getElementById("mapbox");vb.h=vb.w*(box.clientHeight/box.clientWidth);vb.x=x-vb.w/2;vb.y=y-vb.h/2;setVB()}
+
+/* ================= クエストパック ================= */
+function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const packReady=()=>!(S.pack&&S.pack.key===WK.key&&S.pack.open);
+function makePack(reroll,gold){
+  const R=rng(hash(WK.key+"/"+reroll+"/"+Object.keys(S.visits).length));
+  const C=centers(),nv=SPOTS.filter(s=>!visited(s.id)&&inSeason(s)&&(!gold||s.lv>=2));
+  const pick=(arr,used)=>{const a=arr.filter(s=>!used.includes(s.id));if(!a.length)return null;const w=a.map(s=>(s.m?2.2:1)*(s.lv===3?1.2:1));let t=R()*w.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++){t-=w[i];if(t<=0)return a[i].id}return a[a.length-1].id};
+  const ids=[];
+  const near=nv.filter(s=>known(s,C)&&s.cm<=45),front=nv.filter(s=>known(s,C)&&s.cm>45),myst=nv.filter(s=>!known(s,C));
+  const pools=gold?[front,myst,front]:[near,front,myst];if(progress().lv>=3)pools.push(front.concat(near));
+  for(const pool of pools){const id=pick(pool,ids)||pick(nv,ids);if(id)ids.push(id)}
+  return{key:WK.key,ids,open:true,A:[],B:[],reroll,gold:!!gold,myst:ids.filter(id=>!known(spot(id),C))};
+}
+function vPack(){
+  const pk=S.pack&&S.pack.key===WK.key&&S.pack.open?S.pack:null;
+  if(!pk)return`<div class="packbox"><button class="pack" data-a="openpack" aria-label="パックを開ける"><small>${md(WK.sat)}・${md(WK.sun)}</small><b>今週の<br>クエストパック</b><small>${progress().lv>=3?4:3}枚入り</small></button><h1 style="font-size:24px;margin-top:28px">タップして開けよう</h1><p class="lead">近場・未踏の地・霧の中の？から1枚ずつ届きます。<br>二人それぞれ推しを選んで、一致したら決まり。</p></div>`;
+  const A=esc(S.prefs.a),Bn=esc(S.prefs.b);
+  const isMyst=id=>pk.myst.includes(id)&&!planned(id)&&!visited(id);
+  const match=pk.ids.filter(i=>pk.A.includes(i)&&pk.B.includes(i));
+  const p=planFor();
+  const cards=pk.ids.map((id,i)=>{const s=spot(id);if(!s)return"";const my=isMyst(id);const label=pk.gold?"黄金":(["近場","未踏の地","霧の中","ボーナス"][i]||"");
+    return`<div class="qc${my?" myst":""}${match.includes(id)?" match":""}"><div class="art">${scene(s.art)}</div><div class="body"><div class="row" style="justify-content:space-between"><span class="tag ${pk.gold?"":i===2?"c":"g"}">${label}</span><span class="rar ${rarOf(s)}">${my?"?":rarOf(s)}</span><span class="stars">${stars(s.lv)}</span></div>
+<h3>${my?"？？？":esc(s.t)}</h3><p class="lead" style="margin:0">${my?`${REG[s.r][0]}のどこか・${esc(s.car)}`:`${esc(short(s))}・${esc(s.car)}・${esc(s.cost)}`}</p>
+<p style="margin:8px 0 0">${my?"霧の向こうにある場所。行くと決めたら正体がわかります。":esc(s.why)}</p>
+${my?"":`<button class="chip" data-a="spot" data-id="${s.id}" style="margin-top:10px;min-height:40px">くわしく見る</button>`}
+<div class="likes"><button data-a="like" data-w="A" data-id="${id}" aria-pressed="${pk.A.includes(id)}">${A}の推し</button><button data-a="like" data-w="B" data-id="${id}" aria-pressed="${pk.B.includes(id)}">${Bn}の推し</button></div></div></div>`}).join("");
+  const dec=match.length?`<div class="mem" style="margin-top:16px;background:color-mix(in srgb,var(--coral) 14%,var(--bg))"><b class="r" style="font-size:18px">推しが一致！</b>${match.map(i=>`<span>「${esc(isMyst(i)?"？？？":spot(i).t)}」はどの日に？</span><div class="chips"><button class="chip" data-a="decide" data-day="sat" data-id="${i}">土曜 ${md(WK.sat)}</button><button class="chip" data-a="decide" data-day="sun" data-id="${i}">日曜 ${md(WK.sun)}</button></div>`).join("")}</div>`:"";
+  const pl=[p.sat&&spot(p.sat.spot)?"土曜「"+esc(spot(p.sat.spot).t)+"」":"",p.sun&&spot(p.sun.spot)?"日曜「"+esc(spot(p.sun.spot).t)+"」":""].filter(Boolean).join("　");
+  return`<div class="wrap"><h1 style="font-size:28px;margin-top:8px">今週のクエスト</h1><p class="lead">${md(WK.sat)}・${md(WK.sun)}。気になるカードに推しを付けよう。</p>${pl?`<p class="tag" style="margin-top:8px">予定：${pl}</p>`:""}${dec}<div class="cards">${cards}</div>
+${(pk.reroll||0)<(progress().lv>=5?2:1)?`<button class="cta sec" data-a="reroll">引き直す（今週あと${(progress().lv>=5?2:1)-(pk.reroll||0)}回）</button>`:""}${progress().goldLeft>0?`<button class="cta" style="background:linear-gradient(90deg,#ffcf4a,#e8a800);color:#3a2a00;box-shadow:0 4px 0 #b07c00" data-a="gold">黄金パックを開ける（残り${progress().goldLeft}）</button>`:""}<p class="note">決まらないときは、マップから好きな場所を選んでも大丈夫です。</p></div>`;
+}
+
+/* ================= 思い出 ================= */
+function vMemo(){
+  const V=Object.values(S.visits).filter(v=>spot(v.spot));
+  const dated=V.filter(v=>v.date).sort((a,b)=>b.date.localeCompare(a.date)),past=V.filter(v=>!v.date);
+  const M=Object.values(S.marks).filter(m=>photoSrc(m.photo)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  let cur="",html="";
+  for(const v of dated){const s=spot(v.spot),d=parse(v.date),mk=d.getFullYear()+"年"+(d.getMonth()+1)+"月";if(mk!==cur){cur=mk;html+=`<h2>${mk}</h2>`}
+    html+=`<div class="mem"><span class="d">${md(d)}</span><button class="item" style="padding:0;background:none" data-a="spot" data-id="${esc(v.spot)}"><span class="thumb">${s.art?scene(s.art):""}</span><span><b>${esc(s.t)}</b><small>${esc(s.p||"わが家のサイドクエスト")}</small></span></button>
+${(v.photos||[]).length?`<div class="photos">${v.photos.map(p=>`<img src="${esc(photoSrc(p))}" alt="" loading="lazy">`).join("")}</div>`:""}
+${(v.tags||[]).length?`<div class="chips">${v.tags.map(t=>`<span class="tag g" style="background:var(--bg)">${esc(t)}</span>`).join("")}</div>`:""}${v.note?`<p style="margin:0">${esc(v.note)}</p>`:""}
+<div><button class="chip" data-a="delv" data-id="${esc(v.id)}" style="min-height:36px;font-size:13px">この記録を消す</button></div></div>`}
+  const ex=explored(),nv=SPOTS.filter(s=>visited(s.id)).length;
+  return`<div class="wrap"><h1 style="font-size:28px;margin-top:8px">ふたりの思い出</h1>
+<div class="stats"><div class="stat"><b>${dated.length}</b><span>冒険の記録</span></div><div class="stat"><b>${nv}</b><span>行った場所</span></div><div class="stat"><b>${ex}%</b><span>探索度</span></div></div>
+${html||'<p class="lead" style="margin-top:20px">冒険から帰ったら、マップのピンから「行ってきた！」を押すとここに並びます。</p>'}
+${M.length?`<h2>写真から見つかった思い出の地</h2><div class="photos">${M.map(m=>`<img src="${esc(photoSrc(m.photo))}" alt="" loading="lazy">`).join("")}</div>`:""}
+${past.length?`<h2>これまでの冒険</h2><div class="regions">${past.map(v=>{const s=spot(v.spot);return`<button class="item" data-a="spot" data-id="${esc(v.spot)}"><span class="thumb">${scene(s.art)}</span><span><b>${esc(s.t)}</b><small>${esc(s.p)}</small></span></button>`}).join("")}</div>`:""}</div>`;
+}
+
+/* ================= 宝物庫 ================= */
+const SHOP=()=>(S.prefs.shop&&S.prefs.shop.length?S.prefs.shop:SHOP0);
+const itemArt=a=>scene(a).replace('preserveAspectRatio="xMidYMid slice"','preserveAspectRatio="xMidYMid slice" viewBox="90 0 220 220"').replace('viewBox="0 0 400 220" ','');
+function vVault(){
+  const pr=progress();
+  const own=Object.values(S.buys).filter(b=>!b.used).sort((a,b)=>(b.at||"").localeCompare(a.at||""));
+  const map=SPOTS.map(s=>{const has=pr.items.has(s.id);return`<button class="it ${has?rarOf(s):"none"}" data-a="item" data-id="${s.id}"><span class="fr">${itemArt(s.art)}</span><span>${has?esc(ITEM[s.id]):"？？？"}</span></button>`}).join("");
+  const sec=SECRETS.map(x=>{const has=pr.secrets.has(x[0]);return`<button class="it ${has?"SR":"none"}" data-a="secret" data-id="${x[0]}"><span class="fr">${itemArt(x[4])}</span><span>${has?esc(x[1]):"シークレット"}</span></button>`}).join("");
+  const nItems=pr.items.size+pr.secrets.size,allItems=SPOTS.length+SECRETS.length;
+  return`<div class="wrap"><h1 style="font-size:28px;margin-top:8px">宝物庫</h1>
+<div class="lvcard"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><span style="opacity:.85;font-weight:700">ふたりの冒険ランク</span><div class="row" style="gap:12px;align-items:baseline"><span class="lv">Lv${pr.lv}</span><span class="ttl">${TITLES[pr.lv]}</span></div></div><span class="coin" style="font-size:22px">${pr.coins}</span></div>
+<div class="bar"><i style="width:${Math.min(100,pr.cur/pr.need*100)}%"></i></div><p style="margin:6px 0 0;font-size:13px;opacity:.9">次のレベルまで ${Math.max(0,pr.need-pr.cur)} EXP${Object.keys(LVPERK).filter(l=>l>pr.lv).slice(0,1).map(l=>`・Lv${l}で「${LVPERK[l]}」`).join("")}</p></div>
+${pr.goldLeft>0?`<button class="cta" style="background:linear-gradient(90deg,#ffcf4a,#e8a800);color:#3a2a00;box-shadow:0 4px 0 #b07c00" data-a="gold">レベルアップ報酬：黄金パックを開ける（残り${pr.goldLeft}）</button>`:""}
+<h2>財布</h2>
+<div class="stats" style="margin-top:0"><div class="stat" style="grid-column:span 1"><b class="coin">${pr.coins}</b><span>ふたりの財布</span></div>${["A","B"].map(w=>`<div class="stat"${ME===w?' style="box-shadow:inset 0 0 0 2px var(--blue)"':""}><b class="coin">${pr.pc[w]}</b><span>${esc(nm(w))}の財布${ME===w?"（自分）":""}</span></div>`).join("")}</div>
+<p class="lead" style="font-size:13px">自分の財布：冒険のたびに二人とも冒険度×5。準備1つにつき+5、写真かひとことを残すと+10、相手の推しに乗ると+15。</p>
+${!ME?`<button class="cta" data-a="who">この端末を使う人を選ぶ</button>`:""}
+<h2>ふたりのごほうび</h2><p class="lead" style="margin-top:-6px">ふたりの財布で交換する、一緒に楽しむごほうび。</p>
+<div class="shop" style="margin-top:10px">${SHOP().map(([t,c],i)=>`<div class="item"><span style="flex:1"><b>${esc(t)}</b><span class="coin" style="font-size:15px">${c}</span></span><button class="chip" data-a="buy" data-id="${i}" ${pr.coins<c?"disabled style=\"opacity:.45;flex:none\"":"style=\"flex:none\""}>交換する</button></div>`).join("")}</div>
+<button class="cta sec" data-a="shopedit">ふたりのごほうびを追加する</button>
+${ME?(()=>{const mine=Object.values(S.offers).filter(o=>o.by===ME),theirs=Object.values(S.offers).filter(o=>o.by===other(ME));
+return`<h2>${esc(nm(other(ME)))}からのごほうび</h2><p class="lead" style="margin-top:-6px">${esc(nm(other(ME)))}が出品した「してあげてもいいこと」。自分の財布で交換。</p>
+<div class="shop" style="margin-top:10px">${theirs.length?theirs.map(o=>`<div class="item"><span style="flex:1"><b>${esc(o.title)}</b><span class="coin" style="font-size:15px">${o.price}</span></span><button class="chip" data-a="offerbuy" data-id="${esc(o.id)}" ${pr.pc[ME]<o.price?"disabled style=\"opacity:.45;flex:none\"":"style=\"flex:none\""}>交換する</button></div>`).join(""):`<p class="lead">まだ出品がありません。${esc(nm(other(ME)))}のスマホ（または右上で切り替え）から出品してもらおう。</p>`}</div>
+<h2>自分が出品しているごほうび</h2><p class="lead" style="margin-top:-6px">${esc(nm(other(ME)))}にしてあげてもいいこと。</p>
+<div class="shop" style="margin-top:10px">${mine.map(o=>`<div class="item"><span style="flex:1"><b>${esc(o.title)}</b><span class="coin" style="font-size:15px">${o.price}</span></span><button class="chip" data-a="offerdel" data-id="${esc(o.id)}" style="flex:none">取り下げ</button></div>`).join("")}</div>
+${mine.length<3?`<p class="lead" style="font-size:13px;margin-top:10px">タップですぐ出品：</p><div class="chips">${OFFER0.filter(q=>!mine.some(o=>o.title===q[0])).map((q,i)=>`<button class="chip" data-a="offerquick" data-id="${OFFER0.indexOf(q)}">${esc(q[0])}・${q[1]}</button>`).join("")}</div>`:""}
+<button class="cta sec" data-a="offeredit">自分で考えて出品する</button>`})():""}
+${(()=>{const un=Object.values(S.buys).filter(b=>!b.used);const pair=un.filter(b=>!b.wallet||b.wallet==="pair"),get=ME?un.filter(b=>b.wallet===ME):[],give=ME?un.filter(b=>b.giver===ME):[];
+const row=(b,label)=>`<div class="item" style="background:color-mix(in srgb,var(--sun) 22%,var(--bg))"><span style="flex:1"><b>${esc(b.title)}</b><small>${label}・${esc(b.at||"")}に交換</small></span><button class="chip" data-a="useticket" data-id="${esc(b.id)}" style="flex:none">使った</button></div>`;
+return (pair.length||get.length||give.length)?`<h2>チケット</h2><div class="shop">${get.map(b=>row(b,esc(nm(b.giver))+"がしてくれる")).join("")}${give.map(b=>row(b,"自分があげる約束")).join("")}${pair.map(b=>row(b,"ふたりで")).join("")}</div>`:""})()}
+<h2>お宝コレクション <span style="font-size:15px;color:var(--sub)">${nItems}/${allItems}</span></h2>
+<div class="items">${map}</div>
+<h2>シークレット</h2><div class="items">${sec}</div>
+<h2>エリアの紋章</h2><div class="chips">${Object.keys(REG).map(r=>{const st=regionStat(r),has=pr.regions.has(r);return`<span class="tag ${has?"":"g"}">${has?"♛ ":""}${REG[r][0]} ${st.v}/${st.n}</span>`}).join("")}</div>
+<p class="note">経験値：冒険度×40、はじめての場所+60、夢中になれた+20、パックや予定で決めた冒険+30、エリア制覇+200。コイン：冒険度×10、はじめての場所+10、エリア制覇+100。</p></div>`;
+}
+function openResult(b,a,opt){
+  const newItems=[...a.items].filter(i=>!b.items.has(i)).map(i=>({art:spot(i).art,name:ITEM[i],r:rarOf(spot(i))}));
+  const newSec=SECRETS.filter(x=>a.secrets.has(x[0])&&!b.secrets.has(x[0])).map(x=>({art:x[4],name:x[1],r:"SECRET"}));
+  const newReg=[...a.regions].filter(r=>!b.regions.has(r));
+  const drops=newItems.concat(newSec).slice(0,6);
+  const up=a.lv>b.lv;
+  openSheet(`${X}<div class="res-h"><span class="tag c">${esc(opt.title||"冒険リザルト")}</span><h2 style="margin-top:10px">${esc(opt.head||"おかえり！")}</h2></div>
+<div class="gain"><span>+${a.xp-b.xp} EXP</span><span class="coin">+${a.coinsTotal-b.coinsTotal}</span></div>
+${(a.pcTotal.A-b.pcTotal.A)||(a.pcTotal.B-b.pcTotal.B)?`<p style="text-align:center;margin:6px 0 0;font-weight:700">自分の財布：${["A","B"].map(w=>`${esc(nm(w))} <span class="coin">+${a.pcTotal[w]-b.pcTotal[w]}</span>`).join("　")}</p>${opt.why&&opt.why.length?`<p class="lead" style="text-align:center;font-size:13px;margin:2px 0 0">${opt.why.map(esc).join("・")}</p>`:""}`:""}
+<div class="row" style="justify-content:space-between;margin-top:12px;font-weight:700"><span>Lv${a.lv} ${TITLES[a.lv]}</span><span class="lead" style="margin:0">${a.cur}/${a.need}</span></div>
+<div class="xpbar"><i id="xpfill" style="width:${up?0:Math.min(100,b.cur/b.need*100)}%"></i></div>
+${up?`<div class="lvup"><b>レベルアップ！ Lv${a.lv}</b>称号「${TITLES[a.lv]}」・黄金パック×${a.lv-b.lv}${LVPERK[a.lv]?`<br>新しい力：${LVPERK[a.lv]}`:""}</div>`:""}
+${drops.length?`<h3 style="text-align:center;margin-top:18px;font-size:18px">お宝を手に入れた！</h3><div class="drops">${drops.map(d=>`<div class="drop ${d.r}"><div class="fr">${itemArt(d.art)}</div><b>${esc(d.name)}</b><span class="rar ${d.r}">${d.r==="SECRET"?"シークレット":d.r}</span></div>`).join("")}</div>`:""}
+${newReg.length?`<div class="lvup" style="background:linear-gradient(150deg,#7fd3ff,#2a5bd7);color:#fff"><b>エリア制覇！</b>${newReg.map(r=>REG[r][0]).join("・")}の紋章 ＋100コイン</div>`:""}
+${opt.found&&opt.found.length?`<div class="mem" style="margin-top:16px"><b>霧の奥に新しい場所が見えた</b><span>${opt.found.map(x=>esc(short(x))).join("、")}</span></div>`:""}
+<button class="cta coral" data-a="close">${opt.btn||"マップで見る"}</button>`);
+  setTimeout(()=>{const f=document.getElementById("xpfill");if(f)f.style.width=Math.min(100,a.cur/a.need*100)+"%"},250);
+}
+
+/* ================= 描画 ================= */
+const Vm=document.getElementById("v");
+function render(){
+  document.querySelectorAll("nav [data-go]").forEach(b=>b.setAttribute("aria-current",b.dataset.go===view?"page":"false"));
+  document.getElementById("packdot").hidden=!packReady();
+  {const wc=document.getElementById("whochip");wc.hidden=!S.prefs.onboarded;wc.textContent=ME?nm(ME):"誰が使う？";}
+  {const pr=progress();document.getElementById("vaultdot").hidden=!(pr.goldLeft>0||SHOP().some(x=>x[1]<=pr.coins)||(ME&&Object.values(S.offers).some(o=>o.by===other(ME)&&o.price<=pr.pc[ME])));}
+  sceneN=0;
+  Vm.innerHTML=view==="pack"?vPack():view==="memo"?vMemo():view==="vault"?vVault():vMap();
+  if(view==="map"){drawMap();bindMap()}
+}
+
+/* ================= シート ================= */
+const SH=document.getElementById("sheet"),PN=document.getElementById("panel");
+const X=`<button class="ib x" data-a="close" aria-label="閉じる"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+function openSheet(h){PN.innerHTML=h;SH.hidden=false;PN.scrollTop=0}
+function closeSheet(){SH.hidden=true;PN.innerHTML=""}
+function openSpot(id){
+  const s=spot(id);if(!s)return;
+  if(!s.art)return openHome();
+  if(!known(s))return openSheet(`${X}<div class="art" style="margin-top:36px;filter:grayscale(1) brightness(.4)">${scene(s.art)}</div><h2 style="letter-spacing:.2em">？？？</h2><p>${REG[s.r][0]}の霧の中にある場所。冒険度 <span class="stars">${stars(s.lv)}</span></p><p class="lead">近くのスポットに行くと霧が晴れて、正体がわかります。</p>`);
+  const p=planFor(),day=p.sat&&p.sat.spot===id?"sat":p.sun&&p.sun.spot===id?"sun":null,checks=day?(p[day].checks||{}):{};
+  const L=visitsOf(id),ph=photoSrc(photoOf(id)),allPh=L.flatMap(v=>v.photos||[]).map(photoSrc).filter(Boolean);
+  openSheet(`${X}<div class="art" style="margin-top:36px">${ph?`<img src="${esc(ph)}" alt="">`:scene(s.art)}</div>
+<div class="row" style="margin-top:12px;justify-content:space-between"><span class="tag g">${REG[s.r][0]}${s.m?"・"+mLabel(s.m)+"限定":""}</span><span class="stars">冒険度 ${stars(s.lv)}</span></div>
+<h2>${esc(s.t)}</h2><p class="lead" style="margin:0">${esc(s.p)}</p>
+<dl class="facts"><div><dt>移動</dt><dd>${esc(s.car)}（星川から）</dd></div><div><dt>費用</dt><dd>${esc(s.cost)}</dd></div><div><dt>時期</dt><dd>${esc(s.when)}</dd></div><div><dt>やること</dt><dd>${esc(s.do)}</dd></div><div><dt>ふたりに</dt><dd>${esc(s.why)}</dd></div></dl>
+<a class="cta sec" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(short(s))}" target="_blank" rel="noopener">Googleマップで開く</a>
+${s.prep.length?`<h3 style="margin-top:18px;font-size:17px">準備</h3>${s.prep.map((t,i)=>`<label class="chk"><input type="checkbox" ${day?"":"disabled"} data-a="chk" data-day="${day||""}" data-i="${i}" ${checks[i]?"checked":""}>${esc(t)}</label>`).join("")}${day?"":'<p class="lead" style="font-size:13px">週末の予定に入れるとチェックできます</p>'}`:""}
+${L.length?`<h3 style="margin-top:18px;font-size:17px">これまで ${L.length}回</h3>${allPh.length?`<div class="photos">${allPh.map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>`:""}${L.filter(v=>v.date).map(v=>`<p class="lead" style="margin:4px 0">${md(parse(v.date))} ${esc((v.tags||[]).join("・"))} ${esc(v.note||"")}</p>`).join("")}`:""}
+<button class="cta coral" data-a="record" data-id="${id}" data-day="${day||""}">行ってきた！</button>
+${day?`<button class="cta sec" data-a="unplan" data-day="${day}">予定から外す</button>`:`<div class="likes"><button data-a="plan" data-day="sat" data-id="${id}">土曜に行く</button><button data-a="plan" data-day="sun" data-id="${id}">日曜に行く</button></div>`}`);
+}
+function openHome(){openSheet(`${X}<h2 style="margin-top:8px">わが家のサイドクエスト</h2><p class="lead">雨の日や、遠出しない日の冒険。</p><div class="regions" style="margin-top:12px">${HOMEQ.map(h=>{const n=visitsOf(h.id).length;return`<div class="item"><span style="flex:1"><b>${esc(h.t)}</b><small>${esc(h.do)}${n?"・"+n+"回":""}</small></span><button class="chip" data-a="record" data-id="${h.id}" style="flex:none">やった！</button></div>`}).join("")}</div>`)}
+function openPortal(){const L=SPOTS.filter(s=>s.portal);openSheet(`${X}<h2 style="margin-top:8px">雪山エリア（遠征）</h2><p class="lead">関越道の先にある、冬だけ開く遠征エリア。</p><div class="regions" style="margin-top:12px">${L.map(s=>{const kn=known(s);return`<button class="item" data-a="spot" data-id="${s.id}"><span class="thumb"${kn?"":' style="filter:grayscale(1) brightness(.4)"'}>${scene(s.art)}</span><span><b>${kn?esc(s.t):"？？？"}</b><small>${kn?esc(s.p):"雪山のどこか"}${visited(s.id)?"・行った":""}</small></span></button>`}).join("")}</div>`)}
+let rec=null;
+function openRecord(id,day){
+  const s=spot(id);rec={id,day,tags:[],photos:[],busy:false};
+  const dflt=day==="sat"?ymd(WK.sat):day==="sun"?ymd(WK.sun):ymd(today);
+  openSheet(`${X}<h2 style="margin-top:8px">おかえり！</h2><p class="lead" style="margin:0">${esc(s.t)}</p>
+<label class="f">どうだった？（いくつでも）</label><div class="chips">${TAGS.map(t=>`<button class="chip" data-a="rtag" data-v="${t}" aria-pressed="false">${t}</button>`).join("")}</div>
+<label class="f">写真（3枚まで。1枚目がマップのピンになります）</label><div class="photos" id="rph"></div><button class="chip" data-a="addph" style="margin-top:8px">＋ 写真を選ぶ</button>
+${db&&!assets?'<p class="lead" style="font-size:13px">この表示では写真を保存できません（編集権限が必要です）</p>':""}
+<label class="f" for="rnote">ひとこと（なくてもOK）</label><input type="text" id="rnote" maxlength="120" placeholder="例：帰りの車でずっと笑ってた">
+<label class="f" for="rdate">日付</label><input type="text" id="rdate" value="${dflt}" inputmode="numeric">
+<button class="cta coral" data-a="save">${s.art?"記録して霧を晴らす":"記録する"}</button>`);
+}
+let ob={sel:[],busy:false};
+function maybeOnboard(){if(loaded&&!S.prefs.onboarded&&!Object.keys(S.visits).length&&SH.hidden)openOnboard()}
+function openOnboard(){
+  const groups=Object.keys(REG).map(r=>`<label class="f">${REG[r][0]}</label><div class="chips">${SPOTS.filter(s=>s.r===r).map(s=>`<button class="chip" data-a="obsel" data-id="${s.id}" aria-pressed="${ob.sel.includes(s.id)||visited(s.id)}">${esc(short(s))}</button>`).join("")}</div>`).join("");
+  openSheet(`<h2 style="margin-top:8px">ようこそ、冒険の地図へ</h2><p class="lead">まずは、これまでに二人で行ったことのある場所をタップしてください。行った場所のまわりの霧が晴れた状態から始まります。</p>
+<button class="cta sec" data-a="obphoto">位置情報つきの写真から探す</button><p class="lead" style="font-size:13px;margin-top:6px">撮影場所が残っている写真なら、自動で地図に思い出を置きます（写真によっては位置情報が消えていることがあります）。</p>
+<div id="obmsg"></div>${groups}
+<button class="cta coral" data-a="obdone">この地図で冒険をはじめる</button>${S.prefs.onboarded?`<button class="cta sec" data-a="close">閉じる</button>`:`<button class="cta sec" data-a="obskip">まっさらから始める</button>`}`);
+}
+let whoCb=null,whoAfter=false;
+function openWho(cb){whoCb=cb||null;openSheet(`${S.prefs.onboarded?X:""}<h2 style="margin-top:8px">この端末は誰が使う？</h2><p class="lead">準備や記録をした人に、自分の財布のコインが入ります。1台を二人で使うときは、右上の名前をタップすると切り替えられます。</p><div class="likes" style="margin-top:16px"><button data-a="setme" data-w="A" aria-pressed="${ME==="A"}">${esc(S.prefs.a)}</button><button data-a="setme" data-w="B" aria-pressed="${ME==="B"}">${esc(S.prefs.b)}</button></div><p class="lead" style="font-size:13px">名前は設定から変えられます。</p>`)}
+function openSettings(){
+  openSheet(`${X}<h2 style="margin-top:8px">設定</h2>
+<label class="f" for="pa">ひとり目の名前</label><input type="text" id="pa" maxlength="12" value="${esc(S.prefs.a)}">
+<label class="f" for="pb">ふたり目の名前</label><input type="text" id="pb" maxlength="12" value="${esc(S.prefs.b)}">
+<button class="cta" data-a="saveprefs">保存</button>
+<button class="cta sec" data-a="reob">行ったことのある場所を追加する</button>
+<h3 style="margin-top:24px;font-size:17px">データの保存先</h3><p class="lead">${db?"共有データベースに保存しています。招待した相手とも同じ地図が見られます。":"この端末のブラウザに保存しています。ブラウザのデータを消すと記録も消えます。"}</p>`);
+}
+
+/* ================= 写真 ================= */
+async function shrink(file,max,type){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=url});const r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return type==="url"?c.toDataURL("image/jpeg",.72):await new Promise(ok=>c.toBlob(ok,"image/jpeg",.82))}finally{URL.revokeObjectURL(url)}}
+async function storePhoto(f,big){if(db){if(!assets)throw new Error("写真は保存できません");const b=await shrink(f,big?1600:900,"blob");const r=await assets.upload(b);return{id:r.id}}return{u:await shrink(f,big?640:360,"url")}}
+function loadExif(){if(window.exifr)return Promise.resolve(window.exifr);return new Promise((ok,ng)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js";s.onload=()=>window.exifr?ok(window.exifr):ng();s.onerror=ng;document.head.appendChild(s)})}
+let pickMode="rec";
+document.getElementById("pick").addEventListener("change",async e=>{
+  const files=[...e.target.files];e.target.value="";
+  if(pickMode==="rec"){for(const f of files.slice(0,3-rec.photos.length)){try{toast("写真を準備中…");rec.photos.push(await storePhoto(f,true))}catch(err){toast(err&&err.message?String(err.message):"写真を読み込めませんでした")}}
+    const box=document.getElementById("rph");if(box)box.innerHTML=rec.photos.map(p=>`<img src="${esc(photoSrc(p))}" alt="">`).join("");return}
+  const say=t=>{const m=document.getElementById("obmsg");if(m)m.innerHTML=`<p class="tag" style="margin-top:10px">${esc(t)}</p>`};
+  say("写真を読み込み中…");let ex;try{ex=await loadExif()}catch(err){say("位置情報を読む部品を読み込めませんでした。場所をタップして選んでください");return}
+  let n=0,near=0;
+  for(const f of files.slice(0,40)){try{const g=await ex.parse(f,{gps:true});if(!g||typeof g.latitude!=="number")continue;
+    const pos={lat:g.latitude,lon:g.longitude};if(pos.lon<137.5||pos.lon>140.6||pos.lat<34.4||pos.lat>37.2)continue;
+    const d=g.DateTimeOriginal instanceof Date?ymd(g.DateTimeOriginal):"";const n1=SPOTS.find(s=>km(s,pos)<3);
+    const photo=await storePhoto(f,false);const id="m-"+newId();await putItem("marks",id,{id,lat:pos.lat,lon:pos.lon,date:d,photo,spot:n1?n1.id:null});n++;
+    if(n1&&!ob.sel.includes(n1.id)){ob.sel.push(n1.id);near++;const b=PN.querySelector(`[data-a=obsel][data-id="${n1.id}"]`);if(b)b.setAttribute("aria-pressed","true")}}catch(err){}}
+  say(n?`${n}枚の写真から思い出の地が見つかりました${near?"（スポット"+near+"か所）":""}`:"位置情報つきの写真が見つかりませんでした。場所をタップして選んでください");
+});
+
+/* ================= 操作 ================= */
+let tt;function toast(t){document.querySelectorAll(".toast").forEach(n=>n.remove());const n=document.createElement("div");n.className="toast";n.textContent=t;document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(()=>n.remove(),4200)}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function go(v){view=v;if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);render();scrollTo(0,0)}
+document.addEventListener("click",async e=>{
+  if(e.target.closest("#map")&&moved>6)return;
+  const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
+  const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+  if(a==="close"){closeSheet();if(whoAfter&&!ME){whoAfter=false;openWho()}}
+  else if(a==="settings")openSettings();
+  else if(a==="spot")openSpot(id);
+  else if(a==="home")openHome();
+  else if(a==="portal")openPortal();
+  else if(a==="zin")zoom(1/1.4);else if(a==="zout")zoom(1.4);else if(a==="zhome")flyTo(HOME.lon,HOME.lat,520);
+  else if(a==="openpack"){await putMeta("pack",makePack(0))}
+  else if(a==="reroll"){await putMeta("pack",makePack((S.pack.reroll||0)+1));scrollTo(0,0)}
+  else if(a==="like"){const pk={...S.pack,A:[...S.pack.A],B:[...S.pack.B]};const w=el.dataset.w;const adding=!pk[w].includes(id);pk[w]=adding?pk[w].concat(id):pk[w].filter(x=>x!==id);pk.first={...(pk.first||{})};if(adding&&!pk.first[id]&&!pk[other(w)].includes(id))pk.first[id]=w;if(!pk.A.includes(id)&&!pk.B.includes(id))delete pk.first[id];await putMeta("pack",pk);if(adding&&pk.first[id]===other(w))toast(nm(w)+"が相手の推しに乗った！ 行ったら＋15コイン")}
+  else if(a==="decide"||a==="plan"){const p={...planFor()};const pk=S.pack&&S.pack.key===WK.key?S.pack:null;const fw=a==="decide"&&pk&&pk.first&&pk.first[id]&&pk.A.includes(id)&&pk.B.includes(id)?other(pk.first[id]):null;p[el.dataset.day]={spot:id,checks:{},follow:fw};closeSheet();const s=spot(id);if(a==="decide")view="map";await putMeta("plan",p);toast((el.dataset.day==="sat"?"土曜":"日曜")+"は「"+s.t+"」に決まり！");if(a==="decide"){history.replaceState(null,"","#map");setTimeout(()=>flyTo(s.lon,s.lat,420),60)}}
+  else if(a==="unplan"){const p={...planFor()};delete p[el.dataset.day];closeSheet();await putMeta("plan",p)}
+  else if(a==="record"){if(!ME){openWho(()=>openRecord(id,el.dataset.day));return}openRecord(id,el.dataset.day)}
+  else if(a==="who")openWho();
+  else if(a==="setme"){ME=el.dataset.w;try{localStorage.setItem("kyujitsu-me",ME)}catch(e){}const cb=whoCb;whoCb=null;closeSheet();render();toast("この端末は「"+nm(ME)+"」として使います");if(cb)cb()}
+  else if(a==="offerbuy"){const o=S.offers[id];if(!o||!ME)return;const pr=progress();if(pr.pc[ME]<o.price){toast("自分の財布のコインが足りません");return}if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="本当に交換？";return}const bid="b-"+newId();await putItem("buys",bid,{id:bid,title:o.title,price:o.price,at:ymd(today),used:false,wallet:ME,giver:o.by});toast("「"+o.title+"」のチケットをゲット！ "+nm(o.by)+"にお願いしよう")}
+  else if(a==="offeradd"||a==="offerquick"){if(!ME){openWho();return}let t,c;if(a==="offerquick"){const q=OFFER0[Number(id)];t=q[0];c=q[1]}else{t=document.getElementById("oft").value.trim();c=Math.max(1,Math.min(99999,parseInt(document.getElementById("ofc").value,10)||0));if(!t){toast("ごほうびを入力してください");return}}const oid="o-"+newId();if(a==="offeradd")closeSheet();await putItem("offers",oid,{id:oid,by:ME,title:t,price:c});toast("「"+t+"」を出品しました")}
+  else if(a==="offeredit")openSheet(`${X}<h2 style="margin-top:8px">ごほうびを出品</h2><p class="lead">${esc(nm(other(ME)))}にしてあげてもいいことを出品しよう。${esc(nm(other(ME)))}が自分のコインで交換できます。</p><label class="f" for="oft">してあげること</label><input type="text" id="oft" maxlength="30" placeholder="例：朝ごはんを作る"><label class="f" for="ofc">コイン</label><input type="text" id="ofc" inputmode="numeric" value="50"><button class="cta coral" data-a="offeradd">出品する</button>`);
+  else if(a==="offerdel"){if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="もう一度で取り下げ";return}await putItem("offers",id,null)}
+  else if(a==="rtag"){const v=el.dataset.v,on=rec.tags.includes(v);rec.tags=on?rec.tags.filter(t=>t!==v):rec.tags.concat(v);el.setAttribute("aria-pressed",String(!on))}
+  else if(a==="addph"){if(rec.photos.length>=3){toast("写真は3枚までです");return}pickMode="rec";document.getElementById("pick").click()}
+  else if(a==="save")saveRecord();
+  else if(a==="delv"){if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="もう一度押すと消えます";return}await putItem("visits",id,null)}
+  else if(a==="obsel"){if(visited(id)&&!ob.sel.includes(id))return;ob.sel=ob.sel.includes(id)?ob.sel.filter(x=>x!==id):ob.sel.concat(id);el.setAttribute("aria-pressed",String(ob.sel.includes(id)))}
+  else if(a==="obphoto"){pickMode="ob";document.getElementById("pick").click()}
+  else if(a==="obdone"||a==="obskip"){
+    if(ob.busy)return;ob.busy=true;const sel=a==="obdone"?ob.sel.filter(i=>!visited(i)):[];
+    const pr0=progress();closeSheet();newCircle=sel.map(i=>"v"+i);view="map";history.replaceState(null,"","#map");
+    for(const sid of sel){const vid="p-"+sid;await putItem("visits",vid,{id:vid,spot:sid,date:"",tags:[],photos:[],past:true})}
+    await putMeta("prefs",{...S.prefs,onboarded:true});ob={sel:[],busy:false};
+    if(!ME)whoAfter=true;
+    if(sel.length){setTimeout(()=>zoom(1.6),500);openResult(pr0,progress(),{title:"これまでの冒険",head:sel.length+"か所の霧が晴れた！",btn:"地図を見る"})}
+  }
+  else if(a==="reob")openOnboard();
+  else if(a==="gold"){const pr=progress();if(pr.goldLeft<1)return;await putMeta("prefs",{...S.prefs,goldUsed:(S.prefs.goldUsed||0)+1});await putMeta("pack",makePack(S.pack&&S.pack.key===WK.key?(S.pack.reroll||0):0,true));go("pack")}
+  else if(a==="buy"){const it=SHOP()[Number(id)];if(!it)return;const pr=progress();if(pr.coins<it[1]){toast("コインが足りません");return}
+    if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="本当に交換？";return}
+    const bid="b-"+newId();await putItem("buys",bid,{id:bid,title:it[0],price:it[1],at:ymd(today),used:false});toast("「"+it[0]+"」と交換しました！");}
+  else if(a==="useticket"){const b=S.buys[id];if(!b)return;await putItem("buys",id,{...b,used:true,usedAt:ymd(today)});toast("チケットを使いました")}
+  else if(a==="shopedit")openSheet(`${X}<h2 style="margin-top:8px">ごほうびを追加</h2><p class="lead">二人で決めた、うれしいごほうびを登録しよう。</p><label class="f" for="sht">ごほうび</label><input type="text" id="sht" maxlength="30" placeholder="例：朝ごはんを作ってもらう券"><label class="f" for="shc">必要なコイン</label><input type="text" id="shc" inputmode="numeric" value="50"><button class="cta coral" data-a="shopadd">追加する</button>${S.prefs.shop&&S.prefs.shop.length?`<button class="cta sec" data-a="shopreset">はじめのリストに戻す</button>`:""}`);
+  else if(a==="shopadd"){const t=document.getElementById("sht").value.trim(),c=Math.max(1,Math.min(99999,parseInt(document.getElementById("shc").value,10)||0));if(!t){toast("ごほうびを入力してください");return}const shop=SHOP().map(x=>[x[0],x[1]]).concat([[t,c]]);closeSheet();await putMeta("prefs",{...S.prefs,shop});toast("ショップに追加しました")}
+  else if(a==="shopreset"){closeSheet();await putMeta("prefs",{...S.prefs,shop:[]})}
+  else if(a==="item"){const s=spot(id),pr=progress(),has=pr.items.has(id);openSheet(`${X}<div class="drop ${has?rarOf(s):""}" style="margin:30px auto 0;width:200px;animation:none"><div class="fr"${has?"":' style="filter:brightness(0) opacity(.2)"'}>${itemArt(s.art)}</div></div><h2 style="text-align:center">${has?esc(ITEM[id]):"？？？"}</h2><p style="text-align:center"><span class="rar ${rarOf(s)}">${rarOf(s)}</span></p><p class="lead" style="text-align:center">${has?esc(s.t)+"で手に入れたお宝":known(s)?"「"+esc(s.t)+"」に行くと手に入る":REG[s.r][0]+"の霧の中で眠っている"}</p>${known(s)?`<button class="cta sec" data-a="spot" data-id="${s.id}">スポットを見る</button>`:""}`)}
+  else if(a==="secret"){const x=SECRETS.find(y=>y[0]===id),has=progress().secrets.has(id);openSheet(`${X}<div class="drop ${has?"SECRET":""}" style="margin:30px auto 0;width:200px;animation:none"><div class="fr"${has?"":' style="filter:brightness(0) opacity(.2)"'}>${itemArt(x[4])}</div></div><h2 style="text-align:center">${has?esc(x[1]):"シークレット"}</h2><p class="lead" style="text-align:center">条件：${esc(x[2])}</p>`)}
+  else if(a==="saveprefs"){const pa=document.getElementById("pa").value.trim()||"わたし",pb=document.getElementById("pb").value.trim()||"パートナー";closeSheet();await putMeta("prefs",{...S.prefs,a:pa,b:pb});toast("保存しました")}
+});
+SH.addEventListener("click",e=>{if(e.target===SH&&PN.querySelector("[data-a=close]"))closeSheet()});
+document.addEventListener("change",async e=>{const el=e.target;if(el.dataset.a!=="chk"||!el.dataset.day)return;const p={...planFor()},d=el.dataset.day;if(!p[d])return;p[d]={...p[d],checks:{...(p[d].checks||{}),[el.dataset.i]:el.checked?(ME||true):false}};await putMeta("plan",p);if(el.checked&&ME)toast(nm(ME)+"が準備 ＋5コイン（自分の財布）")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!SH.hidden&&PN.querySelector("[data-a=close]"))closeSheet()});
+async function saveRecord(){
+  if(rec.busy)return;rec.busy=true;
+  const C0=centers(),before=new Set(SPOTS.filter(s=>known(s,C0)).map(s=>s.id)),pr0=progress();
+  let date=document.getElementById("rdate").value.trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(date))date=ymd(today);
+  const note=document.getElementById("rnote").value.trim(),s=spot(rec.id),first=!visited(rec.id),onMap=s.art&&!s.portal;
+  const vid="v-"+newId();closeSheet();
+  if(onMap){newCircle=["v"+rec.id];view="map";history.replaceState(null,"","#map")}
+  const pd=rec.day?planFor()[rec.day]:null,ok2=pd&&pd.spot===rec.id,prepBy={A:0,B:0};if(ok2)for(const v of Object.values(pd.checks||{}))if(v==="A"||v==="B")prepBy[v]++;
+  await putItem("visits",vid,{id:vid,spot:rec.id,date,tags:rec.tags,photos:rec.photos,note,planned:!!rec.day,by:ME||null,prepBy,follow:ok2&&pd.follow||null});
+  if(rec.day){const p={...planFor()};if(p[rec.day]&&p[rec.day].spot===rec.id){delete p[rec.day];await putMeta("plan",p)}}
+  const C1=centers(),found=SPOTS.filter(x=>!before.has(x.id)&&known(x,C1)&&x.id!==rec.id);
+  const why=[];{const v=S.visits[vid];if(v){if(v.by&&((v.photos||[]).length||v.note))why.push(nm(v.by)+"が記録を残した +10");for(const k of["A","B"])if((v.prepBy||{})[k])why.push(nm(k)+"が準備 +"+5*v.prepBy[k]);if(v.follow)why.push(nm(v.follow)+"が相手の推しに乗った +15")}}
+  openResult(pr0,progress(),{why,head:s.art?(first&&onMap?"霧が晴れた！":"おかえり！"):"サイドクエスト クリア！",title:s.t,found,btn:onMap?"マップで見る":"閉じる"});
+  if(onMap)setTimeout(()=>flyTo(s.lon,s.lat,found.length?560:420),60);
+}
+
+/* ================= 起動 ================= */
+function start(d){
+  if(d&&d.view)view=d.view;const h=location.hash.slice(1);if(["map","pack","vault","memo"].includes(h))view=h;
+  render();addEventListener("resize",()=>{if(view==="map"&&vb)setVB()});
+  connect();
+}
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["map","pack","vault","memo"].includes(h)&&h!==view){view=h;render()}});
+const hot=window.claude&&window.claude.hot;
+if(hot)hot.snapshot(()=>({view}));
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});
+}
+</script>
+<script>/* ホーム画面アプリとして開いたときだけ、オフライン用の仕組みを入れる */if("serviceWorker"in navigator&&!window.claude&&window.top===window&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})}</script>
+</body>
+</html>
