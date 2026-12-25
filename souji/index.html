@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部屋の汚れメーター</title>
+<meta name="claude:search" content="部屋の間取り図で、場所ごとの汚れ具合が色とメーターで見える掃除アプリ。掃除をすると満タンに戻り、時間とともに少しずつ減っていく。今日やるべき掃除を3つ提案してくれる。掃除ルーティン、家事トラッカー、ハウスキーピングの管理表のような画面。">
+<meta name="theme-color" content="#2457ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1530);--ink:light-dark(#141a33,#eef1ff);--sub:light-dark(#5d6583,#a8b0d0);
+--blue:#2457ff;--lemon:#ffe14d;--red:#ff6b4a;--card:light-dark(#f3f6ff,#18214a);--line:light-dark(#e2e8fb,#28336a);
+--ok:light-dark(#d6e3ff,#24407f);--mid:light-dark(#fff0b3,#6b5a1d);--bad:light-dark(#ffc6b8,#7a3424)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+h1,h2,h3{font-weight:900;line-height:1.1;margin:0}
+.top{background:var(--blue);color:#fff;padding:14px 16px 18px}
+.in{max-width:720px;margin:0 auto}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar h1{font-size:26px}
+.sync{font-size:13px;font-weight:700;opacity:.8}
+.score{display:flex;align-items:baseline;gap:10px;margin-top:8px}
+.score b{font-size:56px;font-weight:900;line-height:1}
+.score span{font-weight:700;opacity:.9}
+.plan{background:#fff;border-radius:20px;padding:8px;margin-top:12px;box-shadow:0 10px 30px rgba(0,0,40,.25)}
+:root[data-theme=dark] .plan{background:#0b1230}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .plan{background:#0b1230}}
+.plan svg{display:block;width:100%;height:auto}
+.room{cursor:pointer}
+.room rect.f{stroke:var(--ink);stroke-width:3;transition:fill .4s}
+.room text{font-family:"Zen Maru Gothic";font-weight:900;fill:var(--ink);pointer-events:none}
+.room:hover rect.f,.room:focus rect.f{stroke:var(--blue);stroke-width:5}
+.room:focus{outline:none}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+h2{font-size:22px;margin:26px 0 10px}
+.today{display:grid;gap:8px}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:12px 12px 12px 14px}
+.task b{display:block;line-height:1.35}
+.task small{color:var(--sub);font-size:13px}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;border-radius:9px;transition:width .6s}
+.did{border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:900;min-height:46px;padding:0 16px}
+.did.done{background:var(--line);color:var(--sub)}
+.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rbtn{border:0;text-align:left;background:var(--card);border-radius:16px;padding:12px 14px}
+.rbtn b{display:flex;justify-content:space-between;font-size:16px}
+.week{display:flex;gap:6px;margin-top:4px}
+.week div{flex:1;text-align:center;font-size:12px;color:var(--sub)}
+.week i{display:block;height:46px;border-radius:10px;background:var(--line);margin-bottom:4px;position:relative;overflow:hidden}
+.week i span{position:absolute;left:0;right:0;bottom:0;background:var(--blue);border-radius:10px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,14,40,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:720px;max-height:90vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.panel h2{margin:0 0 4px;font-size:26px}
+.x{float:right;border:0;background:var(--card);width:44px;height:44px;border-radius:12px;font-size:20px;font-weight:900}
+.list{display:grid;gap:8px;margin-top:14px}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-top:4px}
+.edit select{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;font-size:15px}
+.mini{border:0;background:var(--line);border-radius:10px;min-height:36px;padding:0 10px;font-size:13px;font-weight:700}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 6.5em auto;gap:8px;margin-top:14px}
+.add input,.add select{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-size:16px}
+.add button{border:0;background:var(--blue);color:#fff;border-radius:12px;font-weight:900;padding:0 14px;min-height:48px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--lemon);color:#141a33;padding:11px 18px;border-radius:14px;font-weight:900;z-index:60;max-width:92vw;width:max-content;animation:pop .35s}
+@keyframes pop{from{transform:translate(-50%,-10px) scale(.9);opacity:0}}
+.spark{animation:spark .9s ease-out}
+@keyframes spark{40%{filter:brightness(1.4)}}
+footer{color:var(--sub);font-size:13px;text-align:center;padding:30px 16px 40px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <div class="bar"><h1>部屋の汚れメーター</h1><span class="sync" id="sync"></span></div>
+ <div class="score"><b id="total">--</b><span id="totalMsg">%　部屋のきれい度</span></div>
+ <div class="plan"><svg id="plan" viewBox="0 0 360 260" role="img" aria-label="間取り図"></svg></div>
+</div></header>
+<main class="wrap">
+ <h2>今日の3つ</h2><div class="today" id="today"></div>
+ <h2>場所ごと</h2><div class="rooms" id="rooms"></div>
+ <h2>この1週間</h2><div class="week" id="week"></div>
+</main>
+<footer>メーターは掃除した日から少しずつ減っていきます。間隔は場所ごとに変えられます。</footer>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
+
+<script>
+{
+/* 間取り：[id, 名前, x, y, w, h] */
+const ROOMS=[["genkan","玄関",8,190,150,62],["toilet","トイレ",8,108,70,78],["senmen","洗面所",82,108,76,78],["bath","お風呂",82,8,76,96],["kitchen","キッチン",8,8,70,96],["living","リビング",162,8,190,140],["bed","寝室",162,152,120,100],["veranda","ベランダ",286,152,66,100]];
+/* [場所, 掃除, 間隔(日), 分] */
+const T0=[
+["kitchen","シンクを洗う",2,5],["kitchen","コンロを拭く",4,5],["kitchen","電子レンジの中を拭く",14,5],["kitchen","冷蔵庫の中を整理",30,15],["kitchen","換気扇のフィルター",60,20],["kitchen","排水口のネット交換",7,3],
+["bath","浴槽を洗う",2,10],["bath","排水口の髪の毛",4,3],["bath","カビ取り",30,20],["bath","鏡のウロコ取り",30,10],
+["toilet","便器をこする",3,5],["toilet","床と壁を拭く",7,5],["toilet","タンクの上を拭く",30,5],
+["senmen","洗面台を拭く",3,3],["senmen","洗濯機のゴミ取り",14,5],["senmen","洗濯槽クリーナー",45,10],
+["living","掃除機をかける",3,15],["living","テーブルを拭く",2,2],["living","棚のほこり取り",14,10],["living","窓を拭く",60,20],["living","エアコンのフィルター",30,15],
+["bed","シーツを洗う",7,10],["bed","掃除機をかける",4,10],["bed","布団を干す",14,5],
+["genkan","靴をそろえて床を掃く",4,5],["genkan","靴箱を整理",60,15],
+["veranda","床を掃く",30,10],["veranda","排水口の落ち葉",60,5]
+];
+const SEED=T0.map((r,i)=>({id:"t"+i,room:r[0],name:r[1],days:r[2],mins:r[3]}));
+const DAY=864e5,now=()=>Date.now();
+
+/* ---------- 保存 ---------- */
+const KEY="souji-v1";
+let S={tasks:{},log:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j}}catch(e){}
+let db=null,q=Promise.resolve();
+const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末に保存できませんでした")}};
+const put=(col,id,val)=>{if(val==null)delete S[col][id];else S[col][id]=val;render();if(db){q=q.then(()=>val==null?db.doc(col+"/"+id).delete():db.doc(col+"/"+id).set(val)).catch(()=>toast("保存できませんでした"));return q}saveLocal();return Promise.resolve()};
+async function connect(){
+  const use=window.claude&&window.claude.use;if(!use)return;
+  let d=null;try{d=await use("db")}catch(e){}if(!d)return;
+  db=d;S={tasks:{},log:{}};document.getElementById("sync").textContent="同期中…";render();
+  let n=0;
+  for(const col of["tasks","log"])db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;if(!s.metadata.fromCache&&++n===2)document.getElementById("sync").textContent="保存済み";render()},()=>{document.getElementById("sync").textContent="同期できませんでした"});
+}
+
+/* ---------- 計算 ---------- */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* はじめて開いたときは、全部を「ちょっと前に掃除した」ことにして、ばらけた状態から始める */
+const START=(()=>{let v=null;try{v=Number(localStorage.getItem(KEY+"-start"))||null}catch(e){}if(!v){v=now();try{localStorage.setItem(KEY+"-start",String(v))}catch(e){}}return v})();
+function tasks(){
+  const custom=Object.values(S.tasks).filter(t=>t&&t.custom&&t.name);
+  return SEED.map(t=>({...t,...(S.tasks[t.id]||{})})).concat(custom).filter(t=>!t.hide);
+}
+function lastOf(t){if(t.last)return t.last;const h=[...t.id].reduce((a,c)=>a+c.charCodeAt(0),0);return START-(h%10)/10*t.days*DAY}
+const level=t=>Math.max(0,Math.min(1,1-(now()-lastOf(t))/(t.days*DAY)));
+const roomLevel=r=>{const L=tasks().filter(t=>t.room===r);if(!L.length)return 1;const w=L.map(t=>1/Math.sqrt(t.days));return L.reduce((a,t,i)=>a+level(t)*w[i],0)/w.reduce((a,b)=>a+b,0)};
+const col=v=>v>=.6?"var(--ok)":v>=.3?"var(--mid)":"var(--bad)";
+const bar=v=>v>=.6?"var(--blue)":v>=.3?"#e8b400":"var(--red)";
+const ago=t=>{const d=Math.floor((now()-lastOf(t))/DAY);return t.last?(d<=0?"今日やった":d+"日前"):"記録なし"};
+const left=t=>{const d=Math.ceil((lastOf(t)+t.days*DAY-now())/DAY);return d>0?`あと${d}日`:d===0?"今日まで":`${-d}日すぎてる`};
+
+/* ---------- 描画 ---------- */
+function drawPlan(){
+  document.getElementById("plan").innerHTML=ROOMS.map(([id,n,x,y,w,h])=>{const v=roomLevel(id);const dust=v<.3?[...Array(7)].map((_,i)=>`<circle cx="${x+10+((i*37)%(w-20))}" cy="${y+h-12-((i*23)%(h*0.4))}" r="${2+i%2}" fill="#8a6a55" opacity=".55"/>`).join(""):"";
+    const shine=v>=.85?`<path d="M${x+w-16} ${y+10}l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffe14d" stroke="#141a33" stroke-width="1.2"/>`:"";
+    return`<g class="room" tabindex="0" role="button" data-a="room" data-id="${id}" aria-label="${n} ${Math.round(v*100)}%"><rect class="f" x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${col(v)}"/>${dust}${shine}<text x="${x+w/2}" y="${y+h/2-2}" text-anchor="middle" font-size="${w<80?13:16}">${n}</text><text x="${x+w/2}" y="${y+h/2+18}" text-anchor="middle" font-size="${w<80?14:18}">${Math.round(v*100)}%</text></g>`}).join("")+
+    `<rect x="356" y="60" width="0" height="0"/>`;
+}
+function render(){
+  const T=tasks();
+  const tot=Math.round(ROOMS.reduce((a,r)=>a+roomLevel(r[0]),0)/ROOMS.length*100);
+  document.getElementById("total").textContent=tot;
+  document.getElementById("totalMsg").textContent="%　"+(tot>=80?"ピカピカ。このままいこう":tot>=60?"いい感じ。気になる所だけ":tot>=40?"ちょっとたまってきた":"今日はがんばる日かも");
+  drawPlan();
+  const td=T.slice().sort((a,b)=>(level(a)-level(b))||(a.mins-b.mins)).slice(0,3);
+  document.getElementById("today").innerHTML=td.map(row).join("");
+  document.getElementById("rooms").innerHTML=ROOMS.map(([id,n])=>{const v=roomLevel(id);return`<button class="rbtn" data-a="room" data-id="${id}"><b>${n}<span>${Math.round(v*100)}%</span></b><div class="meter"><i style="width:${v*100}%;background:${bar(v)}"></i></div></button>`}).join("");
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-6+i);return d});
+  const cnt=days.map(d=>Object.values(S.log).filter(l=>l.at>=d.getTime()&&l.at<d.getTime()+DAY).reduce((a,l)=>a+(l.mins||5),0));
+  const mx=Math.max(30,...cnt);
+  document.getElementById("week").innerHTML=days.map((d,i)=>`<div><i><span style="height:${cnt[i]/mx*100}%"></span></i>${"日月火水木金土"[d.getDay()]}<br>${cnt[i]?cnt[i]+"分":""}</div>`).join("");
+  if(openRoom)renderRoom();
+}
+function row(t){const v=level(t),room=ROOMS.find(r=>r[0]===t.room);const fresh=t.last&&now()-t.last<6e4;
+  return`<div class="task"><div><b>${esc(t.name)}</b><small>${room?room[1]:""}・${ago(t)}・${left(t)}・約${t.mins}分</small><div class="meter"><i style="width:${v*100}%;background:${bar(v)}"></i></div></div><button class="did${fresh?" done":""}" data-a="did" data-id="${esc(t.id)}">${fresh?"やった":"やった！"}</button></div>`}
+
+/* ---------- 部屋の詳細 ---------- */
+const SH=document.getElementById("sheet"),PN=document.getElementById("panel");
+let openRoom=null,editMode=false;
+function renderRoom(){
+  const r=ROOMS.find(x=>x[0]===openRoom);if(!r)return;const v=roomLevel(r[0]);
+  const L=tasks().filter(t=>t.room===r[0]).sort((a,b)=>level(a)-level(b));
+  PN.innerHTML=`<button class="x" data-a="close" aria-label="閉じる">×</button><h2>${r[1]}</h2><p style="margin:0;color:var(--sub)">きれい度 ${Math.round(v*100)}%</p>
+   <div class="list">${L.map(t=>row(t)+(editMode?`<div class="edit"><small style="color:var(--sub)">間隔</small><select data-a="days" data-id="${esc(t.id)}" aria-label="${esc(t.name)}の間隔">${[1,2,3,4,5,7,10,14,21,30,45,60,90,180].map(d=>`<option value="${d}"${d===t.days?" selected":""}>${d}日ごと</option>`).join("")}</select><button class="mini" data-a="hide" data-id="${esc(t.id)}">消す</button></div>`:"")).join("")}</div>
+   ${editMode?`<form class="add" id="addf"><input id="an" maxlength="30" placeholder="掃除を追加（例：照明のほこり）" aria-label="掃除の名前"><select id="ad" aria-label="間隔">${[1,2,3,7,14,30,60,90].map(d=>`<option value="${d}"${d===7?" selected":""}>${d}日ごと</option>`).join("")}</select><button>追加</button></form>`:""}
+   <button class="mini" data-a="edit" style="margin-top:14px;min-height:44px;width:100%">${editMode?"編集を終わる":"掃除の項目や間隔を変える"}</button>`;
+}
+
+/* ---------- 操作 ---------- */
+let tt;function toast(t){document.querySelectorAll(".toast").forEach(n=>n.remove());const n=document.createElement("div");n.className="toast";n.textContent=t;document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(()=>n.remove(),2600)}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const PRAISE=["ピカピカ！","えらい！","すっきり！","ナイス掃除！","気持ちいい！"];
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+  if(a==="room"){openRoom=id;editMode=false;SH.hidden=false;renderRoom();PN.scrollTop=0}
+  else if(a==="close"){SH.hidden=true;openRoom=null}
+  else if(a==="edit"){editMode=!editMode;renderRoom()}
+  else if(a==="did"){const t=tasks().find(x=>x.id===id);if(!t)return;
+    if(t.last&&now()-t.last<6e4){const prev=S.tasks[id]&&S.tasks[id].prev;await put("tasks",id,{...(S.tasks[id]||{}),...(t.custom?t:{}),last:prev||null});const lg=Object.values(S.log).filter(l=>l.task===id).sort((x,y)=>y.at-x.at)[0];if(lg)await put("log",lg.id,null);toast("取り消しました");return}
+    const lid="l-"+newId();await put("tasks",id,{...(S.tasks[id]||{}),...(t.custom?t:{}),prev:t.last||null,last:now()});await put("log",lid,{id:lid,task:id,at:now(),mins:t.mins});
+    const g=document.querySelector(`.room[data-id="${t.room}"]`);if(g){g.classList.remove("spark");void g.getBBox();g.classList.add("spark")}
+    toast(PRAISE[Math.floor(Math.random()*PRAISE.length)]+"　"+t.name)}
+  else if(a==="hide"){const t=tasks().find(x=>x.id===id);if(!t)return;if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="本当に？";return}await put("tasks",id,t.custom?null:{...(S.tasks[id]||{}),hide:true})}
+});
+document.addEventListener("change",async e=>{const el=e.target;if(el.dataset.a!=="days")return;const id=el.dataset.id,t=tasks().find(x=>x.id===id);if(!t)return;await put("tasks",id,{...(S.tasks[id]||{}),...(t.custom?t:{}),days:Number(el.value)})});
+document.addEventListener("submit",async e=>{if(e.target.id!=="addf")return;e.preventDefault();const n=document.getElementById("an").value.trim();if(!n)return;const id="c-"+newId();await put("tasks",id,{id,custom:true,room:openRoom,name:n,days:Number(document.getElementById("ad").value),mins:10,last:now()});toast("追加しました")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){SH.hidden=true;openRoom=null}if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("room")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+SH.addEventListener("click",e=>{if(e.target===SH){SH.hidden=true;openRoom=null}});
+setInterval(render,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+
+const hot=window.claude&&window.claude.hot;
+function start(){render();connect()}
+hot&&hot.ready?hot.ready(start):start();
+}
+</script>
+</body>
+</html>
