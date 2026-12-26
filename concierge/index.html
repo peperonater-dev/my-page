@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ふたりの週末コンシェルジュ</title>
+<meta name="claude:search" content="今週末どうする？を押すと、Claudeが今週末のイベント・天気・季節のものをWebで調べ、ふたりの好みと過去の行き先に合わせたデートプランを3つ提案。👍👎で好みを学習、Googleカレンダーに1タップ登録、行きたいリストと思い出つき。週末 デート プラン 提案 横浜">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f3,#111714);--ink:light-dark(#1b2a24,#eaf2ec);--sub:light-dark(#62786d,#9fb4a8);--card:light-dark(#fff,#1a231f);--line:light-dark(#e1eae3,#2c3a33);
+--c:#1f6f5c;--c2:#f0a73a;--good:#2f9e6d;--bad:#d4573f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.25;font-weight:900}
+.wrap{max-width:660px;margin:0 auto;padding:0 16px 48px}
+.head{display:flex;justify-content:space-between;align-items:center;padding:14px 0 4px;gap:8px}
+.head h1{font-size:21px}
+.sync{font-size:12px;color:var(--sub);font-weight:700;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 14px}
+.tab{border:0;border-radius:14px;background:var(--line);min-height:48px;font-weight:900;font-size:13px;color:var(--sub);line-height:1.2}
+.tab.on{background:var(--c);color:#fff}
+.hero{background:linear-gradient(150deg,#1f6f5c,#2c8c73 60%,#3aa585);color:#fff;border-radius:24px;padding:18px}
+.hero h2{font-size:22px}
+.hero p{margin:4px 0 0;font-size:14px;opacity:.9}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;min-height:40px;padding:0 12px;font-weight:700;font-size:14px}
+.chip.on{background:#fff;color:var(--c);border-color:#fff}
+.lchip{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 12px;font-weight:700;font-size:14px}
+.lchip.on{background:var(--c);color:#fff;border-color:var(--c)}
+.hero input{width:100%;margin-top:10px;border:0;border-radius:12px;padding:11px 12px;font-size:16px;background:rgba(255,255,255,.95);color:#1b2a24}
+.go{margin-top:12px;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--c2);color:#2a1a00;font-weight:900;font-size:19px;box-shadow:0 8px 18px -8px rgba(0,0,0,.4)}
+.go:disabled{opacity:.6}
+.load{background:var(--card);border-radius:20px;padding:22px 18px;margin-top:14px;text-align:center}
+.load .e{font-size:44px;display:inline-block;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.load p{margin:6px 0 0;color:var(--sub);font-weight:700}
+.note{background:var(--card);border-radius:16px;padding:12px 14px;font-size:14px;margin-top:14px}
+.note.sub{color:var(--sub);font-size:13px}
+.plan{background:var(--card);border-radius:22px;padding:16px;margin-top:14px;border:2px solid transparent}
+.plan.liked{border-color:var(--good)}
+.plan.saved{border-color:var(--c2)}
+.ph{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center}
+.ph .e{font-size:40px;text-align:center;line-height:1}
+.ph h3{font-size:19px}
+.meta{color:var(--sub);font-size:13px;font-weight:700}
+.plan .sum{margin:10px 0 0;font-size:15px}
+.tl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.tl li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:8px;font-size:14px}
+.tl b{color:var(--c);font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:10px}
+.facts div{background:var(--bg);border-radius:12px;padding:6px 10px;font-size:13px}
+.facts small{display:block;color:var(--sub);font-weight:700;font-size:11px}
+.why{margin-top:10px;background:color-mix(in srgb,var(--c2) 16%,var(--card));border-radius:12px;padding:8px 12px;font-size:14px}
+.src{margin-top:8px;font-size:12px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 10px}
+.src a{color:var(--c);word-break:break-all}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.act{border:0;border-radius:12px;background:var(--line);min-height:48px;font-weight:900;font-size:13px;line-height:1.2}
+.act.on{background:var(--c);color:#fff}
+.act.bad.on{background:var(--bad)}
+.reasons{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btn{border:0;border-radius:14px;min-height:50px;padding:0 18px;font-weight:900;background:var(--c);color:#fff;width:100%}
+.btn.sub{background:var(--line);color:var(--ink)}
+.card{background:var(--card);border-radius:20px;padding:14px 16px;margin-top:10px}
+.card h3{font-size:17px;margin-bottom:8px}
+.f{display:grid;gap:12px}
+.f label{display:grid;gap:4px;font-weight:700;font-size:14px;color:var(--sub)}
+.f input,.f select,.f textarea{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;color:var(--ink)}
+.li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:10px 12px;margin-top:8px}
+.li .e{font-size:28px}
+.li small{display:block;color:var(--sub);font-size:12px}
+.mini{border:0;background:var(--line);border-radius:10px;min-height:38px;padding:0 10px;font-weight:700;font-size:13px}
+.stars{display:flex;gap:2px}
+.stars button{border:0;background:none;font-size:22px;padding:0 2px;min-height:36px}
+.tagbar{display:flex;flex-wrap:wrap;gap:6px}
+.tg{border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;background:var(--line)}
+.tg.g{background:color-mix(in srgb,var(--good) 22%,var(--card))}
+.tg.b{background:color-mix(in srgb,var(--bad) 20%,var(--card))}
+.empty{text-align:center;color:var(--sub);padding:30px 10px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:900;z-index:90;max-width:92vw;width:max-content}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>🧭 ふたりの週末コンシェルジュ</h1><span class="sync" id="sync"></span></div>
+ <div class="tabs" role="tablist">
+  <button class="tab on" data-a="tab" data-id="plan" role="tab">✨<br>提案</button>
+  <button class="tab" data-a="tab" data-id="want" role="tab">⭐<br>行きたい</button>
+  <button class="tab" data-a="tab" data-id="went" role="tab">📸<br>行った</button>
+  <button class="tab" data-a="tab" data-id="pref" role="tab">💚<br>好み</button>
+ </div>
+ <main id="main"></main>
+</div>
+<script>
+{
+const KEY="concierge-v1";
+const LIKES=["ドライブ","キャンプ","スノボ","温泉","自然・絶景","食べ歩き","カフェ","ものづくり体験","アウトドア","ショッピングモール","美術館・博物館","イベント・祭り","夜景","動物","のんびり家","スポーツ観戦","レトロ・街歩き","アクティビティ"];
+const MOODS=["のんびり","アクティブ","おいしいもの","ちょっと遠出","近場で","雨でもOK","節約","新しいこと"];
+const REASONS=["遠い","高い","気分じゃない","行ったことある","混んでそう","興味ない"];
+const DEF={area:"横浜市保土ケ谷区周辺",move:"車（電車もOK）",budget:"ふたりで1万円くらい",likes:["ドライブ","キャンプ","スノボ","ものづくり体験","食べ歩き","自然・絶景"],ng:""};
+
+let S={sets:{},fb:{},meta:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j}}catch(e){}
+let db=null,q=Promise.resolve(),sample=null,mcp=null,lim=null,ready=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>typeof u==="string"&&/^https:\/\//.test(u)?u:null;
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tt;function toast(t){document.querySelectorAll(".toast").forEach(n=>n.remove());const n=document.createElement("div");n.className="toast";n.textContent=t;document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(()=>n.remove(),2600)}
+const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末に保存できませんでした")}};
+const put=(col,id,val)=>{S[col]=S[col]||{};if(val==null)delete S[col][id];else S[col][id]=val;render();if(db){q=q.then(()=>val==null?db.doc(col+"/"+id).delete():db.doc(col+"/"+id).set(val)).catch(()=>toast("保存できませんでした"));return q}saveLocal();return Promise.resolve()};
+const prof=()=>({...DEF,...(S.meta.profile||{})});
+
+async function connect(){
+  const use=window.claude&&window.claude.use;if(!use){ready=true;render();return}
+  use("sample").then(async s=>{sample=s;if(s){try{lim=await s.limits()}catch(e){lim={}}}ready=true;render()}).catch(()=>{ready=true;render()});
+  use("mcp").then(m=>{mcp=m}).catch(()=>{});
+  let d=null;try{d=await use("db")}catch(e){}if(!d)return;
+  db=d;S={sets:{},fb:{},meta:{}};$("sync").textContent="同期中…";render();let n=0;
+  for(const col of["sets","fb","meta"])db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;if(!s.metadata.fromCache&&++n===3)$("sync").textContent="ふたりで共有中";render()},()=>{$("sync").textContent="同期できませんでした"});
+}
+
+/* ===== 日付 ===== */
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const WD="日月火水木金土";
+const jd=s=>{const d=new Date(s+"T00:00");return isNaN(d)?s:`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+function weekend(){const t=new Date();t.setHours(0,0,0,0);const w=t.getDay();let sat=new Date(t);
+  if(w===0){sat.setDate(t.getDate()-1)}else sat.setDate(t.getDate()+(6-w));const sun=new Date(sat);sun.setDate(sat.getDate()+1);
+  const days=[];if(sat>=t)days.push(ymd(sat));days.push(ymd(sun));return days}
+
+/* ===== 好みの学習（タグごとの👍👎） ===== */
+function tagScore(){const sc={};const add=(tags,v)=>(tags||[]).forEach(t=>{sc[t]=(sc[t]||0)+v});
+  Object.values(S.fb).forEach(f=>{if(f.v==="up")add(f.tags,1);if(f.v==="down")add(f.tags,-1);if(f.went)add(f.tags,1+(f.star||3)/3)});return sc}
+function buildPrompt(days,moods,free){
+  const p=prof(),F=Object.values(S.fb).sort((a,b)=>b.at-a.at);
+  const liked=F.filter(f=>f.v==="up"||f.saved).slice(0,15).map(f=>`・${f.title}（${(f.tags||[]).join("/")}）`);
+  const dis=F.filter(f=>f.v==="down").slice(0,15).map(f=>`・${f.title}（${(f.tags||[]).join("/")}）理由:${f.why||"なし"}`);
+  const went=F.filter(f=>f.went).slice(0,20).map(f=>`・${f.place||f.title} ★${f.star||"-"}${f.memo?" 「"+f.memo+"」":""}`);
+  const sc=Object.entries(tagScore()).sort((a,b)=>b[1]-a[1]);
+  return`あなたは、20代後半のカップル専属の週末プランナーです。Webで実際の情報を調べて、ふたりに合う週末プランをちょうど3つ提案してください。
+
+【日程】${days.map(jd).join("・")}（今日は${jd(ymd(new Date()))}）
+【出発地】${p.area}
+【移動手段】${p.move}
+【予算】${p.budget}
+【ふたりの好き】${p.likes.join("、")}
+【苦手・NG】${p.ng||"特になし"}
+【今回の気分】${moods.length?moods.join("、"):"おまかせ"}${free?`\n【ひとこと】${free}`:""}
+【👍・行きたいにしたプラン】\n${liked.join("\n")||"まだなし"}
+【👎にしたプラン】\n${dis.join("\n")||"まだなし"}
+【実際に行った場所と評価】\n${went.join("\n")||"まだなし"}
+【好みの傾向（タグの点数）】${sc.map(([k,v])=>`${k}:${v.toFixed(1)}`).join(" ")||"まだなし"}
+
+条件：
+- この日程の天気予報、開催中のイベント・期間限定のもの・季節の見どころを必ずWebで調べ、実在する場所と、その日に本当にやっているものだけを使う。営業日・休館日も確認する。
+- 3つは方向性を変える（例：ドライブ遠出／近場でのんびり／体験・イベント）。気分の指定は必ず反映する。
+- 👎のプランや理由に近いものは避け、👍や高評価の場所の傾向を活かす。行ったことのある場所をそのまま出さない（★4以上の場所の「似た別の場所」は歓迎）。
+- 予算と移動時間を現実的に。雨予報の日は屋内中心か雨でも楽しめるものにする。
+- 説明は親しみやすい日本語で短く。
+
+次のJSONだけを返してください（前後に文章を付けない）：
+{"note":"週末全体のひとこと（天気・混雑など、40字以内）","plans":[{"emoji":"絵文字1つ","title":"プラン名（20字以内）","day":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","place":"メインの目的地の正式名","area":"エリア名","summary":"どんな一日か（60字以内）","timeline":[{"t":"HH:MM","do":"やること（25字以内）"}],"budget":"ふたりで約○円","move":"移動手段と片道時間","weather":"その日の天気予報","why":"ふたりの好みや過去の評価とのつながり（50字以内）","tags":["上の【ふたりの好き】から選んだタグを1〜3個"],"sources":[{"title":"参考にしたページ名","url":"https://..."}]}]}`;
+}
+
+/* ===== 画面 ===== */
+let freeTxt="",tab="plan",moods=[],busyPlan=false,openReason=null,loadMsg=0;
+const LOADS=[["🔎","今週末のイベントを探しています…"],["🌤","天気予報を確かめています…"],["🗺","移動時間と予算を計算しています…"],["💭","ふたりの好みと照らし合わせています…"],["✍️","プランを書いています…"]];
+const fbOf=(sid,i)=>S.fb[`${sid}-${i}`]||{};
+function planHtml(p,sid,i){
+  const f=fbOf(sid,i),src=(Array.isArray(p.sources)?p.sources:[]).map(s=>({t:s&&s.title,u:safeUrl(s&&s.url)})).filter(s=>s.u).slice(0,4);
+  return`<article class="plan${f.saved?" saved":f.v==="up"?" liked":""}">
+   <div class="ph"><div class="e" aria-hidden="true">${esc(p.emoji||"📍")}</div><div><h3>${esc(p.title)}</h3><div class="meta">${esc(jd(p.day||""))} ${esc(p.start||"")}〜${esc(p.end||"")}・${esc(p.area||"")}</div></div></div>
+   <p class="sum">${esc(p.summary)}</p>
+   ${Array.isArray(p.timeline)&&p.timeline.length?`<ul class="tl">${p.timeline.slice(0,8).map(x=>`<li><b>${esc(x&&x.t)}</b><span>${esc(x&&x.do)}</span></li>`).join("")}</ul>`:""}
+   <div class="facts"><div><small>📍 目的地</small>${esc(p.place||"—")}</div><div><small>🚗 移動</small>${esc(p.move||"—")}</div><div><small>💴 予算</small>${esc(p.budget||"—")}</div><div><small>🌤 天気</small>${esc(p.weather||"—")}</div></div>
+   ${p.why?`<div class="why">💚 ${esc(p.why)}</div>`:""}
+   ${src.length?`<div class="src">参考：${src.map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t||new URL(s.u).hostname)}</a>`).join("")}</div>`:""}
+   <div class="acts">
+    <button class="act${f.v==="up"?" on":""}" data-a="up" data-s="${sid}" data-i="${i}" aria-label="いいね">👍<br>いいね</button>
+    <button class="act bad${f.v==="down"?" on":""}" data-a="down" data-s="${sid}" data-i="${i}" aria-label="イマイチ">👎<br>イマイチ</button>
+    <button class="act${f.saved?" on":""}" data-a="save" data-s="${sid}" data-i="${i}">⭐<br>行きたい</button>
+    <button class="act${f.cal?" on":""}" data-a="cal" data-s="${sid}" data-i="${i}">📅<br>${f.cal?"登録済み":"予定に"}</button>
+   </div>
+   ${openReason===`${sid}-${i}`?`<div class="reasons"><span class="meta" style="width:100%">どこがイマイチ？（次の提案に活かします）</span>${REASONS.map(r=>`<button class="lchip${f.why===r?" on":""}" data-a="why" data-s="${sid}" data-i="${i}" data-id="${r}">${r}</button>`).join("")}</div>`:""}
+  </article>`;
+}
+function render(){
+  document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.id===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+  const M=$("main");if(!M)return;
+  const sets=Object.values(S.sets).sort((a,b)=>b.at-a.at);
+  if(tab==="plan"){
+    const days=weekend(),cur=sets[0];
+    const can=!!sample;
+    M.innerHTML=`<section class="hero"><h2>今週末どうする？</h2><p>${days.map(jd).join("・")}／出発：${esc(prof().area)}</p>
+      <div class="row">${MOODS.map(m=>`<button class="chip${moods.includes(m)?" on":""}" data-a="mood" data-id="${m}">${m}</button>`).join("")}</div>
+      <input id="free" maxlength="80" value="${esc(freeTxt)}" placeholder="ひとこと（例：日曜は夕方まで／海が見たい）">
+      <button class="go" data-a="go" ${busyPlan||!can?"disabled":""}>${busyPlan?"考えています…":"✨ プランを3つ考えて"}</button></section>
+     ${!ready?`<div class="note sub">準備しています…</div>`:!can?`<div class="note">🔒 AIの提案は、<b>Claudeアプリ（またはclaude.ai）でこのページを開いたとき</b>だけ使えます。行きたいリストや思い出は見られます。</div>`:lim&&lim.webSearch===false?`<div class="note sub">⚠️ この環境ではWeb検索が使えないため、Claudeの知識だけで提案します（イベント情報や天気は確かめられません）。</div>`:""}
+     ${busyPlan?`<div class="load"><span class="e">${LOADS[loadMsg%LOADS.length][0]}</span><p>${LOADS[loadMsg%LOADS.length][1]}</p><p style="font-size:12px">Webを調べるので30秒〜1分ほどかかります</p></div>`:""}
+     ${!busyPlan&&cur?`${cur.note?`<div class="note">📝 ${esc(cur.note)}</div>`:""}${cur.plans.map((p,i)=>planHtml(p,cur.id,i)).join("")}<p class="meta" style="text-align:center;margin-top:10px">${new Date(cur.at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}に提案${sets.length>1?`・<button class="mini" data-a="tab" data-id="want">過去の提案は「行きたい」に⭐で残せます</button>`:""}</p>`:""}
+     ${!busyPlan&&!cur&&can?`<div class="note sub">💡 気分を選んで押すと、Claudeが今週末の天気・イベントを実際に調べて、ふたり向けのプランを3つ出します。👍👎を押すほど、ふたりの好みに合ってきます。最初に「💚好み」タブで好きなことを確認しておくと精度が上がります。</div>`:""}`;
+  }else if(tab==="want"){
+    const W=Object.values(S.fb).filter(f=>f.saved&&!f.went).sort((a,b)=>b.at-a.at);
+    M.innerHTML=W.length?W.map(f=>{const p=f.plan||{};return`<div class="li"><span class="e">${esc(p.emoji||"⭐")}</span><span><b>${esc(f.title)}</b><small>${esc(p.place||"")}・${esc(p.area||"")}・${esc(p.budget||"")}</small></span><span style="display:grid;gap:4px"><button class="mini" data-a="went" data-k="${esc(f.id)}">✅ 行った</button><button class="mini" data-a="unsave" data-k="${esc(f.id)}">外す</button></span></div>`}).join("")
+      :`<p class="empty">⭐を押したプランがここにたまります。<br>「いつか行きたい」の置き場にどうぞ。</p>`;
+  }else if(tab==="went"){
+    const G=Object.values(S.fb).filter(f=>f.went).sort((a,b)=>(b.wentAt||0)-(a.wentAt||0));
+    M.innerHTML=G.length?G.map(f=>{const p=f.plan||{};return`<div class="li"><span class="e">${esc(p.emoji||"📸")}</span><span><b>${esc(f.title)}</b><small>${new Date(f.wentAt||f.at).toLocaleDateString("ja-JP")}・${esc(p.place||"")}</small>
+      <span class="stars" role="group" aria-label="評価">${[1,2,3,4,5].map(n=>`<button data-a="star" data-k="${esc(f.id)}" data-id="${n}" aria-label="${n}つ星">${n<=(f.star||0)?"★":"☆"}</button>`).join("")}</span>
+      <input class="memo" data-k="${esc(f.id)}" maxlength="60" value="${esc(f.memo||"")}" placeholder="ひとことメモ（次の提案に活かします）" style="width:100%;border:2px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg);font-size:14px"></span>
+      <button class="mini" data-a="unwent" data-k="${esc(f.id)}">戻す</button></div>`}).join("")
+      :`<p class="empty">提案やリストから「✅行った」にすると、ここに思い出として残ります。<br>★をつけると、次の提案がもっとふたり向けになります。</p>`;
+  }else{
+    const p=prof(),sc=Object.entries(tagScore()).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]);
+    const n=Object.values(S.fb).filter(f=>f.v||f.went).length;
+    M.innerHTML=`<div class="card"><h3>💚 覚えたふたりの好み</h3>${sc.length?`<div class="tagbar">${sc.map(([k,v])=>`<span class="tg ${v>0?"g":"b"}">${v>0?"👍":"👎"} ${esc(k)} ${v>0?"+":""}${v.toFixed(1)}</span>`).join("")}</div><p class="meta" style="margin:8px 0 0">${n}件の👍👎・行った記録から学習しています</p>`:`<p class="meta" style="margin:0">まだ学習データがありません。提案に👍👎をつけると、ここに傾向が出ます。</p>`}</div>
+     <div class="card"><h3>ふたりのプロフィール</h3><form class="f" id="pf">
+      <label>出発地（ざっくりで。Web検索に使います）<input id="pa" maxlength="30" value="${esc(p.area)}"></label>
+      <label>移動手段<input id="pm" maxlength="30" value="${esc(p.move)}"></label>
+      <label>予算<input id="pb" maxlength="30" value="${esc(p.budget)}"></label>
+      <div><div class="meta" style="margin-bottom:6px">好きなこと</div><div class="tagbar">${LIKES.map(l=>`<button type="button" class="lchip${p.likes.includes(l)?" on":""}" data-a="like" data-id="${l}">${l}</button>`).join("")}</div></div>
+      <label>苦手・NG（例：人混み、高い所、辛いもの）<input id="pn" maxlength="60" value="${esc(p.ng)}"></label>
+      <button class="btn">保存</button></form>
+      <p class="meta" style="margin:10px 0 0;font-weight:500">🔒 Web検索には、出発地・好み・今回の気分だけを使います。名前などは送りません。</p></div>`;
+  }
+}
+
+/* ===== 提案を頼む ===== */
+async function go(){
+  if(!sample||busyPlan)return;
+  const days=weekend(),free=freeTxt;
+  busyPlan=true;loadMsg=0;render();const iv=setInterval(()=>{loadMsg++;if(busyPlan&&tab==="plan")render()},5000);
+  try{
+    const ws=!!(lim&&lim.webSearch);
+    const res=await sample.json(buildPrompt(days,moods,free.trim()),{webSearch:ws,modelTier:"default"});
+    const plans=(res&&Array.isArray(res.plans)?res.plans:[]).filter(p=>p&&p.title).slice(0,3).map(p=>({...p,tags:Array.isArray(p.tags)?p.tags.filter(t=>typeof t==="string").slice(0,3):[]}));
+    if(!plans.length)throw{code:"empty"};
+    const id="s-"+newId();await put("sets",id,{id,at:Date.now(),days,moods:[...moods],note:typeof res.note==="string"?res.note:"",plans});
+  }catch(e){
+    const c=e&&e.code;
+    toast(c==="rate_limited"?"今は混み合っています。少し時間をおいてください":c==="not_granted"?"Claudeへの依頼が許可されていません":c==="empty"?"うまくプランが作れませんでした。もう一度どうぞ":"提案を作れませんでした。もう一度試してください");
+    if(c==="not_granted")sample=null;
+  }finally{clearInterval(iv);busyPlan=false;render()}
+}
+function setFb(sid,i,patch){const k=`${sid}-${i}`,set=S.sets[sid];if(!set)return;const p=set.plans[i];const cur=S.fb[k]||{id:k,title:p.title,place:p.place||"",tags:p.tags||[],plan:p,at:Date.now()};return put("fb",k,{...cur,...patch,at:Date.now()})}
+function gcalUrl(p){const d=(p.day||"").replace(/-/g,""),s=(p.start||"10:00").replace(":",""),e=(p.end||"18:00").replace(":","");
+  return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(p.title)+`&dates=${d}T${s}00/${d}T${e}00&location=`+encodeURIComponent(p.place||"")+"&details="+encodeURIComponent(calDesc(p))}
+function calDesc(p){return[p.summary,"",...(p.timeline||[]).map(x=>`${x.t} ${x.do}`),"",`予算：${p.budget||""}`,`移動：${p.move||""}`,...(p.sources||[]).map(s=>safeUrl(s&&s.url)).filter(Boolean)].join("\n")}
+async function addCal(sid,i){
+  const p=S.sets[sid].plans[i];
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(p.day||"")){toast("日付がわからないプランです");return}
+  const st=/^\d{2}:\d{2}$/.test(p.start||"")?p.start:"10:00",en=/^\d{2}:\d{2}$/.test(p.end||"")&&p.end>st?p.end:"18:00";
+  if(mcp){try{await mcp.callTool("Google Calendar","create_event",{summary:`${p.emoji||""} ${p.title}`.trim(),startTime:`${p.day}T${st}:00`,endTime:`${p.day}T${en}:00`,location:p.place||"",description:calDesc(p)});await setFb(sid,i,{cal:true,saved:true});toast("📅 Googleカレンダーに入れました");return}catch(e){}}
+  window.open(gcalUrl({...p,start:st,end:en}),"_blank","noopener");await setFb(sid,i,{cal:true,saved:true});
+}
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,id=el.dataset.id,sid=el.dataset.s,i=+el.dataset.i,k=el.dataset.k;
+  if(a==="tab"){tab=id;render();scrollTo(0,0)}
+  else if(a==="mood"){moods=moods.includes(id)?moods.filter(x=>x!==id):[...moods,id];render()}
+  else if(a==="go")go();
+  else if(a==="up"){const f=fbOf(sid,i);openReason=null;await setFb(sid,i,{v:f.v==="up"?null:"up",why:null})}
+  else if(a==="down"){const f=fbOf(sid,i);openReason=f.v==="down"?null:`${sid}-${i}`;await setFb(sid,i,{v:f.v==="down"?null:"down",saved:false})}
+  else if(a==="why"){openReason=null;await setFb(sid,i,{why:id});toast("覚えました。次の提案に活かします")}
+  else if(a==="save"){const f=fbOf(sid,i);await setFb(sid,i,{saved:!f.saved});if(!f.saved)toast("⭐ 行きたいリストに入れました")}
+  else if(a==="cal"){await addCal(sid,i)}
+  else if(a==="went"){await put("fb",k,{...S.fb[k],went:true,wentAt:Date.now()});toast("📸 思い出に入れました。★をつけてね")}
+  else if(a==="unsave"){await put("fb",k,{...S.fb[k],saved:false})}
+  else if(a==="unwent"){await put("fb",k,{...S.fb[k],went:false})}
+  else if(a==="star"){await put("fb",k,{...S.fb[k],star:+id})}
+  else if(a==="like"){el.classList.toggle("on")}
+});
+document.addEventListener("input",e=>{if(e.target.id==="free")freeTxt=e.target.value});
+document.addEventListener("change",e=>{const t=e.target;if(t.classList.contains("memo")){const k=t.dataset.k;put("fb",k,{...S.fb[k],memo:t.value.trim()})}});
+document.addEventListener("submit",async e=>{if(e.target.id!=="pf")return;e.preventDefault();
+  const likes=[...document.querySelectorAll('[data-a=like].on')].map(b=>b.dataset.id);
+  await put("meta","profile",{area:$("pa").value.trim()||DEF.area,move:$("pm").value.trim()||DEF.move,budget:$("pb").value.trim()||DEF.budget,likes,ng:$("pn").value.trim()});toast("保存しました")});
+
+const hot=window.claude&&window.claude.hot;
+function start(){render();connect()}
+hot&&hot.ready?hot.ready(start):start();
+}
+</script>
+</body>
+</html>
