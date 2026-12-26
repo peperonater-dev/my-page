@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>犬語ラボ</title>
+<meta name="claude:search" content="犬の鳴き声をマイクで分析して気持ちを推定するアプリ。音の高さ、鳴く間隔、声のざらつき、長さを測り、研究の傾向から遊び・要求・警戒・不安・寂しさを推定する。場面つきで録音すると、その犬専用に学習する。しぐさ図鑑つき。ドッグトランスレーター、バウリンガル、犬の気持ち。">
+<meta name="theme-color" content="#f2a93b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="犬語ラボ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff9ef,#17140f);--ink:light-dark(#2b2116,#f5ede1);--sub:light-dark(#86735c,#b9aa94);--card:light-dark(#ffffff,#231e17);--line:light-dark(#f0e3cd,#3a3226);
+--c:#f2a93b;--cD:#c97d12;
+--play:#3fb37f;--demand:#4f8cff;--alert:#e5533d;--fear:#9a6bff;--lonely:#e58ab0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cD);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:900}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+.head{display:flex;justify-content:space-between;align-items:center;padding:14px 0 4px}
+.head h1{font-size:24px}
+.sync{font-size:12px;color:var(--sub);font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 14px}
+.tab{border:0;border-radius:14px;background:var(--line);min-height:48px;font-weight:900;font-size:14px;color:var(--sub);line-height:1.2}
+.tab.on{background:var(--ink);color:var(--bg)}
+.mic{display:grid;place-items:center;padding:8px 0 4px}
+.micBtn{width:184px;height:184px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffd27a,var(--c) 60%,var(--cD));color:#3a2408;font-weight:900;font-size:19px;box-shadow:0 14px 30px -10px rgba(200,120,20,.6),inset 0 -6px 0 rgba(0,0,0,.08);display:grid;place-items:center;line-height:1.3;position:relative}
+.micBtn .e{font-size:56px;display:block;line-height:1}
+.micBtn.live{background:radial-gradient(circle at 35% 30%,#ff9d8a,var(--alert) 60%,#a8321f);color:#fff}
+.micBtn.live::before,.micBtn.live::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:4px solid var(--alert);opacity:0;animation:ring 1.6s ease-out infinite}
+.micBtn.live::after{animation-delay:.8s}
+@keyframes ring{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.25);opacity:0}}
+.hint{color:var(--sub);font-size:14px;text-align:center;margin:12px 0 0}
+canvas{width:100%;height:110px;display:block;background:var(--card);border-radius:16px;margin-top:14px}
+.res{background:var(--card);border-radius:22px;padding:16px;margin-top:14px}
+.res h2{font-size:22px;display:flex;align-items:center;gap:10px}
+.res h2 .e{font-size:40px}
+.res .sub{color:var(--sub);font-size:13px;font-weight:700}
+.bars{display:grid;gap:6px;margin-top:12px}
+.bar{display:grid;grid-template-columns:9.2em minmax(0,1fr) 2.8em;gap:8px;align-items:center;font-size:13px;font-weight:700;white-space:nowrap}
+.bar .t{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:8px;transition:width .6s}
+.bar span:last-child{text-align:right}
+.why{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.why li{font-size:14px;background:var(--bg);border-radius:10px;padding:6px 10px}
+.meas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.meas div{background:var(--bg);border-radius:12px;padding:6px 8px;text-align:center}
+.meas small{display:block;color:var(--sub);font-size:11px;font-weight:700}
+.meas b{font-size:15px}
+.mine{margin-top:12px;border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--c) 18%,var(--card))}
+.mine b{font-size:17px}
+.label{margin-top:14px}
+.label p{margin:0 0 6px;font-weight:700;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:42px;padding:0 12px;font-weight:700;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{color:var(--sub);font-weight:700;margin-left:4px}
+.chip.on small{color:var(--bg);opacity:.7}
+.card{background:var(--card);border-radius:20px;padding:14px 16px;margin-top:10px}
+.card h3{font-size:17px;margin-bottom:6px}
+.big{font-size:40px;font-weight:900;line-height:1}
+.sits{display:grid;gap:6px;margin-top:8px}
+.sit{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--bg);border-radius:12px;padding:8px 12px}
+.sit small{color:var(--sub)}
+.btn{border:0;border-radius:14px;min-height:50px;padding:0 18px;font-weight:900;background:var(--ink);color:var(--bg);width:100%}
+.btn.sub{background:var(--line);color:var(--ink)}
+.gl{display:grid;gap:8px}
+.g{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;background:var(--card);border-radius:18px;padding:12px 14px;align-items:start}
+.g .e{font-size:34px;line-height:1.2;text-align:center}
+.g b{display:block;font-size:16px;line-height:1.35}
+.g p{margin:2px 0 0;font-size:14px}
+.g small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+.lg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:6px}
+.lg .e{font-size:26px}
+.lg small{color:var(--sub);font-size:12px;display:block}
+.mini{border:0;background:var(--line);border-radius:10px;min-height:38px;padding:0 10px;font-weight:700;font-size:13px}
+.f{display:grid;gap:10px}
+.f label{display:grid;gap:4px;font-weight:700;font-size:14px;color:var(--sub)}
+.f input,.f select{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;color:var(--ink)}
+.note{background:var(--card);border-radius:16px;padding:12px 14px;font-size:13px;color:var(--sub);margin-top:14px}
+.note a{color:var(--cD)}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:900;z-index:90;max-width:92vw;width:max-content}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head"><h1>🐶 犬語ラボ</h1><span class="sync" id="sync"></span></div>
+ <div class="tabs" role="tablist">
+  <button class="tab on" data-a="tab" data-id="listen" role="tab">🎙<br>聞く</button>
+  <button class="tab" data-a="tab" data-id="teach" role="tab">🧠<br>うちの子</button>
+  <button class="tab" data-a="tab" data-id="body" role="tab">🐕<br>しぐさ</button>
+  <button class="tab" data-a="tab" data-id="log" role="tab">📒<br>記録</button>
+ </div>
+ <main id="main"></main>
+</div>
+<script>
+{
+/* ======== 気持ちのモデル（研究の傾向） ========
+ Pongrácz ら（2005, 2006）: 高い声→遊び・不安・訴え、低い声→警戒・威嚇。
+ 間隔が長い→遊び・うれしい、短い連続→興奮・攻撃。ざらついた声（調和性が低い）→警戒、澄んだ声→訴え。
+ p: 基準からの高さ（オクターブ） / ivi: 鳴き声の間隔（秒） / hnr: 澄み具合（dB） / dur: 1回の長さ（秒） */
+const EMO=[
+ {id:"play",n:"遊び・うれしい",e:"🎾",p:.35,ivi:.6,hnr:8,dur:.15,say:"楽しい！ もっと遊ぼう"},
+ {id:"demand",n:"かまって・要求",e:"🙋",p:.15,ivi:.4,hnr:9,dur:.25,say:"ねえねえ、こっち見て"},
+ {id:"alert",n:"警戒・威嚇",e:"⚠️",p:-.4,ivi:.2,hnr:3,dur:.22,say:"なにか来た！ 気をつけて"},
+ {id:"fear",n:"不安・こわい",e:"😨",p:.6,ivi:.25,hnr:7,dur:.12,say:"こわい…ちょっと不安"},
+ {id:"lonely",n:"寂しい・訴え",e:"🥺",p:.5,ivi:1.0,hnr:16,dur:.6,say:"さみしいよ、そばにいて"}];
+const SC={p:.35,ivi:.5,hnr:5,dur:.5};
+const SIZE={s:["小型犬",650],m:["中型犬",480],l:["大型犬",340]};
+const SITS=["インターホン・来客","散歩の前","ごはん・おやつ前","遊んでいるとき","留守番・ひとり","知らない人・犬","かまってほしい時"];
+
+/* ======== 保存 ======== */
+const KEY="inugo-v1";
+let S={samples:{},logs:{},meta:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S={...S,...j}}catch(e){}
+let db=null,q=Promise.resolve();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tt;function toast(t){document.querySelectorAll(".toast").forEach(n=>n.remove());const n=document.createElement("div");n.className="toast";n.textContent=t;document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(()=>n.remove(),2400)}
+const saveLocal=()=>{if(db)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("この端末に保存できませんでした")}};
+const put=(col,id,val)=>{S[col]=S[col]||{};if(val==null)delete S[col][id];else S[col][id]=val;if(!busy)render();if(db){q=q.then(()=>val==null?db.doc(col+"/"+id).delete():db.doc(col+"/"+id).set(val)).catch(()=>toast("保存できませんでした"));return q}saveLocal();return Promise.resolve()};
+async function connect(){
+  const use=window.claude&&window.claude.use;if(!use)return;
+  let d=null;try{d=await use("db")}catch(e){}if(!d)return;
+  db=d;S={samples:{},logs:{},meta:{}};$("sync").textContent="同期中…";render();let n=0;
+  for(const col of["samples","logs","meta"])db.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data(),id:x.id}});S[col]=o;if(!s.metadata.fromCache&&++n===3)$("sync").textContent="保存済み";if(!busy)render()},()=>{$("sync").textContent="同期できませんでした"});
+}
+const cfg=()=>({name:"うちの子",size:"m",...(S.meta.cfg||{})});
+
+/* ======== 音の分析 ======== */
+let AC=null,stream=null,an=null,raf=0,busy=false;
+const med=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+/* 自己相関で高さ（基本周波数）と澄み具合（HNR）を測る */
+function pitchOf(x,sr){
+  const N=x.length>>1,y=new Float32Array(N);for(let i=0;i<N;i++)y[i]=(x[2*i]+x[2*i+1])/2;const fs=sr/2;
+  let mean=0;for(let i=0;i<N;i++)mean+=y[i];mean/=N;for(let i=0;i<N;i++)y[i]-=mean;
+  const lo=Math.floor(fs/1600),hi=Math.min(Math.floor(fs/110),N-64);
+  let best=0,bl=0;const r=new Float32Array(hi+2);
+  for(let L=lo;L<=hi+1;L++){let s=0,e1=0,e2=0;for(let i=0;i<N-L;i++){s+=y[i]*y[i+L];e1+=y[i]*y[i];e2+=y[i+L]*y[i+L]}r[L]=s/(Math.sqrt(e1*e2)||1)}
+  /* 最初に谷を越えてからの最大値（倍音の取り違えを減らす） */
+  let L0=lo;while(L0<hi&&r[L0]>0.2)L0++;
+  for(let L=Math.max(L0,lo+1);L<=hi;L++)if(r[L]>best&&r[L]>=r[L-1]&&r[L]>=r[L+1]){best=r[L];bl=L}
+  if(!bl||best<.35)return{f:null,r:Math.max(0,best)};
+  const a=r[bl-1],b=r[bl],c=r[bl+1],d=(a-c)/(2*(a-2*b+c)||1);return{f:fs/(bl+(isFinite(d)?Math.max(-.5,Math.min(.5,d)):0)),r:best}
+}
+const hnrOf=r=>10*Math.log10(Math.max(.02,Math.min(.995,r))/(1-Math.max(.02,Math.min(.995,r))));
+async function listen(onDone){
+  if(busy)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("このブラウザではマイクが使えません");return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){toast(e&&e.name==="NotFoundError"?"マイクが見つかりません":"マイクが使えません。ホーム画面アプリ版かブラウザで開いてください");return}
+  busy=true;AC=AC||new (window.AudioContext||window.webkitAudioContext)();await AC.resume();
+  const src=AC.createMediaStreamSource(stream);an=AC.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0;src.connect(an);
+  const sr=AC.sampleRate,x=new Float32Array(an.fftSize),fq=new Float32Array(an.frequencyBinCount);
+  const t0=performance.now();let floor=null,warm=[],cur=null,quiet=0;const barks=[],trace=[];
+  render();const cv=$("cv"),g=cv.getContext("2d");const W=cv.width=cv.clientWidth*devicePixelRatio,H=cv.height=110*devicePixelRatio;
+  const stop=(why)=>{cancelAnimationFrame(raf);stream.getTracks().forEach(t=>t.stop());busy=false;onDone(barks,why)};
+  window.__stop=()=>stop("manual");
+  const loop=()=>{
+    an.getFloatTimeDomainData(x);let s=0;for(let i=0;i<x.length;i++)s+=x[i]*x[i];const rms=Math.sqrt(s/x.length),t=(performance.now()-t0)/1000;
+    if(floor==null){warm.push(rms);if(warm.length>=12)floor=Math.max(.0015,med(warm))}
+    else{const on=Math.max(floor*5,.012),off=Math.max(floor*3,.008);
+      if(!cur&&rms>on){cur={t0:t,t1:t,f:[],h:[],c:[],pk:rms}}
+      if(cur){if(rms>off){quiet=0;cur.t1=t;cur.pk=Math.max(cur.pk,rms);const p=pitchOf(x,sr);if(p.f)cur.f.push(p.f);cur.h.push(hnrOf(p.r));
+          an.getFloatFrequencyData(fq);let num=0,den=0;for(let k=2;k<fq.length;k++){const m=Math.pow(10,fq[k]/20);num+=m*k*sr/an.fftSize;den+=m}cur.c.push(num/(den||1))}
+        else if(++quiet>=3){if(cur.t1-cur.t0>=.04&&cur.h.length>=2)barks.push(cur);cur=null;quiet=0}}
+      else floor=floor*.99+Math.min(rms,floor*2)*.01}
+    trace.push([t,rms,cur?1:0]);
+    /* 波形の表示 */
+    const span=8,now=t;g.clearRect(0,0,W,H);g.fillStyle="rgba(150,120,80,.3)";g.fillRect(0,H/2,W,1);
+    for(const b of barks.concat(cur?[cur]:[])){const x0=W*(1-(now-b.t0)/span),x1=W*(1-(now-b.t1)/span);g.fillStyle="rgba(242,169,59,.25)";g.fillRect(x0,0,Math.max(2,x1-x0),H)}
+    g.strokeStyle="#c97d12";g.lineWidth=2*devicePixelRatio;g.beginPath();
+    for(const [tt,v] of trace){if(now-tt>span)continue;const px=W*(1-(now-tt)/span),h=Math.min(1,v*8)*H/2;g.moveTo(px,H/2-h);g.lineTo(px,H/2+h)}g.stroke();
+    while(trace.length&&now-trace[0][0]>span)trace.shift();
+    const st=$("liveTxt");if(st)st.textContent=floor==null?"まわりの音をはかっています…":barks.length?`${barks.length}回 鳴き声をキャッチ`:"聞いています… 鳴いたら自動で分析します";
+    if(barks.length&&!cur&&t-barks[barks.length-1].t1>2.5)return stop("auto");
+    if(t>15)return stop("time");
+    raf=requestAnimationFrame(loop)};
+  raf=requestAnimationFrame(loop);
+}
+function features(barks){
+  if(!barks.length)return null;
+  const P=barks.map(b=>med(b.f)).filter(Boolean),st=barks.map(b=>b.t0);const gaps=[];for(let i=1;i<st.length;i++)gaps.push(st[i]-st[i-1]);
+  return{n:barks.length,pitch:P.length?Math.round(med(P)):null,dur:+med(barks.map(b=>b.t1-b.t0+.03)).toFixed(3),ivi:gaps.length?+med(gaps.filter(g=>g<3)).toFixed(3)||null:null,hnr:+med(barks.flatMap(b=>b.h)).toFixed(1),cen:Math.round(med(barks.flatMap(b=>b.c))),loud:+Math.max(...barks.map(b=>b.pk)).toFixed(3)};
+}
+/* 基準の高さ：うちの子の録音が5回以上あればその中央値、なければ体の大きさから */
+function base(){const P=Object.values(S.samples).map(s=>s.f&&s.f.pitch).concat(Object.values(S.logs).map(l=>l.f&&l.f.pitch)).filter(Boolean);
+  return P.length>=5?{hz:med(P),src:`${esc(cfg().name)}のいつもの声（${P.length}回分）`}:{hz:SIZE[cfg().size][1],src:`${SIZE[cfg().size][0]}の平均的な声`}}
+function judge(f){
+  const b=base();const p=f.pitch?Math.log2(f.pitch/b.hz):0;
+  const sc=EMO.map(m=>{let d=0;if(f.pitch)d+=((p-m.p)/SC.p)**2;if(f.ivi)d+=((Math.log(f.ivi)-Math.log(m.ivi))/SC.ivi)**2;d+=((f.hnr-m.hnr)/SC.hnr)**2;d+=((Math.log(f.dur)-Math.log(m.dur))/SC.dur)**2;return Math.exp(-.5*d)});
+  const tot=sc.reduce((a,v)=>a+v,0)||1;const pct=sc.map(v=>Math.round(v/tot*100));
+  const why=[];
+  if(f.pitch)why.push(p>.25?`声が高め（基準より${p.toFixed(1)}オクターブ上）→ 遊び・不安・訴えの方向`:p<-.2?`声が低め（基準より${(-p).toFixed(1)}オクターブ下）→ 警戒・威嚇の方向`:"声の高さはふつう");
+  else why.push("声の高さは測れませんでした（雑音が多いか、ザラついた声）");
+  if(f.ivi)why.push(f.ivi<.3?`間隔が短い連続（${f.ivi.toFixed(2)}秒）→ 興奮・警戒の方向`:f.ivi>.55?`ゆったりした間隔（${f.ivi.toFixed(2)}秒）→ 遊び・訴えの方向`:`間隔はふつう（${f.ivi.toFixed(2)}秒）`);
+  else why.push("1回だけの鳴き声なので、間隔は使っていません");
+  why.push(f.hnr<3?"ザラついた声 → 警戒の方向":f.hnr>12?"澄んだ声 → 訴え・寂しさの方向":"声のザラつきはふつう");
+  if(f.dur>.45)why.push(`長く伸びる声（${f.dur.toFixed(2)}秒）→ 訴えの方向`);
+  return{pct,why,base:b,top:pct.indexOf(Math.max(...pct))};
+}
+/* うちの子専用：場面つきの録音から、いちばん近い場面を探す（k近傍法） */
+const vec=f=>[f.pitch?Math.log2(f.pitch):null,f.ivi?Math.log(f.ivi):null,f.hnr/4,Math.log(f.dur),f.cen?Math.log2(f.cen):null];
+function model(){
+  const L=Object.values(S.samples).filter(s=>s.f&&s.sit);const by={};L.forEach(s=>{(by[s.sit]=by[s.sit]||[]).push(s)});
+  const ready=Object.values(by).filter(a=>a.length>=2).length>=2;
+  const V=L.map(s=>vec(s.f));const mu=[],sd=[];for(let k=0;k<5;k++){const c=V.map(v=>v[k]).filter(v=>v!=null);const m=c.reduce((a,v)=>a+v,0)/(c.length||1);mu[k]=m;sd[k]=Math.sqrt(c.reduce((a,v)=>a+(v-m)**2,0)/(c.length||1))||1}
+  const dist=(a,b)=>{let d=0,n=0;for(let k=0;k<5;k++){if(a[k]==null||b[k]==null)continue;d+=((a[k]-b[k])/sd[k])**2;n++}return n?Math.sqrt(d/n):9};
+  const predict=(f,skip)=>{const v=vec(f);const ds=L.map((s,i)=>({s,i,d:dist(v,V[i])})).filter(o=>o.i!==skip).sort((a,b)=>a.d-b.d).slice(0,Math.min(5,L.length));const w={};ds.forEach(o=>{w[o.s.sit]=(w[o.s.sit]||0)+1/(o.d+.15)});const tot=Object.values(w).reduce((a,v)=>a+v,0)||1;const r=Object.entries(w).map(([k,v])=>[k,Math.round(v/tot*100)]).sort((a,b)=>b[1]-a[1]);return r};
+  let acc=null;if(ready){let ok=0;L.forEach((s,i)=>{const r=predict(s.f,i);if(r[0]&&r[0][0]===s.sit)ok++});acc=Math.round(ok/L.length*100)}
+  return{L,by,ready,predict,acc};
+}
+
+/* ======== 画面 ======== */
+let tab="listen",last=null,teachSit=SITS[0];
+const emoColor=id=>`var(--${id})`;
+function resultHtml(r,f,mine,labelled){
+  const top=EMO[r.top],sorted=EMO.map((m,i)=>[m,r.pct[i]]).sort((a,b)=>b[1]-a[1]),clear=sorted[0][1]>=40;
+  return`<div class="res"><div class="sub">研究の傾向から見た気持ち</div><h2><span class="e">${clear?top.e:"🤔"}</span><span>${clear?top.n:"はっきりしない"}<br><span class="sub">${clear?`「${top.say}」かも`:`${sorted[0][0].n}と${sorted[1][0].n}の間くらい`}</span></span></h2>
+   <div class="bars">${sorted.map(([m,v])=>`<div class="bar"><span>${m.e} ${m.n}</span><span class="t"><i style="width:${v}%;background:${emoColor(m.id)}"></i></span><span>${v}%</span></div>`).join("")}</div>
+   ${mine?`<div class="mine">🧠 ${esc(cfg().name)}の記録では<br><b>「${esc(mine[0][0])}」のときの声に近い（${mine[0][1]}%）</b>${mine[1]?`<br><span class="sub">次に近いのは「${esc(mine[1][0])}」${mine[1][1]}%</span>`:""}</div>`:""}
+   <ul class="why">${r.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>
+   <div class="meas"><div><small>回数</small><b>${f.n}回</b></div><div><small>高さ</small><b>${f.pitch?f.pitch+"Hz":"—"}</b></div><div><small>間隔</small><b>${f.ivi?f.ivi.toFixed(2)+"秒":"—"}</b></div><div><small>澄み具合</small><b>${f.hnr.toFixed(0)}dB</b></div></div>
+   <p class="sub" style="margin:8px 0 0">基準：${r.base.src}（${Math.round(r.base.hz)}Hz）</p>
+   ${labelled?`<p class="sub" style="margin:10px 0 0">✓「${esc(labelled)}」として覚えました</p>`:`<div class="label"><p>これはどんな場面だった？（教えると、うちの子判定が賢くなります）</p><div class="chips">${SITS.map(s=>`<button class="chip" data-a="lab" data-id="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`}</div>`;
+}
+function render(){
+  document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.id===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+  const M=$("main");
+  if(tab==="listen"){
+    M.innerHTML=`<div class="mic"><button class="micBtn${busy?" live":""}" data-a="${busy?"stop":"listen"}" aria-label="${busy?"止める":"聞く"}"><span><span class="e">${busy?"👂":"🎙"}</span>${busy?"聞いています":"鳴き声を聞く"}</span></button></div>
+     <p class="hint" id="liveTxt">${busy?"":`${esc(cfg().name)}の近く（1〜2m）でボタンを押して、鳴くのを待ってください`}</p>
+     ${busy?`<canvas id="cv" aria-hidden="true"></canvas>`:""}
+     <div id="res">${!busy&&last?resultHtml(last.r,last.f,last.mine,last.lab):""}</div>
+     ${!busy&&!last?`<div class="note">🔬 <b>しくみ</b><br>鳴き声の<b>高さ・間隔・ザラつき・長さ</b>を測り、ハンガリーの研究者ポングラーツらが示した傾向（高い声＝遊び・不安、低く速い連続＝警戒、澄んで長い声＝訴え）から、気持ちを推定します。人の言葉への翻訳はできません。研究でも精度は6〜7割ほどです。<br><br>「うちの子」タブで場面ごとの声を教えると、その子のクセで判定する機能が使えるようになります。</div>`:""}`;
+  }else if(tab==="teach"){
+    const m=model(),c=cfg();
+    M.innerHTML=`<div class="card"><h3>🧠 ${esc(c.name)}専用の学習</h3><p style="margin:0;font-size:14px">場面ごとに鳴き声を録音して教えると、その子の鳴き方のクセを覚えて、次から「どの場面の声に近いか」を当てます。<b>2つ以上の場面を、それぞれ2回以上</b>教えると使えるようになります。</p>
+      <div style="display:flex;gap:16px;align-items:flex-end;margin-top:12px"><div><div class="big">${m.L.length}</div><small style="color:var(--sub);font-weight:700">回 教えた</small></div><div><div class="big">${m.acc!=null?m.acc+"%":"—"}</div><small style="color:var(--sub);font-weight:700">今の当たり率</small></div></div>
+      ${m.acc!=null?`<p class="sub" style="margin:6px 0 0;font-size:12px;color:var(--sub)">当たり率：教えた録音を1つずつ隠して、残りから当てられた割合（${m.L.length}回分）。録音が増えるほど信頼できます。</p>`:""}</div>
+     <div class="card"><h3>場面をえらんで録音</h3><div class="chips">${SITS.map(s=>`<button class="chip${teachSit===s?" on":""}" data-a="tsit" data-id="${esc(s)}">${esc(s)}<small>${(m.by[s]||[]).length}</small></button>`).join("")}</div>
+      <button class="btn" data-a="teachRec" style="margin-top:12px">${busy?"👂 聞いています…":`🎙「${esc(teachSit)}」の声を録る`}</button>
+      ${busy?`<p class="hint" id="liveTxt"></p><canvas id="cv" aria-hidden="true"></canvas>`:`<p class="hint">例：インターホンを鳴らしてもらう、散歩の準備をして見せる、など</p>`}</div>
+     ${m.L.length?`<div class="card"><h3>教えた声</h3><div class="sits">${Object.entries(m.by).map(([s,a])=>`<div class="sit"><span><b>${esc(s)}</b><br><small>${a.length}回・高さ ${Math.round(med(a.map(x=>x.f.pitch).filter(Boolean))||0)||"—"}Hz・間隔 ${(med(a.map(x=>x.f.ivi).filter(Boolean))||0).toFixed(2)||"—"}秒</small></span><button class="mini" data-a="delSit" data-id="${esc(s)}">消す</button></div>`).join("")}</div></div>`:""}
+     <div class="card"><h3>プロフィール</h3><form class="f" id="cf"><label>名前<input id="dn" maxlength="12" value="${esc(c.name)}"></label><label>体の大きさ（声の高さの基準）<select id="ds">${Object.entries(SIZE).map(([k,v])=>`<option value="${k}"${c.size===k?" selected":""}>${v[0]}</option>`).join("")}</select></label><button class="btn sub">保存</button></form>
+      <p class="sub" style="margin:8px 0 0;font-size:12px;color:var(--sub)">録音が5回以上たまると、大きさではなく${esc(c.name)}自身のいつもの声を基準にします。</p></div>`;
+    if(busy){/* canvas は listen() が使う */}
+  }else if(tab==="body"){
+    M.innerHTML=`<p style="margin:0 0 10px;color:var(--sub);font-size:14px">犬の気持ちは、声よりも体に出ます。<b>ひとつのしぐさだけでなく、全身と状況をセットで</b>見るのがコツです。</p><div class="gl">${BODY.map(b=>`<div class="g"><div class="e" aria-hidden="true">${b[0]}</div><div><b>${b[1]}</b><p>${b[2]}</p>${b[3]?`<small>${b[3]}</small>`:""}</div></div>`).join("")}</div>
+     <div class="note">参考：トゥーリッド・ルーガス『カーミング・シグナル』、Quaranta ら（2007, Current Biology）しっぽの左右の振り方の研究、Pongrácz ら（2005, 2006）の鳴き声の研究、Abzaliev ら（2024, ミシガン大学）のAIによる鳴き声分類。</div>`;
+  }else{
+    const L=Object.values(S.logs).sort((a,b)=>b.at-a.at);const cnt={};L.forEach(l=>{cnt[l.top]=(cnt[l.top]||0)+1});
+    M.innerHTML=L.length?`<div class="card"><h3>これまでの気持ち（${L.length}回）</h3><div class="bars">${EMO.map(m=>`<div class="bar"><span>${m.e} ${m.n}</span><span class="t"><i style="width:${(cnt[m.id]||0)/L.length*100}%;background:${emoColor(m.id)}"></i></span><span>${cnt[m.id]||0}回</span></div>`).join("")}</div></div><div style="margin-top:10px">`+
+      L.slice(0,60).map(l=>{const m=EMO.find(x=>x.id===l.top)||EMO[0];return`<div class="lg"><span class="e">${m.e}</span><span><b>${m.n}</b> <small>${new Date(l.at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}・${l.f.n}回・${l.f.pitch||"—"}Hz${l.sit?"・"+esc(l.sit):""}</small></span><button class="mini" data-a="delLog" data-id="${esc(l.id)}">消す</button></div>`}).join("")+`</div>`
+      :`<p style="text-align:center;color:var(--sub);padding:30px 10px">まだ記録がありません。<br>「聞く」で鳴き声を分析すると、ここにたまっていきます。</p>`;
+  }
+}
+const BODY=[
+["🐕","しっぽを大きく横に振る（お尻ごと）","うれしい・友好的。体全体がゆるんでいれば歓迎のサイン。",""],
+["⬆️","しっぽを高く上げて、小刻みに振る","興奮・緊張。うれしい時もあるが、警戒していることも多い。","体がこわばっていたら注意"],
+["⤵️","しっぽを股の間に巻き込む","こわい・不安。無理に近づかず、安心できる距離をとる。",""],
+["↪️","しっぽが右寄りに振れる／左寄りに振れる","研究では、飼い主を見ると右寄り（前向きな気持ち）、知らない強そうな犬を見ると左寄り（警戒）になる傾向が報告されています。","Quaranta ら 2007"],
+["🙇","プレイバウ（前足を伏せてお尻を上げる）","「遊ぼう！」の誘い。このあとの吠えや追いかけっこは遊びの合図。",""],
+["🥱","眠くないのにあくび","緊張をほぐそうとしている、相手に「落ち着いて」と伝えている（カーミングシグナル）。","叱られている時によく出る"],
+["👅","鼻や口をペロッとなめる","不安・緊張。相手をなだめようとしている。",""],
+["🙈","目をそらす・顔を背ける","「争う気はないよ」。じっと見つめるのは犬にとっては挑戦に近い。",""],
+["👀","白目が見える（ホエールアイ）","強い不安や不快。そっとしておく。触っている手は止める。",""],
+["💦","濡れていないのに体をブルブル","緊張をリセットしている。何かが終わって、ほっとした時にも。",""],
+["👃","地面のにおいをずっと嗅ぐ","気まずさを避けたり、落ち着こうとしている。散歩のにおい嗅ぎとは状況で見分ける。",""],
+["🦔","背中の毛が逆立つ","強い興奮・警戒。こわさと攻撃性の両方がありうる。",""],
+["🧊","固まって動かなくなる","強い緊張。うなりや噛みつきの前触れのこともある。距離をとる。",""],
+["🙃","お腹を見せる","体がゆるんでいれば甘え・リラックス。体が硬く、しっぽを巻いていれば服従・不安。",""],
+["👂","耳を後ろに倒す","不安・服従、または甘え。顔全体と体のゆるみで判断。",""],
+["🐾","片方の前足を上げる","迷い・期待・軽い緊張。",""],
+["😬","歯を見せて鼻にしわを寄せる","はっきりした威嚇。すぐに距離をとる。",""],
+["😮","口がゆるく開いてハァハァ","リラックス（暑い・運動後でなければ）。口をぎゅっと閉じたら緊張。",""]];
+
+/* ======== 操作 ======== */
+async function doListen(sit){
+  await listen((barks,why)=>{
+    const f=features(barks);
+    if(!f){last=null;render();toast(why==="manual"?"止めました":"鳴き声を拾えませんでした。もう少し近くで試してください");return}
+    const r=judge(f),mm=model(),mine=mm.ready?mm.predict(f):null;
+    const id="l-"+newId();const log={id,at:Date.now(),f,top:EMO[r.top].id,pct:r.pct,sit:sit||""};
+    if(sit){const sid="s-"+newId();put("samples",sid,{id:sid,sit,f,at:Date.now()});log.sit=sit;toast(`「${sit}」の声として覚えました`)}
+    put("logs",id,log);last={r,f,mine,id,lab:sit||null};
+    if(sit){tab="teach"}render();
+  });
+}
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+  if(a==="tab"){if(busy){toast("聞き終わるまで待ってください");return}tab=id;render()}
+  else if(a==="listen")doListen(null);
+  else if(a==="stop"&&window.__stop)window.__stop();
+  else if(a==="tsit"&&!busy){teachSit=id;render()}
+  else if(a==="teachRec"){if(busy){window.__stop&&window.__stop();return}doListen(teachSit)}
+  else if(a==="lab"&&last){const sid="s-"+newId();last.lab=id;await put("samples",sid,{id:sid,sit:id,f:last.f,at:Date.now()});const lg=S.logs[last.id];if(lg)await put("logs",last.id,{...lg,sit:id});toast(`「${id}」の声として覚えました`)}
+  else if(a==="delSit"){if(el.dataset.ok!=="1"){el.dataset.ok="1";el.textContent="本当に？";return}for(const s of Object.values(S.samples).filter(s=>s.sit===id))await put("samples",s.id,null)}
+  else if(a==="delLog"){await put("logs",id,null)}
+});
+document.addEventListener("submit",async e=>{if(e.target.id!=="cf")return;e.preventDefault();await put("meta","cfg",{name:$("dn").value.trim()||"うちの子",size:$("ds").value});toast("保存しました")});
+window.__inugo={features,judge,model,pitchOf};
+
+const hot=window.claude&&window.claude.hot;
+function start(){render();connect()}
+hot&&hot.ready?hot.ready(start):start();
+}
+</script>
+<script>/* ホーム画面アプリとして開いたときだけ、オフライン用の仕組みを入れる */if("serviceWorker"in navigator&&!window.claude&&window.top===window&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})}</script>
+</body>
+</html>
