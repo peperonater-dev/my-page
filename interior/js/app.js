@@ -14,7 +14,8 @@ document.addEventListener('gesturestart', e => e.preventDefault()); // iPadで�
 const st = store.load();
 st.ui = st.ui || {};
 if (!Object.keys(st.plans).length) { const p = sampleRoom(); st.plans[p.id] = p; st.cur = p.id; }
-if (!st.ui.home55) { st.ui.home55 = 1; const p = homeRoom(); st.plans[p.id] = p; st.cur = p.id; st.ui.view = st.ui.view || '3d'; }
+if (!st.ui.home55) { st.ui.home55 = 1; const p = homeRoom(); st.plans[p.id] = p; st.cur = p.id; }
+if (!st.ui.homeAll) { st.ui.homeAll = 1; for (const f of [home45, homeK]) { const p = f(); p.at = Date.now() - 1000; st.plans[p.id] = p; } }
 if (!st.plans[st.cur]) st.cur = Object.keys(st.plans)[0];
 let P = st.plans[st.cur], sel = null, selOp = null, screen = 'edit', view = st.ui.view || '3d', sheet = null, cat = 'すべて', hist = [], live = false, pillOpen = false;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -52,6 +53,29 @@ function homeRoom() {
   p.note = '右の壁の2枚のドアは収納の扉です。';
   return p;
 }
+/* 洋室4.5帖：256×280。右上が少し広い段違い（下側は幅233）だが、長方形で近似。左（ルーフバルコニー側）に窓、左下に柱 */
+function home45() {
+  const p = blankPlan('新居：洋室4.5帖（256×280）', 256, 280), U = uid;
+  p.openings = [
+    { id: U(), type: 'door', wall: 'E', pos: 140, width: 67, height: 200, sill: 0, hinge: 'L' },
+    { id: U(), type: 'window', wall: 'W', pos: 65, width: 130, height: 110, sill: 90, hinge: 'R' }
+  ];
+  p.items = [mk('pillar', 30, 258, 0, { w: 60, d: 45 })];
+  return p;
+}
+/* キッチン5.6帖：254×255。上に流し台、右に洗面所へのドア、上に廊下への出入口、下に洋室5.5帖へのドア、左に窓 */
+function homeK() {
+  const p = blankPlan('新居：キッチン5.6帖（254×255）', 254, 255), U = uid;
+  p.openings = [
+    { id: U(), type: 'door', wall: 'N', pos: 165, width: 80, height: 200, sill: 0, hinge: 'R' },
+    { id: U(), type: 'door', wall: 'E', pos: 88, width: 67, height: 200, sill: 0, hinge: 'L' },
+    { id: U(), type: 'door', wall: 'S', pos: 180, width: 67, height: 200, sill: 0, hinge: 'R' },
+    { id: U(), type: 'window', wall: 'W', pos: 70, width: 150, height: 110, sill: 90, hinge: 'R' }
+  ];
+  p.items = [mk('counter', 75, 33, 0, { w: 150, d: 65, name: '流し台' })];
+  return p;
+}
+const HOME = { home: homeRoom, home45, homeK };
 
 /* ---------- 共通 ---------- */
 let tt; function toast(t, ms = 2800) { document.querySelectorAll('.toast').forEach(n => n.remove()); const n = document.createElement('div'); n.className = 'toast'; n.textContent = t; document.body.appendChild(n); clearTimeout(tt); tt = setTimeout(() => n.remove(), ms); }
@@ -336,7 +360,7 @@ function shot() {
 /* ---------- 案の管理 ---------- */
 function plansModal() {
   const L = Object.values(st.plans).sort((a, b) => b.at - a.at);
-  modal(`<h3>案</h3><div class="acts"><button class="btn pri" data-k="fp">${IC.plan}間取り図から</button><button class="btn" data-k="home">新居の洋室5.5帖</button><button class="btn" data-k="sample">サンプルの部屋</button><button class="btn" data-k="blank">空の部屋</button><button class="btn" data-k="dup">今の案をコピー</button></div>
+  modal(`<h3>案</h3><div class="acts"><button class="btn pri" data-k="fp">${IC.plan}間取り図から</button><button class="btn" data-k="home">新居：洋室5.5帖</button><button class="btn" data-k="home45">新居：洋室4.5帖</button><button class="btn" data-k="homeK">新居：キッチン</button><button class="btn" data-k="sample">サンプルの部屋</button><button class="btn" data-k="blank">空の部屋</button><button class="btn" data-k="dup">今の案をコピー</button></div>
    <div class="pgrid">${L.map(p => `<div class="pcard${p.id === P.id ? ' on' : ''}"><button data-open="${p.id}" style="border:0;padding:0;background:none;text-align:left">${st.thumbs[p.id] ? `<img src="${st.thumbs[p.id]}" alt="">` : '<div class="ph"></div>'}<div class="b"><b>${esc(p.name)}</b><small>${p.room.w}×${p.room.d}cm・家具${p.items.length}点</small></div></button><div class="acts" style="padding:0 10px 10px"><button class="btn ghost" data-ren="${p.id}" style="min-height:36px;padding:0 8px">名前</button><button class="btn ghost danger" data-delp="${p.id}" style="min-height:36px;padding:0 8px">削除</button></div></div>`).join('')}</div><button class="btn" data-close>閉じる</button>`, m => {
     m.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { closeModal(); switchPlan(b.dataset.open); go('edit'); });
     m.querySelectorAll('[data-ren]').forEach(b => b.onclick = () => renamePlan(b.dataset.ren));
@@ -344,7 +368,7 @@ function plansModal() {
     m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
       const k = b.dataset.k; if (k === 'fp') { closeModal(); return openFloorplan(); }
       if (k === 'blank') return blankModal();
-      const p = k === 'sample' ? sampleRoom() : k === 'home' ? homeRoom() : clone(P); if (k === 'dup') { p.id = uid(); p.name += ' のコピー'; delete p.exp; delete p.task; }
+      const p = k === 'sample' ? sampleRoom() : HOME[k] ? HOME[k]() : clone(P); if (k === 'dup') { p.id = uid(); p.name += ' のコピー'; delete p.exp; delete p.task; }
       p.at = Date.now(); st.plans[p.id] = p; closeModal(); switchPlan(p.id); go('edit'); toast('新しい案をつくりました');
     });
   });
