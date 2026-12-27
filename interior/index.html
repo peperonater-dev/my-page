@@ -8,6 +8,9 @@
 <meta name="theme-color" content="#f7f5f1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="インテリア実験室">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -276,5 +279,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 <script src="lib/OrbitControls.js"></script>
 <script src="lib/RoomEnvironment.js"></script>
 <script type="module" src="js/app.js"></script>
+<script>/* ホーム画面アプリとして開いたときだけ、オフライン用の仕組みを入れる */if("serviceWorker"in navigator&&!window.claude&&window.top===window&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})}</script>
 </body>
 </html>

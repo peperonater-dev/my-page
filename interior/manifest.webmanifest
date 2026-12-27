@@ -1,0 +1,31 @@
+{
+ "name": "インテリア実験室",
+ "short_name": "インテリア",
+ "description": "新居の間取りで、家具の配置・配色・照明を試して見比べる",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "lang": "ja",
+ "background_color": "#f7f5f1",
+ "theme_color": "#f7f5f1",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
