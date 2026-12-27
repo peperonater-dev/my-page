@@ -1,0 +1,50 @@
+/* 家具カタログ（寸法はcm。価格は空欄＝未登録） */
+export const CATS = ['ソファ・椅子', 'テーブル', '収納', 'ベッド', 'ラグ・布', '照明', '植物', '装飾'];
+const C = (t, n, cat, w, d, h, color, mat, more = {}) => ({ t, n, cat, w, d, h, color, mat, sub: '#3b2a20', z: 0, ...more });
+export const CATALOG = [
+  C('sofa3', '3人掛けソファ', 'ソファ・椅子', 200, 88, 80, '#b9ae9e', 'fabric'),
+  C('sofa2', '2人掛けソファ', 'ソファ・椅子', 150, 84, 78, '#9b8f80', 'linen'),
+  C('sofaL', 'カウチソファ', 'ソファ・椅子', 230, 150, 80, '#d9cfc0', 'boucle'),
+  C('arm', '1人掛けソファ', 'ソファ・椅子', 78, 80, 76, '#6f7d64', 'velvet'),
+  C('lounge', 'ラウンジチェア', 'ソファ・椅子', 70, 78, 72, '#7b5638', 'leather', { sub: '#2b2523' }),
+  C('ottoman', 'オットマン', 'ソファ・椅子', 55, 45, 40, '#d9cfc0', 'boucle'),
+  C('chair', 'ダイニングチェア', 'ソファ・椅子', 45, 50, 80, '#c49a6c', 'wood', { sub: '#c49a6c' }),
+  C('dchair', 'デスクチェア', 'ソファ・椅子', 58, 58, 95, '#4a4846', 'fabric', { sub: '#2f2f31' }),
+  C('stool', 'スツール', 'ソファ・椅子', 35, 35, 45, '#a67b52', 'wood', { shape: 'round', sub: '#a67b52' }),
+  C('bench', 'ベンチ', 'ソファ・椅子', 120, 35, 43, '#c49a6c', 'wood', { sub: '#c49a6c' }),
+  C('ctable', 'ローテーブル', 'テーブル', 100, 50, 38, '#c49a6c', 'wood', { sub: '#c49a6c' }),
+  C('ctround', '丸いローテーブル', 'テーブル', 75, 75, 35, '#e7e1d6', 'stone', { shape: 'round', sub: '#2b2523' }),
+  C('side', 'サイドテーブル', 'テーブル', 40, 40, 50, '#2b2523', 'metal', { shape: 'round', sub: '#2b2523' }),
+  C('dtable', 'ダイニングテーブル', 'テーブル', 140, 80, 72, '#a67b52', 'wood', { sub: '#a67b52' }),
+  C('dtround', '丸いダイニングテーブル', 'テーブル', 100, 100, 72, '#e3c9a0', 'wood', { shape: 'round', sub: '#e3c9a0' }),
+  C('desk', 'デスク', 'テーブル', 110, 60, 72, '#d8b98f', 'wood', { sub: '#2b2523' }),
+  C('counter', 'キッチンカウンター', 'テーブル', 240, 65, 90, '#efebe3', 'plastic', { sub: '#d3cfc7' }),
+  C('tvboard', 'テレビボード', '収納', 160, 40, 42, '#7b5638', 'wood'),
+  C('tv', 'テレビ（50型）', '収納', 112, 8, 66, '#1c1c1e', 'plastic', { z: 42 }),
+  C('shelf', '本棚', '収納', 80, 30, 180, '#d8b98f', 'wood'),
+  C('lowshelf', 'オープンシェルフ', '収納', 120, 35, 80, '#a67b52', 'wood'),
+  C('cabinet', 'キャビネット', '収納', 90, 40, 90, '#efebe3', 'wood'),
+  C('chest', 'チェスト', '収納', 80, 45, 100, '#5a3e2b', 'wood'),
+  C('bed1', 'シングルベッド', 'ベッド', 100, 200, 45, '#e7e1d6', 'linen', { sub: '#a67b52' }),
+  C('bed2', 'ダブルベッド', 'ベッド', 140, 200, 45, '#d9cfc0', 'linen', { sub: '#7b5638' }),
+  C('night', 'ナイトテーブル', 'ベッド', 45, 40, 50, '#a67b52', 'wood'),
+  C('rug', 'ラグ（四角）', 'ラグ・布', 200, 140, 1, '#d9cfc0', 'fabric', { flat: 1, pat: 'plain' }),
+  C('rugr', 'ラグ（丸）', 'ラグ・布', 140, 140, 1, '#b9ae9e', 'boucle', { flat: 1, shape: 'round', pat: 'plain' }),
+  C('cushion', 'クッション', 'ラグ・布', 45, 15, 45, '#d9a62e', 'velvet', { z: 42, deco: 1 }),
+  C('throw', 'ブランケット', 'ラグ・布', 60, 40, 3, '#9aa58e', 'linen', { z: 42, deco: 1 }),
+  C('flamp', 'フロアランプ', '照明', 40, 40, 155, '#f3ece0', 'paper', { shape: 'round', sub: '#2b2523', light: { kind: 'floor', k: 2700, on: true } }),
+  C('arc', 'アーチランプ', '照明', 40, 120, 190, '#d3cfc7', 'metal', { sub: '#2b2523', light: { kind: 'floor', k: 2700, on: true } }),
+  C('tlamp', 'テーブルランプ', '照明', 30, 30, 45, '#f3ece0', 'paper', { shape: 'round', sub: '#c9c2b6', z: 50, deco: 1, light: { kind: 'table', k: 2700, on: true } }),
+  C('pendant', 'ペンダントライト', '照明', 40, 40, 28, '#efebe3', 'paper', { shape: 'round', sub: '#2b2523', z: 180, hang: 1, light: { kind: 'pendant', k: 2700, on: true } }),
+  C('plantL', '観葉植物（大）', '植物', 60, 60, 170, '#4f7a46', 'fabric', { shape: 'round', sub: '#e7e1d6', pot: 'ceramic' }),
+  C('plantM', '観葉植物（中）', '植物', 45, 45, 100, '#5d8a4f', 'fabric', { shape: 'round', sub: '#6f6a63', pot: 'ceramic' }),
+  C('plantS', '小さな鉢植え', '植物', 22, 22, 35, '#6b9a5a', 'fabric', { shape: 'round', sub: '#c8553d', z: 0, deco: 1, pot: 'ceramic' }),
+  C('art', 'アート（横長）', '装飾', 90, 3, 60, '#2f3e57', 'paper', { wall: 1, z: 110, sub: '#2b2523', art: 'abstract' }),
+  C('artv', 'アート（縦長）', '装飾', 50, 3, 70, '#c8553d', 'paper', { wall: 1, z: 100, sub: '#e3c9a0', art: 'line' }),
+  C('mirror', '姿見ミラー', '装飾', 50, 4, 170, '#cfd6da', 'metal', { wall: 1, z: 0, sub: '#2b2523' }),
+  C('wshelf', 'ウォールシェルフ', '装飾', 80, 20, 3, '#a67b52', 'wood', { wall: 1, z: 140 }),
+  C('vase', '花瓶・オブジェ', '装飾', 15, 15, 30, '#e7e1d6', 'ceramic', { shape: 'round', z: 38, deco: 1 })
+];
+export const byType = t => CATALOG.find(c => c.t === t) || CATALOG[0];
+/* 通路計算で「ぶつかるもの」として扱うか */
+export const blocks = it => { const c = byType(it.t); return !(c.flat || c.wall || c.hang || c.deco || (it.z || 0) > 100); };
