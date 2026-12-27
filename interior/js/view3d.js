@@ -89,12 +89,12 @@ export class View3D {
   setEnv(time) { const f = ENV[time] ?? .6; this.mats.forEach(m => { m.envMapIntensity = f; }); this.items.traverse(o => { if (o.material && o.material._own) o.material.envMapIntensity = f; }); }
   /* ---------- 組み立て ---------- */
   setPlan(p, opt = {}) {
-    this.p = p; const first = !this.built; this.built = true;
+    const first = !this.built || this.planKey !== p.id + ':' + p.room.w + 'x' + p.room.d; this.p = p; this.built = true; this.planKey = p.id + ':' + p.room.w + 'x' + p.room.d;
     this.clear(this.room); this.clear(this.items); this.lights.clear(); this.groups.clear();
     this.buildRoom(p); p.items.forEach(it => this.addItem(it)); this.buildLights(p); this.setEnv(p.light.time);
     this.R.toneMappingExposure = EXPO[p.light.time] * (0.85 + .15 * (p.light.bright ?? 1));
     this.applyBg(); this.highlight(this.sel);
-    if (first && !opt.noCam) this.setView(this.mode, false);
+    if (first) this.setView(this.mode, false);
     this.need = true;
   }
   applyBg() {
@@ -229,7 +229,7 @@ export class View3D {
     const el = this.R.domElement; let down = null;
     el.addEventListener('pointerdown', e => {
       if (e.button !== 0 || this.opt.readonly) return; const id = this.pick(e); down = { x: e.clientX, y: e.clientY, id, drag: false };
-      if (id && this.opt.onDrag) { const it = this.p.items.find(i => i.id === id), fp = this.floorPoint(e); if (it && fp && !byType(it.t).wall) { down.off = { x: it.x - fp.x, y: it.y - fp.y }; this.ctl.enabled = false; el.setPointerCapture(e.pointerId); } }
+      if (id && id === this.sel && this.opt.onDrag) { const it = this.p.items.find(i => i.id === id), fp = this.floorPoint(e); if (it && fp && !byType(it.t).wall) { down.off = { x: it.x - fp.x, y: it.y - fp.y }; this.ctl.enabled = false; el.setPointerCapture(e.pointerId); } }
     });
     el.addEventListener('pointermove', e => {
       if (!down || !down.off) return; if (!down.drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4) return;

@@ -41,7 +41,7 @@ export class Plan2D {
   constructor(el, opt) {
     this.el = el; this.opt = opt; this.lens = new Set(['dims']); this.vb = null;
     el.innerHTML = '<svg class="plan" tabindex="0" aria-label="平面図"></svg>'; this.svg = el.firstChild;
-    this.ro = new ResizeObserver(() => { this.fit(false); this.draw(); }); this.ro.observe(el);
+    this.ro = new ResizeObserver(() => { const W = el.clientWidth; if (!W) return; /* 向きを変えた・隠れていた → 全体が見えるように合わせなおす */ this.fit(!this.lastW || this.lastW === 400 || Math.abs(W - this.lastW) / this.lastW > .15); this.draw(); }); this.ro.observe(el);
     this.bind();
   }
   dispose() { this.ro.disconnect(); }
@@ -108,9 +108,9 @@ export class Plan2D {
         if (c.gap < 2) return;
         o += `<g class="clr ${cls}" style="pointer-events:none"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${NS}/><text x="${(x1 + x2) / 2 + (c.k === 'T' || c.k === 'B' ? 6 * px : 0)}" y="${(y1 + y2) / 2 - (c.k === 'L' || c.k === 'R' ? 5 * px : -4 * px)}" font-size="${11 * px}" text-anchor="${c.k === 'T' || c.k === 'B' ? 'start' : 'middle'}" class="tag ${cls}">${c.gap}</text></g>`;
       });
-      const hs = 9 * px, cs = corners(it);
+      const TOUCH = matchMedia('(pointer: coarse)').matches, hs = (TOUCH ? 20 : 9) * px, cs = corners(it), RD = (TOUCH ? 46 : 28) * px;
       o += `<g transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0})" style="pointer-events:none"><rect x="${-it.w / 2}" y="${-it.d / 2}" width="${it.w}" height="${Math.max(it.d, 2)}" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="5 3" ${NS}/><text y="${it.d / 2 + 16 * px}" text-anchor="middle" font-size="${11 * px}" class="tag acc">${it.w}×${it.d}${byType(it.t).flat ? '' : '×' + it.h}</text></g>`;
-      if (!byType(it.t).wall) { const a = (it.rot || 0) * Math.PI / 180, rx = it.x + Math.sin(a) * (it.d / 2 + 28 * px), ry = it.y - Math.cos(a) * (it.d / 2 + 28 * px); o += `<line x1="${it.x + Math.sin(a) * it.d / 2}" y1="${it.y - Math.cos(a) * it.d / 2}" x2="${rx}" y2="${ry}" stroke="var(--acc)" ${NS}/><circle data-k="rot" cx="${rx}" cy="${ry}" r="${hs * .8}" class="hd rot"/>`; }
+      if (!byType(it.t).wall) { const a = (it.rot || 0) * Math.PI / 180, rx = it.x + Math.sin(a) * (it.d / 2 + RD), ry = it.y - Math.cos(a) * (it.d / 2 + RD); o += `<line x1="${it.x + Math.sin(a) * it.d / 2}" y1="${it.y - Math.cos(a) * it.d / 2}" x2="${rx}" y2="${ry}" stroke="var(--acc)" ${NS}/><circle data-k="rot" cx="${rx}" cy="${ry}" r="${hs * .8}" class="hd rot"/>`; }
       cs.forEach((q, i) => { o += `<rect data-k="rs" data-c="${i}" x="${q[0] - hs / 2}" y="${q[1] - hs / 2}" width="${hs}" height="${hs}" class="hd"/>`; });
     }
     this.svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); this.svg.innerHTML = o;
@@ -119,7 +119,12 @@ export class Plan2D {
   bind() {
     const S = this.svg; let D = null;
     S.addEventListener('wheel', e => { e.preventDefault(); const q = this.pt(e); this.zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12, q.x, q.y); }, { passive: false });
+    const PT = new Map(); let pinch = null;
+    const pinchStart = () => { const [a, b] = [...PT.values()], r = S.getBoundingClientRect(); pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, vb: { ...this.vb }, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, r }; };
     S.addEventListener('pointerdown', e => {
+      PT.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (PT.size === 2) { if (D && D.moved && D.k !== 'pan') return; D = null; pinchStart(); S.setPointerCapture(e.pointerId); return; }
+      if (PT.size > 2) return;
       if (e.button !== 0 && e.button !== 1) return; const q = this.pt(e), tg = e.target.closest('[data-k]'), k = tg?.dataset.k, p = this.p; S.focus({ preventScroll: true });
       S.setPointerCapture(e.pointerId);
       if (e.button === 1 || !tg || e.shiftKey && !k) { D = { k: 'pan', sx: e.clientX, sy: e.clientY, vb: { ...this.vb }, moved: false }; return; }
@@ -129,6 +134,13 @@ export class Plan2D {
       else if (k === 'op') { const op = p.openings.find(o => o.id === tg.dataset.id); this.selOp = op.id; this.sel = null; this.opt.onSelect(null, op.id); D = { k: 'op', op, start: op.pos, q0: q, moved: false }; this.draw(); }
     });
     S.addEventListener('pointermove', e => {
+      if (PT.has(e.pointerId)) PT.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && PT.size >= 2) {
+        const [a, b] = [...PT.values()], P0 = pinch, d = Math.hypot(a.x - b.x, a.y - b.y) || 1, k = clamp(P0.d / d, 80 / P0.vb.w, 4000 / P0.vb.w);
+        const fx = (P0.cx - P0.r.left) / P0.r.width, fy = (P0.cy - P0.r.top) / P0.r.height, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+        const w = P0.vb.w * k, h = P0.vb.h * k, ax = P0.vb.x + fx * P0.vb.w, ay = P0.vb.y + fy * P0.vb.h;
+        this.vb = { x: ax - fx * w - (cx - P0.cx) / P0.r.width * w, y: ay - fy * h - (cy - P0.cy) / P0.r.height * h, w, h }; this.draw(); return;
+      }
       if (!D) return; const q = this.pt(e), p = this.p, it = D.it;
       if (D.k === 'pan') { const r = S.getBoundingClientRect(); this.vb.x = D.vb.x - (e.clientX - D.sx) / r.width * D.vb.w; this.vb.y = D.vb.y - (e.clientY - D.sy) / r.height * D.vb.h; D.moved = D.moved || Math.hypot(e.clientX - D.sx, e.clientY - D.sy) > 3; this.draw(); return; }
       if (!D.moved) { D.moved = true; this.opt.onBegin?.(); }
@@ -147,6 +159,7 @@ export class Plan2D {
       this.draw(); this.opt.onLive?.(it || null, D.k);
     });
     const up = e => {
+      PT.delete(e.pointerId); if (pinch) { if (PT.size < 2) pinch = null; D = null; return; }
       if (!D) return; const d = D; D = null;
       if (d.k === 'pan') { if (!d.moved) { this.sel = null; this.selOp = null; this.opt.onSelect(null); this.draw(); } return; }
       if (d.moved) this.opt.onCommit?.(d.k);
