@@ -57,6 +57,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 .sw label.more{width:40px;height:40px;border-radius:50%;border:1px dashed var(--sub);display:grid;place-items:center;position:relative;overflow:hidden;color:var(--sub);font-weight:700;flex:none}
 .sw label.more input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .screen{display:none}.screen.on{display:block}
+.house{background:var(--stage);border-radius:20px;padding:10px;height:calc(100dvh - 230px);min-height:420px}.house svg{width:100%;height:100%;display:block}
+.hroom{cursor:pointer;outline:none}.hroom .hl{stroke:transparent;stroke-width:5;transition:stroke .15s}.hroom:hover .hl,.hroom:focus-visible .hl,.hroom:active .hl{stroke:var(--acc)}
+.hlab{text-anchor:middle;dominant-baseline:middle;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;font-weight:700;pointer-events:none}.hlab.big{font-size:30px}.hlab.small{font-size:18px;font-weight:600;fill:var(--sub)}.hlab.sub{font-size:19px;fill:var(--sub);font-weight:600}
 /* つくる */
 .ed{display:grid;grid-template-columns:minmax(0,1fr) 0;height:calc(100vh - 60px - env(safe-area-inset-top));height:calc(100dvh - 60px - env(safe-area-inset-top));transition:grid-template-columns .25s ease}
 .ed.open{grid-template-columns:minmax(0,1fr) 380px}
@@ -255,7 +258,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
    <div class="stage" id="stage">
     <div class="view v2d" id="v2d"></div>
     <div class="view v3d" id="v3d"></div>
-    <div class="fl tl"><div class="seg glass" id="vtog" role="group" aria-label="表示"><button data-a="view" data-v="2d">平面</button><button data-a="view" data-v="3d">3D</button></div></div>
+    <div class="fl tl"><button class="btn glass" id="tohouse" data-a="house" style="min-height:44px;border-radius:14px;padding:0 14px">← 間取り</button><div class="seg glass" id="vtog" role="group" aria-label="表示"><button data-a="view" data-v="2d">平面</button><button data-a="view" data-v="3d">3D</button></div></div>
     <div class="fl tr"><button class="round glass" data-a="undo" id="undo" aria-label="元に戻す"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button class="round glass" data-a="shot" aria-label="画像にする"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></button></div>
     <div class="fl bl" id="cams"></div>
     <div id="pill"></div>
@@ -264,6 +267,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
    <aside class="sheet" id="sheet" aria-label="設定パネル"></aside>
   </div>
  </section>
+ <section class="screen" id="s-house"><div class="wrap" id="house"></div></section>
  <section class="screen" id="s-compare"><div class="wrap" id="cmp"></div></section>
  <section class="screen" id="s-learn"><div class="wrap" id="learn"></div></section>
  <section class="screen" id="s-log"><div class="wrap" id="log"></div></section>

@@ -2,7 +2,7 @@
 import { store, uid, clone, esc, yen, clamp, SWATCH, FLOORS, MATS, CURTAINS, TIMES, blankPlan, wallLen, colorName, aabb } from './model.js';
 import { CATALOG, CATS, byType, blocks } from './catalog.js';
 import { View3D } from './view3d.js';
-import { Plan2D, iconSVG, snapItem } from './plan2d.js';
+import { Plan2D, iconSVG, snapItem, symbol } from './plan2d.js';
 import { colorRatio, balance, openness, lighting, focal, diff, DIFF_N, tightSpots } from './analyze.js';
 import { LESSONS, sampleRoom, mk, REASONS, EXP_VARS } from './lessons.js';
 import { loadImage, analyze as fpAnalyze, detectRoom, detectOpenings, toRoom, JO } from './floorplan.js';
@@ -15,7 +15,9 @@ const st = store.load();
 st.ui = st.ui || {};
 if (!Object.keys(st.plans).length) { const p = sampleRoom(); st.plans[p.id] = p; st.cur = p.id; }
 if (!st.ui.home55) { st.ui.home55 = 1; const p = homeRoom(); st.plans[p.id] = p; st.cur = p.id; }
-if (!st.ui.homeAll) { st.ui.homeAll = 1; for (const f of [home45, homeK]) { const p = f(); p.at = Date.now() - 1000; st.plans[p.id] = p; } }
+st.ui.homeAll = 1;
+if (!st.ui.house1) { st.ui.house1 = 1; seedHouse(); }
+const inHouse = id => !!st.house?.rooms.some(r => r.plan === id && st.plans[r.plan]);
 if (!st.plans[st.cur]) st.cur = Object.keys(st.plans)[0];
 let P = st.plans[st.cur], sel = null, selOp = null, screen = 'edit', view = st.ui.view || '3d', sheet = null, cat = 'すべて', hist = [], live = false, pillOpen = false;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -63,19 +65,33 @@ function home45() {
   p.items = [mk('pillar', 30, 258, 0, { w: 60, d: 45 })];
   return p;
 }
-/* キッチン5.6帖：254×255。上に流し台、右に洗面所へのドア、上に廊下への出入口、下に洋室5.5帖へのドア、左に窓 */
+/* キッチン5.6帖：254×255。上に流し台、右は廊下とつながっていて壁なし、下に洋室5.5帖へのドア、左に窓 */
 function homeK() {
   const p = blankPlan('新居：キッチン5.6帖（254×255）', 254, 255), U = uid;
   p.openings = [
-    { id: U(), type: 'door', wall: 'N', pos: 165, width: 80, height: 200, sill: 0, hinge: 'R' },
-    { id: U(), type: 'door', wall: 'E', pos: 88, width: 67, height: 200, sill: 0, hinge: 'L' },
-    { id: U(), type: 'door', wall: 'S', pos: 180, width: 67, height: 200, sill: 0, hinge: 'R' },
+    { id: U(), type: 'open', wall: 'E', pos: 20, width: 215, height: 999, sill: 0 },
+    { id: U(), type: 'open', wall: 'S', pos: 175, width: 67, height: 200, sill: 0 }, // 洋室5.5帖のドア（扉は洋室側に開く）
     { id: U(), type: 'window', wall: 'W', pos: 70, width: 150, height: 110, sill: 90, hinge: 'R' }
   ];
   p.items = [mk('counter', 75, 33, 0, { w: 150, d: 65, name: '流し台' })];
   return p;
 }
 const HOME = { home: homeRoom, home45, homeK };
+/* 家全体の間取り（cm）。部屋どうしの位置は手書きの図面からの目安 */
+const HOUSE_AREAS = [
+  { n: '物入', x: 256, y: 55, w: 90, d: 70 }, { n: '廊下', x: 256, y: 125, w: 90, d: 410 }, { n: '玄関', x: 346, y: 125, w: 110, d: 110, door: 'E' },
+  { n: 'トイレ', x: 346, y: 235, w: 150, d: 90 }, { n: '洗面所', x: 346, y: 325, w: 150, d: 85 }, { n: '浴室', x: 346, y: 410, w: 150, d: 125 },
+  { n: '収納', x: 348, y: 535, w: 80, d: 157 },
+  { n: 'ルーフバルコニー', x: -130, y: 30, w: 115, d: 752, out: 1 }, { n: 'バルコニー', x: 0, y: 792, w: 428, d: 80, out: 1 }
+];
+function seedHouse() {
+  const find = re => Object.values(st.plans).find(p => re.test(p.name));
+  const get = (re, f) => { let p = find(re); if (!p) { p = f(); st.plans[p.id] = p; } return p; };
+  const p45 = get(/^新居：洋室4\.5帖/, home45), pk = get(/^新居：キッチン/, homeK), p55 = get(/^新居：洋室5\.5帖/, homeRoom);
+  /* 以前の版のキッチン（右の壁にドア）は、廊下とつながる形に直す */
+  if (pk.openings.some(o => o.wall === 'N' || (o.wall === 'S' && o.type === 'door'))) pk.openings = homeK().openings;
+  st.house = { name: '新居', rooms: [{ plan: p45.id, x: 0, y: 0 }, { plan: pk.id, x: 0, y: 280 }, { plan: p55.id, x: 0, y: 535 }] };
+}
 
 /* ---------- 共通 ---------- */
 let tt; function toast(t, ms = 2800) { document.querySelectorAll('.toast').forEach(n => n.remove()); const n = document.createElement('div'); n.className = 'toast'; n.textContent = t; document.body.appendChild(n); clearTimeout(tt); tt = setTimeout(() => n.remove(), ms); }
@@ -129,6 +145,7 @@ function thumb() { try { if (screen !== 'edit' || view !== '3d' || !v3.R.domElem
 const CAMS = [['orbit', '全体'], ['top', '真上'], ['door', '入口から'], ['sofa', 'ソファから'], ['corner', '部屋の角から']];
 function renderView() {
   if (NO3D) { view = '2d'; $('vtog').style.display = 'none'; }
+  $('tohouse').style.display = inHouse(P.id) ? '' : 'none';
   $('v2d').classList.toggle('hide', view !== '2d'); $('v3d').classList.toggle('hide', view !== '3d');
   document.querySelectorAll('#vtog button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
   $('undo').disabled = !hist.length;
@@ -144,8 +161,8 @@ function renderDock() {
     const c = byType(it.t);
     D.innerHTML = `<span class="nm">${esc(nm(it))}</span>${c.t === 'tv' || c.struct ? '' : swatches('it.color', it.color, QUICK)}<span class="sep"></span>${c.wall ? '' : db('rot90', IC.rot, '回す')}${db('dup', IC.dup, '複製')}${db('del', IC.del, '削除')}${db('sheet', IC.more, 'くわしく', { v: 'item', on: sheet === 'item' })}${db('desel', IC.ok, '完了')}`;
   } else if (op) {
-    const door = op.type === 'door';
-    D.innerHTML = `<span class="nm">${door ? 'ドア' : '窓'}・幅${op.width}cm</span>${db('opw', IC.minus, '狭く', { v: '-10' })}${db('opw', IC.add, '広く', { v: '10' })}${db('optype', IC.swap, door ? '窓にする' : 'ドアにする')}${door ? db('ophinge', IC.rot, '開く向き') : ''}${db('delop', IC.del, '削除')}${db('desel', IC.ok, '完了')}`;
+    const door = op.type === 'door', TN = { door: 'ドア', window: '窓', open: '壁なし' }, NEXT = { window: 'ドアにする', door: '壁なしにする', open: '窓にする' };
+    D.innerHTML = `<span class="nm">${TN[op.type] || '窓'}・幅${op.width}cm</span>${db('opw', IC.minus, '狭く', { v: '-10' })}${db('opw', IC.add, '広く', { v: '10' })}${db('optype', IC.swap, NEXT[op.type] || 'ドアにする')}${door ? db('ophinge', IC.rot, '開く向き') : ''}${db('delop', IC.del, '削除')}${db('desel', IC.ok, '完了')}`;
   } else {
     D.innerHTML = `${db('sheet', IC.add, '家具を置く', { v: 'add', pri: sheet !== 'add', on: sheet === 'add' })}<span class="sep"></span>${db('sheet', IC.room, '部屋', { v: 'room', on: sheet === 'room' })}${db('sheet', IC.light, 'あかり', { v: 'light', on: sheet === 'light' })}${db('sheet', IC.eye, '観察', { v: 'obs', on: sheet === 'obs' })}`;
   }
@@ -290,7 +307,8 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el) return; const a = el.dataset.a, v = el.dataset.v, it = cur(), op = curOp();
   const A = {
-    go: () => { if (v === 'learn') learnSel = null; go(v); },
+    go: () => { if (v === 'learn') learnSel = null; go(v === 'edit' && screen !== 'edit' && inHouse(P.id) ? 'house' : v); },
+    house: () => go('house'),
     view: () => { view = v; st.ui.view = v; renderView(); requestAnimationFrame(() => { v3.resize(); p2.fit(false); p2.draw(); }); save(); },
     cam: () => { if (v === 'corner') { const n = /^c(\d)$/.exec(v3.mode); v3.setView('c' + (n ? (+n[1] + 1) % 4 : 0)); } else v3.setView(v); renderView(); },
     sheet: () => sheet === v ? closeSheet() : openSheet(v), closesheet: closeSheet,
@@ -305,7 +323,7 @@ document.addEventListener('click', e => {
     desel: () => { sel = null; selOp = null; if (sheet === 'item') closeSheet(); refresh({ v3: false }); },
     mine: () => { st.myItems.push({ id: uid(), t: it.t, name: nm(it), w: it.w, d: it.d, h: it.h, color: it.color, sub: it.sub, mat: it.mat, price: +it.price || 0 }); save(); toast('「マイ家具」に登録しました（家具を置く → マイ家具）'); },
     opw: () => { if (!op) return; rec(); op.width = clamp(op.width + +v, 40, wallLen(P.room, op.wall)); op.pos = clamp(op.pos, 0, wallLen(P.room, op.wall) - op.width); refresh(); },
-    optype: () => { if (!op) return; rec(); if (op.type === 'door') { op.type = 'window'; op.sill = 80; op.height = 120; } else { op.type = 'door'; op.sill = 0; op.height = 200; op.width = Math.min(op.width, 90); op.hinge = op.hinge || 'R'; } refresh(); },
+    optype: () => { if (!op) return; rec(); if (op.type === 'door') { op.type = 'open'; op.sill = 0; op.height = 999; } else if (op.type === 'open') { op.type = 'window'; op.sill = 80; op.height = 120; } else { op.type = 'door'; op.sill = 0; op.height = 200; op.width = Math.min(op.width, 90); op.hinge = op.hinge || 'R'; } refresh(); },
     ophinge: () => { if (!op) return; rec(); op.hinge = op.hinge === 'L' ? 'R' : 'L'; refresh(); },
     delop: () => { rec(); P.openings = P.openings.filter(o => o.id !== selOp); selOp = null; refresh(); },
     addop: () => { rec(); const w = v === 'door' ? 80 : 120, wall = ['N', 'E', 'W', 'S'].find(s => !P.openings.some(o => o.wall === s)) || 'N', o = { id: uid(), type: v, wall, pos: Math.max(0, Math.round((wallLen(P.room, wall) - w) / 2)), width: w, height: v === 'door' ? 200 : 120, sill: v === 'door' ? 0 : 80, hinge: 'R' }; P.openings.push(o); selOp = o.id; sel = null; closeSheet(); view = '2d'; refresh(); toast('壁に沿ってドラッグして位置を合わせます'); },
@@ -464,8 +482,63 @@ function go(s) {
   if (screen === 'compare') disposeCmp(); if (screen === 'learn') disposeEx();
   screen = s; document.querySelectorAll('.screen').forEach(x => x.classList.toggle('on', x.id === 's-' + s)); document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.v === s));
   if (s === 'edit') { refresh(); requestAnimationFrame(() => { v3.resize(); p2.fit(false); p2.draw(); }); }
-  if (s === 'compare') renderCompare(); if (s === 'learn') renderLearn(); if (s === 'log') renderLog();
+  if (s === 'compare') renderCompare(); if (s === 'learn') renderLearn(); if (s === 'log') renderLog(); if (s === 'house') renderHouse();
+  document.querySelectorAll('.nav button').forEach(b => { if (s === 'house' && b.dataset.v === 'edit') b.classList.add('on'); });
   scrollTo(0, 0);
+}
+
+/* ---------- 家全体の間取り ---------- */
+function roomSVG(p) {
+  const R = p.room, T = 10, f = FLOORS[p.floor]?.color || '#c8a172';
+  let o = `<rect width="${R.w}" height="${R.d}" fill="${f}" fill-opacity=".38"/>`;
+  for (const it of [...p.items].sort((a, b) => (byType(a.t).flat ? 0 : 1) - (byType(b.t).flat ? 0 : 1))) o += `<g transform="translate(${it.x} ${it.y}) rotate(${it.rot || 0})">${symbol(it)}</g>`;
+  /* 壁（開口部の所は抜く） */
+  const band = (s, a, b) => s === 'N' ? [a, -T, b - a, T] : s === 'S' ? [a, R.d, b - a, T] : s === 'W' ? [-T, a, T, b - a] : [R.w, a, T, b - a];
+  for (const s of ['N', 'E', 'S', 'W']) {
+    const L = s === 'N' || s === 'S' ? R.w : R.d, ops = p.openings.filter(q => q.wall === s).sort((a, b) => a.pos - b.pos);
+    let u = s === 'N' || s === 'S' ? -T : 0; const end = s === 'N' || s === 'S' ? L + T : L;
+    for (const q of ops) { if (q.pos > u) { const [x, y, w, h] = band(s, u, q.pos); o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--wall2d)"/>`; } u = Math.max(u, q.pos + q.width); }
+    if (end > u) { const [x, y, w, h] = band(s, u, end); o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--wall2d)"/>`; }
+    for (const q of ops) {
+      const [x, y, w, h] = band(s, q.pos, q.pos + q.width), hor = s === 'N' || s === 'S';
+      if (q.type === 'window') o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--bg)" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/>` + (hor ? `<line x1="${x}" x2="${x + w}" y1="${y + h / 2}" y2="${y + h / 2}"` : `<line y1="${y}" y2="${y + h}" x1="${x + w / 2}" x2="${x + w / 2}"`) + ` stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+      else if (q.type === 'open') o += `<rect x="${x - (hor ? 0 : 4)}" y="${y - (hor ? 4 : 0)}" width="${w + (hor ? 0 : 8)}" height="${h + (hor ? 8 : 0)}" fill="var(--stage)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" fill-opacity=".38"/>`;
+      else if (q.type === 'door') {
+        const Lw = q.width, hL = q.hinge === 'L'; let hx, hy, ex, ey, sw;
+        if (s === 'N') { hx = hL ? q.pos : q.pos + Lw; hy = 0; ex = hx; ey = Lw; sw = hL ? 0 : 1; }
+        if (s === 'S') { hx = hL ? q.pos : q.pos + Lw; hy = R.d; ex = hx; ey = R.d - Lw; sw = hL ? 1 : 0; }
+        if (s === 'W') { hx = 0; hy = hL ? q.pos : q.pos + Lw; ex = Lw; ey = hy; sw = hL ? 1 : 0; }
+        if (s === 'E') { hx = R.w; hy = hL ? q.pos : q.pos + Lw; ex = R.w - Lw; ey = hy; sw = hL ? 0 : 1; }
+        const fx = hor ? (hL ? q.pos + Lw : q.pos) : hx, fy = hor ? hy : (hL ? q.pos + Lw : q.pos);
+        o += `<path d="M ${hx} ${hy} L ${ex} ${ey} A ${Lw} ${Lw} 0 0 ${sw} ${fx} ${fy}" fill="var(--ink)" fill-opacity=".04" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+      }
+    }
+  }
+  return o;
+}
+function renderHouse() {
+  const H = st.house, el = $('house'); if (!H) { go('edit'); return; }
+  const rooms = H.rooms.filter(r => st.plans[r.plan]); let x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+  const ext = (x, y, w, d) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + d); };
+  rooms.forEach(r => ext(r.x, r.y, st.plans[r.plan].room.w, st.plans[r.plan].room.d)); HOUSE_AREAS.forEach(a => ext(a.x, a.y, a.w, a.d));
+  const pad = 30, vb = `${x0 - pad} ${y0 - pad} ${x1 - x0 + pad * 2} ${y1 - y0 + pad * 2}`;
+  let o = '';
+  for (const a of HOUSE_AREAS) {
+    o += a.out ? `<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.d}" rx="6" fill="none" stroke="var(--sub)" stroke-opacity=".5" stroke-dasharray="6 5" stroke-width="1" vector-effect="non-scaling-stroke"/>`
+      : `<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.d}" fill="var(--soft)" stroke="var(--wall2d)" stroke-width="6"/>`;
+    const v = a.d > a.w * 1.6 && a.w < 130; o += `<text x="${a.x + a.w / 2}" y="${a.y + a.d / 2}" class="hlab sub" ${v ? `transform="rotate(90 ${a.x + a.w / 2} ${a.y + a.d / 2})"` : ''}>${a.n}</text>`;
+    if (a.door === 'E') o += `<rect x="${a.x + a.w - 3}" y="${a.y + 15}" width="6" height="80" fill="var(--bg)"/><text x="${a.x + a.w + 6}" y="${a.y + 58}" class="hlab sub" text-anchor="start" style="font-size:14px">入口</text>`;
+  }
+  for (const r of rooms) {
+    const p = st.plans[r.plan], R = p.room, short = p.name.replace(/^新居：/, '').replace(/（.*?）$/, '');
+    o += `<g class="hroom" data-room="${p.id}" transform="translate(${r.x} ${r.y})" role="button" tabindex="0" aria-label="${esc(short)}を開く">${roomSVG(p)}
+      <rect class="hl" x="2" y="2" width="${R.w - 4}" height="${R.d - 4}" rx="4" fill="transparent"/>
+      <text x="${R.w / 2}" y="${R.d / 2 - 6}" class="hlab big">${esc(short)}</text><text x="${R.w / 2}" y="${R.d / 2 + 20}" class="hlab small">${R.w}×${R.d}cm・家具${p.items.filter(i => !byType(i.t).struct).length}点</text></g>`;
+  }
+  el.innerHTML = `<div class="hero" style="margin-bottom:8px"><div><h1>${esc(H.name)}の間取り</h1><p>部屋をタップすると、その部屋の家具の配置や色を編集できます。</p></div></div>
+   <div class="house"><svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${o}</svg></div>
+   <p class="note">手書きの図面から読み取った目安の配置です。部屋の中の家具や色は、各部屋で変えるとここにも反映されます。</p>`;
+  el.querySelectorAll('[data-room]').forEach(g => { const open = () => { switchPlan(g.dataset.room); go('edit'); }; g.addEventListener('click', open); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }); });
 }
 
 /* ---------- くらべる ---------- */
@@ -605,7 +678,8 @@ function wipeAll() { modal(`<h3>すべてのデータを消しますか？</h3><
 /* ---------- 起動 ---------- */
 function start() {
   v3.setPlan(P); refresh(); $('loading')?.remove();
-  if (!st.ui.welcomed) { st.ui.welcomed = 1; save(); toast('下の「家具を置く」から始めましょう。間取り図からつくるときは「部屋」へ', 4500); }
+  if (inHouse(P.id)) go('house');
+  if (!st.ui.welcomed) { st.ui.welcomed = 1; save(); toast(screen === 'house' ? '部屋をタップすると、その部屋を編集できます' : '下の「家具を置く」から始めましょう。間取り図からつくるときは「部屋」へ', 4500); }
 }
 const hot = window.claude && window.claude.hot;
 hot && hot.ready ? hot.ready(start) : start();

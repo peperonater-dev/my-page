@@ -132,6 +132,7 @@ export class View3D {
     }
   }
   buildOpening(p, o, w, H) {
+    if (o.type === 'open') return; // 壁がないだけの開口（廊下などとつながっている所）
     const g = new T.Group(); const [cx, , cz] = w.pos((o.u0 + o.u1) / 2, 0); g.position.set(cx, 0, cz); g.rotation.y = w.ry; this.room.add(g);
     const ow = o.u1 - o.u0, oh = o.v1 - o.v0, fr = this.M(o.type === 'door' ? '#efebe3' : '#e9e6e1', 'plastic');
     const bar = (bw, bh, x, y, z = 0, m = fr, d = .08) => this.mesh(new T.BoxGeometry(bw, bh, d), m, x, y, z, g);

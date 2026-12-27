@@ -74,6 +74,7 @@ export class Plan2D {
       const [x, y, w, h] = band(q.wall, q.pos, q.pos + q.width), hor = q.wall === 'N' || q.wall === 'S', on = this.selOp === q.id;
       o += `<g data-k="op" data-id="${q.id}" class="op${on ? ' on' : ''}" style="cursor:${hor ? 'ew' : 'ns'}-resize">`;
       if (q.type === 'window') { o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--bg)" stroke="var(--ink)" stroke-width="1" ${NS}/>`; o += hor ? `<line x1="${x}" y1="${y + h / 2}" x2="${x + w}" y2="${y + h / 2}" stroke="var(--ink)" stroke-width="1" ${NS}/>` : `<line x1="${x + w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y + h}" stroke="var(--ink)" stroke-width="1" ${NS}/>`; }
+      else if (q.type === 'open') o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--bg)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-dasharray="4 3" stroke-width="1" ${NS}/>`;
       else {
         const L = q.width, hL = q.hinge === 'L'; let hx, hy, ex, ey, sweep;
         if (q.wall === 'N') { hx = hL ? q.pos : q.pos + L; hy = 0; ex = hx; ey = L; sweep = hL ? 0 : 1; }
