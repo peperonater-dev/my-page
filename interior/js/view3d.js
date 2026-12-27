@@ -297,6 +297,7 @@ function buildItem(V, g, it) {
   else if (t === 'mirror') { const gg = new T.Group(); gg.position.z = -D / 2 + .06; gg.rotation.x = -.07; g.add(gg); const fr = new T.Mesh(new T.BoxGeometry(W, H, .03), V.M(sub, 'metal')); fr.position.y = H / 2; gg.add(fr); const mr = new T.Mesh(new T.PlaneGeometry(W - .05, H - .05), new T.MeshStandardMaterial({ color: '#dfe6ea', metalness: 1, roughness: .04 })); mr.material._own = true; mr.position.set(0, H / 2, .016); gg.add(mr); }
   else if (t === 'wshelf') { box(W, .025, D, main, 0, 0, 0); box(.04, .02, .06, V.M('#2b2523', 'metal'), -W / 2 + .1, .03, 0); cyl(.035, .04, .14, V.M('#c8553d', 'ceramic'), W * .25, .085, 0, 16); for (let i = 0; i < 4; i++) box(.025, .18 - i * .01, D * .7, V.M(['#2f3e57', '#e7e1d6', '#a0604a', '#6f7d64'][i], 'paper'), -W * .2 + i * .027, .1, 0); }
   else if (t === 'vase') { const pts = []; for (let i = 0; i <= 10; i++) { const y = i / 10 * H; pts.push(new T.Vector2(W / 2 * (.55 + .45 * Math.sin(Math.PI * (i / 10) * .9 + .2)), y)); } V.mesh(new T.LatheGeometry(pts, 28), main, 0, 0, 0, g); }
+  else if (c.struct) { const h = (V.p?.room.h || 240) / 100; box(W, h, D, V.M(V.p?.wall || col, 'fabric', { matte: 1 }), 0, h / 2, 0); }
   else box(W, H, D, main, 0, H / 2, 0);
 }
 function lampShade(V, g, it, mesh, ly, lz = 0) {

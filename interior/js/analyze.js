@@ -16,7 +16,7 @@ export function surfaces(p) {
   }
   if (p.curtain?.style === 'drape') p.openings.filter(o => o.type === 'window').forEach(o => S.push({ color: p.curtain.color, area: m2(o.width * .7 * (o.height + o.sill)) * .8, what: 'カーテン' }));
   for (const it of p.items) {
-    const c = byType(it.t); if (c.flat) continue;
+    const c = byType(it.t); if (c.flat || c.struct) continue;
     const top = it.w * it.d, side = (it.w + it.d) * it.h;
     let a = c.wall ? it.w * it.h : c.t.startsWith('plant') ? it.w * it.h * .6 : top * .6 + side * .5;
     if (c.t === 'tv') a = it.w * it.h * .5;
@@ -44,7 +44,7 @@ export function colorRatio(p) {
 /* 見た目の重さ：大きさ×暗さ×鮮やかさ（脚の見える家具は少し軽く） */
 const LEGGY = ['ctable', 'dtable', 'desk', 'chair', 'stool', 'side', 'lounge', 'bench', 'dchair'];
 export function weights(p) {
-  return p.items.filter(i => !byType(i.t).flat || true).map(it => {
+  return p.items.filter(i => !byType(i.t).struct).map(it => {
     const c = byType(it.t), L = lab(it.color)[0] / 100, { s } = hsl(it.color);
     let v = Math.pow(it.w * it.d * Math.max(it.h, 2) / 1e6, .66) * (0.55 + (1 - L) * 1.3) * (1 + s * .6);
     if (c.flat) v *= .25; if (LEGGY.includes(c.t)) v *= .6; if (c.wall) v = Math.pow(it.w * it.h / 1e4, .8) * (0.4 + (1 - L)) * (1 + s * .6) * .6;
@@ -113,7 +113,7 @@ export function lighting(p) {
 }
 /* 目が行きやすい候補（フォーカルポイント） */
 export function focal(p) {
-  const out = p.items.map(it => {
+  const out = p.items.filter(it => !byType(it.t).struct).map(it => {
     const c = byType(it.t); let w = c.t === 'art' || c.t === 'artv' ? 2.2 : c.t === 'tv' ? 1.6 : c.t === 'plantL' ? 1.4 : c.t === 'mirror' ? 1.2 : c.light && it.on !== false && p.light.time !== 'day' ? 1.3 : c.flat ? .4 : .7;
     const bg = c.flat ? (FLOORS[p.floor]?.color || '#c8a172') : p.wall, con = dE(it.color, bg) / 60, size = Math.sqrt(it.w * Math.max(it.h, 30)) / 100;
     if (p.accent?.side) { }

@@ -14,6 +14,7 @@ document.addEventListener('gesturestart', e => e.preventDefault()); // iPadで�
 const st = store.load();
 st.ui = st.ui || {};
 if (!Object.keys(st.plans).length) { const p = sampleRoom(); st.plans[p.id] = p; st.cur = p.id; }
+if (!st.ui.home55) { st.ui.home55 = 1; const p = homeRoom(); st.plans[p.id] = p; st.cur = p.id; st.ui.view = st.ui.view || '3d'; }
 if (!st.plans[st.cur]) st.cur = Object.keys(st.plans)[0];
 let P = st.plans[st.cur], sel = null, selOp = null, screen = 'edit', view = st.ui.view || '3d', sheet = null, cat = 'すべて', hist = [], live = false, pillOpen = false;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -35,6 +36,22 @@ const QUICK = ['#f1ede6', '#d9cfc0', '#9b8f80', '#4a4846', '#2b2523', '#c49a6c',
 const WALLC = ['#f6f4ef', '#efebe3', '#e7e1d6', '#d3cfc7', '#c9c2b6', '#9aa58e', '#7c8b93', '#4e6273', '#2f3e57', '#b98b72', '#c9a3a0', '#4a4846'];
 const KPRE = [[2700, '電球色'], [3500, '温白色'], [5000, '昼白色']];
 const knear = k => KPRE.reduce((a, b) => Math.abs(b[0] - k) < Math.abs(a[0] - k) ? b : a)[0];
+
+/* ---------- 新居の洋室5.5帖（手書きの間取り図から） ----------
+   部屋 348×247cm、左下の柱を除くと 308×209cm。右上に収納（157・126）、上にキッチンへのドア、下がバルコニー。
+   窓の正確な位置と幅は図面から読めないので目安です。 */
+function homeRoom() {
+  const p = blankPlan('新居：洋室5.5帖（348×247）', 348, 247), U = uid;
+  p.openings = [
+    { id: U(), type: 'door', wall: 'N', pos: 175, width: 67, height: 200, sill: 0, hinge: 'L' },
+    { id: U(), type: 'door', wall: 'E', pos: 15, width: 63, height: 200, sill: 0, hinge: 'L' },
+    { id: U(), type: 'door', wall: 'E', pos: 78, width: 63, height: 200, sill: 0, hinge: 'R' },
+    { id: U(), type: 'window', wall: 'S', pos: 100, width: 180, height: 180, sill: 20, hinge: 'R' }
+  ];
+  p.items = [mk('pillar', 20, 228, 0, { w: 40, d: 38 })];
+  p.note = '右の壁の2枚のドアは収納の扉です。';
+  return p;
+}
 
 /* ---------- 共通 ---------- */
 let tt; function toast(t, ms = 2800) { document.querySelectorAll('.toast').forEach(n => n.remove()); const n = document.createElement('div'); n.className = 'toast'; n.textContent = t; document.body.appendChild(n); clearTimeout(tt); tt = setTimeout(() => n.remove(), ms); }
@@ -101,7 +118,7 @@ function renderDock() {
   const it = cur(), op = curOp(), D = $('dock');
   if (it) {
     const c = byType(it.t);
-    D.innerHTML = `<span class="nm">${esc(nm(it))}</span>${c.t === 'tv' ? '' : swatches('it.color', it.color, QUICK)}<span class="sep"></span>${c.wall ? '' : db('rot90', IC.rot, '回す')}${db('dup', IC.dup, '複製')}${db('del', IC.del, '削除')}${db('sheet', IC.more, 'くわしく', { v: 'item', on: sheet === 'item' })}${db('desel', IC.ok, '完了')}`;
+    D.innerHTML = `<span class="nm">${esc(nm(it))}</span>${c.t === 'tv' || c.struct ? '' : swatches('it.color', it.color, QUICK)}<span class="sep"></span>${c.wall ? '' : db('rot90', IC.rot, '回す')}${db('dup', IC.dup, '複製')}${db('del', IC.del, '削除')}${db('sheet', IC.more, 'くわしく', { v: 'item', on: sheet === 'item' })}${db('desel', IC.ok, '完了')}`;
   } else if (op) {
     const door = op.type === 'door';
     D.innerHTML = `<span class="nm">${door ? 'ドア' : '窓'}・幅${op.width}cm</span>${db('opw', IC.minus, '狭く', { v: '-10' })}${db('opw', IC.add, '広く', { v: '10' })}${db('optype', IC.swap, door ? '窓にする' : 'ドアにする')}${door ? db('ophinge', IC.rot, '開く向き') : ''}${db('delop', IC.del, '削除')}${db('desel', IC.ok, '完了')}`;
@@ -169,6 +186,7 @@ function sheetObs() {
 }
 function sheetItem() {
   const it = cur(), c = byType(it.t);
+  if (c.struct) return head(esc(nm(it))) + `<div class="sb"><div class="sec"><b>大きさ（cm）</b><div class="row"><label class="fld">幅<input type="number" inputmode="numeric" data-f="it.w" value="${it.w}"></label><label class="fld">奥行き<input type="number" inputmode="numeric" data-f="it.d" value="${it.d}"></label></div></div><p class="note">柱や壁の出っぱりは、壁と同じ色で表示されます。</p><button class="btn danger" data-a="del">${IC.del}削除</button></div>`;
   return head(esc(nm(it))) + `<div class="sb">
    <div class="sec"><b>大きさ（cm）</b><div class="row"><label class="fld">幅<input type="number" inputmode="numeric" data-f="it.w" value="${it.w}"></label><label class="fld">奥行き<input type="number" inputmode="numeric" data-f="it.d" value="${it.d}"></label><label class="fld">高さ<input type="number" inputmode="numeric" data-f="it.h" value="${it.h}"></label></div>
    ${c.wall || c.hang ? `<label class="fld" style="margin-top:8px">床からの高さ<input type="number" inputmode="numeric" data-f="it.z" value="${it.z || 0}"></label>` : ''}</div>
@@ -318,7 +336,7 @@ function shot() {
 /* ---------- 案の管理 ---------- */
 function plansModal() {
   const L = Object.values(st.plans).sort((a, b) => b.at - a.at);
-  modal(`<h3>案</h3><div class="acts"><button class="btn pri" data-k="fp">${IC.plan}間取り図から</button><button class="btn" data-k="sample">サンプルの部屋</button><button class="btn" data-k="blank">空の部屋</button><button class="btn" data-k="dup">今の案をコピー</button></div>
+  modal(`<h3>案</h3><div class="acts"><button class="btn pri" data-k="fp">${IC.plan}間取り図から</button><button class="btn" data-k="home">新居の洋室5.5帖</button><button class="btn" data-k="sample">サンプルの部屋</button><button class="btn" data-k="blank">空の部屋</button><button class="btn" data-k="dup">今の案をコピー</button></div>
    <div class="pgrid">${L.map(p => `<div class="pcard${p.id === P.id ? ' on' : ''}"><button data-open="${p.id}" style="border:0;padding:0;background:none;text-align:left">${st.thumbs[p.id] ? `<img src="${st.thumbs[p.id]}" alt="">` : '<div class="ph"></div>'}<div class="b"><b>${esc(p.name)}</b><small>${p.room.w}×${p.room.d}cm・家具${p.items.length}点</small></div></button><div class="acts" style="padding:0 10px 10px"><button class="btn ghost" data-ren="${p.id}" style="min-height:36px;padding:0 8px">名前</button><button class="btn ghost danger" data-delp="${p.id}" style="min-height:36px;padding:0 8px">削除</button></div></div>`).join('')}</div><button class="btn" data-close>閉じる</button>`, m => {
     m.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { closeModal(); switchPlan(b.dataset.open); go('edit'); });
     m.querySelectorAll('[data-ren]').forEach(b => b.onclick = () => renamePlan(b.dataset.ren));
@@ -326,7 +344,7 @@ function plansModal() {
     m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
       const k = b.dataset.k; if (k === 'fp') { closeModal(); return openFloorplan(); }
       if (k === 'blank') return blankModal();
-      const p = k === 'sample' ? sampleRoom() : clone(P); if (k === 'dup') { p.id = uid(); p.name += ' のコピー'; delete p.exp; delete p.task; }
+      const p = k === 'sample' ? sampleRoom() : k === 'home' ? homeRoom() : clone(P); if (k === 'dup') { p.id = uid(); p.name += ' のコピー'; delete p.exp; delete p.task; }
       p.at = Date.now(); st.plans[p.id] = p; closeModal(); switchPlan(p.id); go('edit'); toast('新しい案をつくりました');
     });
   });

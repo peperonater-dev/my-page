@@ -29,6 +29,7 @@ export function symbol(it, night = false) {
   if (t === 'cushion' || t === 'throw') return R(-hw, -hd, w, d, f, 3);
   if (c.light) { const on = it.on !== false, k = kelvin(it.k || c.light.k); if (t === 'pendant') return E(0, 0, hw, hd, f, `stroke-dasharray="3 2" fill-opacity=".75"`) + L(-hw * .6, 0, hw * .6, 0) + L(0, -hd * .6, 0, hd * .6); if (t === 'arc') return E(0, -hd + 15, 15, 15, '#d3cfc7') + L(0, -hd + 15, 0, hd - 18, s, 1.5) + E(0, hd - 18, 18, 18, on ? lt(k, .3) : f); return E(0, 0, hw, hd, on ? lt(k, .35) : f) + L(-hw * .7, -hd * .7, hw * .7, hd * .7) + L(hw * .7, -hd * .7, -hw * .7, hd * .7); }
   if (t.startsWith('plant')) { let o = E(0, 0, hw * .55, hd * .55, it.sub || c.sub); const n = 7; for (let i = 0; i < n; i++) { const a = i / n * 360; o += `<ellipse cx="0" cy="${-hd * .55}" rx="${hw * .22}" ry="${hd * .42}" fill="${i % 2 ? f : dk(f, .18)}" stroke="${dk(f, .4)}" stroke-width=".8" ${NS} transform="rotate(${a})" opacity=".92"/>`; } return o; }
+  if (c.struct) return R(-hw, -hd, w, d, '#3a3836', 0) + L(-hw, -hd, hw, hd, '#6b6863', 1) + L(-hw, hd, hw, -hd, '#6b6863', 1);
   if (c.wall) return R(-hw, -hd, w, Math.max(d, 3), t === 'mirror' ? '#cfd6da' : f, .5) + L(-hw, -hd, hw, -hd, dk(f, .5), 2.5) + `<path d="M -5 ${hd + 3} L 5 ${hd + 3} L 0 ${hd + 9} Z" fill="${s}" opacity=".6"/>`;
   return R(-hw, -hd, w, d, f, 2);
 }

@@ -43,6 +43,7 @@ export const CATALOG = [
   C('artv', 'アート（縦長）', '装飾', 50, 3, 70, '#c8553d', 'paper', { wall: 1, z: 100, sub: '#e3c9a0', art: 'line' }),
   C('mirror', '姿見ミラー', '装飾', 50, 4, 170, '#cfd6da', 'metal', { wall: 1, z: 0, sub: '#2b2523' }),
   C('wshelf', 'ウォールシェルフ', '装飾', 80, 20, 3, '#a67b52', 'wood', { wall: 1, z: 140 }),
+  C('pillar', '柱・壁の出っぱり', '装飾', 40, 40, 240, '#efebe3', 'fabric', { struct: 1 }),
   C('vase', '花瓶・オブジェ', '装飾', 15, 15, 30, '#e7e1d6', 'ceramic', { shape: 'round', z: 38, deco: 1 })
 ];
 export const byType = t => CATALOG.find(c => c.t === t) || CATALOG[0];
